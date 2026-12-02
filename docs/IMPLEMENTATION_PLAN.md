@@ -6,7 +6,16 @@ This is the execution contract for a sequence of separate Claude coding-agent se
 
 For each phase, start a fresh agent with:
 
-> Go into this public repository, read AGENTS.md, README.md, docs/ARCHITECTURE.md and docs/IMPLEMENTATION_PLAN.md. Study the product vision and current implementation. You are responsible only for Phase N. Implement its scope, run its acceptance checks, and update the phase handoff note in docs/IMPLEMENTATION_PLAN.md. Do not redo completed phases or start later phases.
+Go into this public repository:
+https://github.com/2f22vtd4kr-cloud/NeverSleep
+
+Read AGENTS.md, README.md, docs/ARCHITECTURE.md, docs/DESIGN_DIRECTION.md, and docs/IMPLEMENTATION_PLAN.md. Inspect the current code and recent commits; the repository is the source of truth.
+
+You are responsible ONLY for Phase N. First state the phase goal, prerequisites, files likely to change, and acceptance criteria. Then implement that phase without starting later phases.
+
+Design is a hard requirement. The existing scaffold's visual styling is explicitly NOT approved and must not be copied or incrementally polished. Follow docs/DESIGN_DIRECTION.md. If available in your environment, use the unslop skill to audit and redesign the UI and UI UX Pro Max for design-system reasoning. Use the supplied design/component references selectively. Do not output a generic AI dashboard, neon-glow globe, gradient-heavy crypto UI, or card soup.
+
+Keep the product coherent across separate Claude chats: preserve shared types, component boundaries, naming, routes, and documented decisions. After implementation, run checks, visually inspect desktop and mobile where possible, and update the phase handoff with exact files, decisions, test results, screenshots/observations, limitations, and the next phase's first action. Do not claim a check or visual review you did not actually perform.
 
 The repository is the source of truth. A new agent must inspect actual code and git history rather than trusting a previous chat.
 
@@ -17,6 +26,8 @@ The repository is the source of truth. A new agent must inspect actual code and 
 - Keep demo data clearly labelled until real ingestion is implemented and tested.
 - Keep each PR/commit focused on one phase.
 - Every phase ends with tests/checks and a handoff note.
+- Every UI phase must follow `docs/DESIGN_DIRECTION.md` and include visual validation, not just a successful build.
+- If a phase changes layout or interaction, preserve a concise before/after screenshot or a precise visual review note in its handoff when the environment allows.
 - If a phase is too large in practice, split it into numbered subphases before implementation; do not leave half-integrated code.
 
 ## Phase 0 — Repository foundation (DONE in initial setup)
@@ -38,29 +49,40 @@ Handoff:
 - Status: scaffold committed by project owner/assistant; run checks in Phase 1 to verify in the local environment.
 - Known limitation: the globe is a lightweight stylized SVG prototype, not a true 3D globe; metrics and events are illustrative fixtures.
 
-## Phase 1 — Stabilize the frontend foundation
+## Phase 1 — Frontend baseline and visual reset
 
-**Goal:** Verify and clean the initial scaffold before adding features.
+**Goal:** Verify the scaffold, then replace its unapproved generic dashboard styling with a deliberate, minimal Never Sleep interface before feature work begins.
 
 Scope:
-- Install dependencies and run all checks.
-- Fix TypeScript, ESLint, Next.js, and responsive layout issues.
-- Add a concise project-level component and styling convention.
-- Ensure no console errors or hydration warnings.
+- Install dependencies and run baseline checks; record existing failures before fixing them.
+- Audit the current UI using the process in `docs/DESIGN_DIRECTION.md`. Explicitly identify generic AI-dashboard patterns and remove them rather than polishing them.
+- Use UI UX Pro Max to reason about a coherent design system if available. Use the unslop skill if available for its audit-and-pass workflow. If neither is installed, follow the design brief manually; do not spend the phase installing large toolchains.
+- Establish design tokens for surfaces, typography, spacing, borders, data colors, focus states, and motion.
+- Redesign desktop and mobile information hierarchy around the globe as the central functional data surface, a compact live feed, and on-demand detail panels.
+- Use collapsible/drawer/popover patterns for secondary controls and deep information. Keep the default canvas calm and legible.
+- Keep demo fixtures clearly marked. Do not invent live-looking metrics or fake agent status.
+- Fix TypeScript, ESLint, Next.js, responsiveness, console, and hydration issues.
+- Add/update visual regression or interaction checks where practical.
 
 Do not:
 - Add backend services, AI providers, or live feeds.
-- Replace the visual concept wholesale.
+- Add 3D globe infrastructure yet; that belongs to Phase 4.
+- Preserve the existing scaffold's visual styling merely for continuity. The design direction is intentionally being reset.
+- Install every library in the reference list. Add only dependencies justified by an implemented interaction or component.
 
 Acceptance:
 - Dev server starts and production build succeeds.
 - Lint and typecheck pass.
-- Desktop and mobile layouts render without horizontal overflow.
+- Desktop and mobile layouts have no horizontal overflow.
+- The result follows `docs/DESIGN_DIRECTION.md` and avoids the explicitly banned visual patterns.
+- Main view is minimal by default; deeper information is discoverable through purposeful controls.
+- All visible controls work; no fake live state or decorative-only charts.
 - Demo labels remain visible.
+- Visual review is documented with viewport sizes and screenshots or precise observations.
 
 Handoff:
 - Status: pending.
-- Record commands, results, and any baseline fixes here.
+- Record baseline failures, design audit findings, design tokens, changed files, commands/results, desktop/mobile visual review, known limitations, and the exact next action for Phase 2.
 
 ## Phase 2 — Extract reusable UI components
 
