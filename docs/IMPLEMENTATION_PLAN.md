@@ -81,9 +81,14 @@ Acceptance:
 - Visual review is documented with viewport sizes and screenshots or precise observations.
 
 Handoff:
-- Status: pending.
-- Record baseline failures, design audit findings, design tokens, changed files, commands/results, desktop/mobile visual review, known limitations, and the exact next action for Phase 2.
-
+- Status: partial — implementation merged; verification pending.
+- Replaced the original dark neon dashboard with a light paper interface: compact activity feed, geographic globe surface, and event details opened only after selection.
+- Globe markers are projected from fixture latitude/longitude; drag rotation, west/east controls, reset, and marker selection are implemented. Coarse hand-drawn land outlines are placeholders for Phase 4.
+- Search and event-category filters update both the feed and globe. Filter options are disclosed from a compact control. Event details include expandable evidence/source, capital path, and analysis sections. Desktop uses a side panel; mobile uses a bottom sheet and a separate feed drawer.
+- Removed invented KPIs, growth percentages, ticker, simulated system status, glow, gradients, orbit rings, and nonfunctional controls. Demo fixtures are labelled; no live sources or realtime state are implied.
+- Files changed: `app/page.tsx`, `app/globals.css`, `app/layout.tsx`, `README.md`.
+- Verification: dependency installation, lint, typecheck, production build, and desktop/mobile browser review were not run in this GitHub editing session. A local clone/build attempt was blocked because the execution environment could not resolve github.com. No lockfile was generated.
+- Next action: run `npm install`, `npm run lint`, `npm run typecheck`, and `npm run build`; inspect desktop and mobile layouts/interactions, fix any issues, and record actual results before Phase 2.
 ## Phase 2 — Extract reusable UI components
 
 **Goal:** Reduce the page into predictable components without changing the experience.
