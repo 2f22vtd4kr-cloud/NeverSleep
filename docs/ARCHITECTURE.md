@@ -104,7 +104,18 @@ Start with Server-Sent Events (SSE) for one-way event publication if requirement
 
 ## 9. Performance and UX
 
+The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.md`. They are part of the product architecture because the globe, feed, and progressive-disclosure model define how users understand live economic activity.
+
+- The interface is a restrained market instrument, not a generic AI/SaaS landing page or crypto trading template.
+- The globe is a functional geographic visualization; all surrounding UI is subordinate to the data.
+- Default view prioritizes the live world, concise event stream, and essential status. Deep detail opens on demand.
+- Keep source evidence, counterparties, capital paths, and AI reasoning accessible without permanently occupying the main canvas.
+- Do not show decorative charts, arbitrary metrics, simulated activity as live, or agent “magic” visualizations without real underlying state.
+- Avoid gratuitous glow, gradients, glassmorphism, neon accents, oversized hero typography, and card-heavy layouts.
+
+
 - Keep the globe renderer isolated and lazy-load it if bundle size warrants it.
+- Follow `docs/DESIGN_DIRECTION.md`; visual quality is an acceptance criterion, not a finishing pass.
 - Prefer instanced markers and batched route geometry at scale.
 - Cluster or aggregate markers when zoomed out.
 - Respect reduced-motion preferences; motion must communicate new information, not become noise.
