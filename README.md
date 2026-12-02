@@ -1,66 +1,68 @@
 # Never Sleep
 
-**The world of money, live.**
+**A live view of global economic activity.**
 
-Never Sleep is a real-time visual intelligence platform for discovering economic activity as it happens: startup funding, acquisitions, partnerships, major contracts, launches, and other business deals.
+Never Sleep is a visual intelligence platform for discovering business activity: startup funding, acquisitions, partnerships, major contracts, launches, and other economic events.
 
-The experience is centered on a lightweight 3D-style globe, a live event stream, and expandable intelligence panels. The long-term product vision includes multiple AI research agents monitoring public sources, corroborating discoveries, and turning them into structured, geographically contextualized events.
+The interface is centered on a geographic activity surface, a compact event feed, and event details revealed on demand. The long-term product vision includes bounded AI research workers monitoring permitted public sources, corroborating discoveries, and turning them into structured events.
 
-> **Current status:** foundational frontend prototype. The events currently shown are clearly labelled illustrative demo data. No live sources, AI agents, or transaction verification are connected yet.
+> **Current status:** frontend prototype only. All displayed events are static illustrative fixtures. No live sources, AI agents, transaction verification, or realtime event delivery are connected.
 
 ## Product principles
 
-1. **Live first.** The globe and event stream are the primary interface.
-2. **Evidence over hype.** Distinguish confirmed facts, credible reports, and unverified signals.
-3. **Progressive disclosure.** Keep the default view minimal; reveal deeper context on demand.
-4. **One event model.** Every source and agent produces the same normalized event shape.
-5. **Ephemeral presentation, controlled retention.** Events leave the live surface after 60 seconds. Short-lived deduplication and source provenance are separate concerns.
-6. **Composable implementation.** Small implementation phases must preserve shared contracts and architecture.
+1. **Evidence over hype.** Distinguish confirmed facts, credible reports, and unverified signals.
+2. **Progressive disclosure.** Keep the default view calm; reveal filters and deeper context on demand.
+3. **One event model.** The globe and feed use the same normalized event fixtures.
+4. **Ephemeral presentation, controlled retention.** The intended live presentation window is 60 seconds; deduplication and provenance are separate concerns.
+5. **Composable implementation.** Small phases preserve shared contracts and architecture.
 
 ## Run locally
 
 Requirements: Node.js 20.9+ and npm.
 
-```bash
+~~~bash
 npm install
 npm run dev
-```
+~~~
 
 Open http://localhost:3000.
 
-```bash
+~~~bash
 npm run lint
 npm run typecheck
 npm run build
-```
+~~~
 
 ## Repository guide
 
 - `app/` — Next.js App Router application and global styles.
-- `components/` — reusable interface components.
-- `lib/` — shared types, demo data, and domain utilities.
+- `components/` — reusable interface components (introduced in Phase 2).
+- `lib/` — shared event types and demo fixtures.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
-- `docs/IMPLEMENTATION_PLAN.md` — sequential, agent-sized implementation roadmap.
-- `AGENTS.md` — instructions every future coding agent must read.
+- `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
+- `AGENTS.md` — instructions every coding agent must read.
 
 ## Design direction
 
-The initial visual styling is a disposable scaffold, not an approved design reference. All future UI work must follow [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md). Never Sleep should feel like a carefully designed live global-market instrument: restrained, editorial, information-dense, and progressively disclosed—not a generic AI dashboard.
+The interface is a restrained, light editorial instrument: neutral paper surfaces, clear typography, fine separators, purposeful data density, and a muted green accent. The globe is a functional geographic surface, the feed is compact, and event context appears only after selection. Avoid generic AI dashboards, neon effects, gradients, ornamental charts, and card-heavy layouts.
+
+See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI changes.
 
 ## Current interface
 
-The prototype includes:
-- Global activity globe with illustrative event markers and animated connection arcs.
-- Live event feed with category filters and search.
-- Selectable event details with source/evidence placeholders.
-- Activity metrics, market pulse, and agent-status presentation.
-- Responsive desktop and mobile layouts.
+- Orthographic globe with a graticule, coarse placeholder land outlines, geographic demo markers, drag rotation, west/east controls, and reset.
+- Compact activity feed with search and expandable event-type filters.
+- Event detail panel on desktop and bottom sheet on mobile.
+- Expandable evidence/source, capital path, and analysis sections.
+- Static demo fixtures are labelled throughout the interface.
 
-## Important product boundary
+The land outlines are intentionally coarse placeholders. Phase 4 replaces the current renderer with a dedicated globe implementation.
 
-Never Sleep is an information discovery and visualization product, not a source of investment advice. It must not imply that a reported deal is completed unless the underlying evidence supports that status. Publicly visible information should be handled with source attribution, licensing/terms awareness, and privacy safeguards.
+## Product boundary
+
+Never Sleep is an information discovery and visualization product, not investment advice. A reported deal must not be presented as completed unless the underlying evidence supports that status. Public information must be handled with attribution, licensing/terms awareness, and privacy safeguards.
 
 ## Build roadmap
 
-Follow [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) in order. Each phase is intentionally scoped for a separate coding-agent session. Before changing shared contracts, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and update it when the architecture changes.
+Follow [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) in order. Each phase is scoped for a separate coding-agent session. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing shared contracts.
