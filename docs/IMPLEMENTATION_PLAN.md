@@ -185,7 +185,13 @@ Acceptance:
 - Reduced-motion and renderer-failure fallbacks work.
 
 Handoff:
-- Status: pending.
+- Status: partial — implemented and browser-checked; production build and PR not yet confirmed.
+- Approach: evaluated Three.js/React Three Fiber (large bundle, WebGL-dependent, heavier on mobile) against a d3-geo orthographic SVG renderer. Chose d3-geo + topojson-client + world-atlas (Natural Earth 1:110m, public domain): small, crisp vector output, accessible DOM markers, trivial fallback.
+- Files: `lib/globe-geometry.ts` (pure view maths: view/frame types, projection, rotate/zoom/normalize, screen-space clustering, view interpolation), `components/GlobeRenderer.tsx` (lazy-loaded SVG: land, borders, graticule, category markers, clusters; drag, pinch, wheel, keyboard), `components/GlobePanel.tsx` (owns view state, unchanged props `events`/`selectedId`/`onSelect`, zoom controls, centres the selected event, reduced-motion aware, error boundary with selectable text fallback), `GlobeMarker`, `MapKey`, `app/globals.css` (colour tokens for categories/map), tests.
+- Fixed a pre-existing Phase 3 test bug (adapter test changed `eventType` without re-deriving the dedupe key).
+- Checks: `npm test` 50/50 pass; `npm run lint` and `npm run typecheck` clean. Playwright at 1440×900 and 390×844: no horizontal overflow, feed↔marker↔details selection in sync, keyboard marker selection, drag, zoom, reduced motion (instant centring), renderer-failure fallback all verified. Local production build not run (environment restriction).
+- Next step: re-check desktop/mobile screenshots after the final measured-frame sizing change, confirm deploy-preview build, then open the PR.
+
 
 ## Phase 5 — UX polish and accessibility
 
