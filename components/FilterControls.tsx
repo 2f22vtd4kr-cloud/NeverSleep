@@ -34,8 +34,8 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
         {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
         <ChevronDown size={13} aria-hidden="true" className="disclosure-chevron" /></button>
     </div>
-    {optionsOpen && <div id={optionsId} className="filter-options" role="group" aria-label="Filter by event type">{CATEGORY_FILTER_OPTIONS.map((item) =>
+    <div id={optionsId} className="filter-options" role="group" aria-label="Filter by event type" hidden={!optionsOpen}>{CATEGORY_FILTER_OPTIONS.map((item) =>
       <button key={item.value} className={category === item.value ? "active" : ""} onClick={() => onCategoryChange(item.value)} aria-pressed={category === item.value}>
-        {item.value !== "all" && <span className={`event-symbol symbol-${item.value}`} aria-hidden="true" />}{item.label}</button>)}</div>}
+        {item.value !== "all" && <span className={`event-symbol symbol-${item.value}`} aria-hidden="true" />}{item.label}</button>)}</div>
   </>;
 }
