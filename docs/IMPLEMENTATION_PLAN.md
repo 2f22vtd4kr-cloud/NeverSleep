@@ -158,7 +158,14 @@ Acceptance:
 - No existing UI breakage.
 
 Handoff:
-- Status: pending.
+- Status: implementation complete in PR #3; canonical schema version 1 is defined in `lib/event-schema.ts` with Zod 4, and `lib/event-adapter.ts` maps validated records to the unchanged `ActivityEvent` UI contract.
+- Schema decisions: strict objects; explicit nulls for unknowns; semantic entity roles and primary-role mapping; typed disclosed/estimated/undisclosed amounts; runtime ICU currency-code validation; nullable geography and coordinate provenance; distinct occurrence/publication/detection timestamps; a maximum 60-second live window; structural evidence-status minimums; confidence rationale; source/claim references; fixture/pipeline separation.
+- Deduplication: `deriveDedupeKey` uses event type, normalized sorted role/name pairs, and UTC occurrence date (or `undated`). Validation checks exact equality with the derived key. This is not fuzzy entity resolution; alias resolution and fuzzy matching remain Phases 8 and 14.
+- Adapter behavior: supported event types map to current UI categories; missing coordinates and unsupported UI event types are skipped and reported; unknown values are explicit; corroborated is displayed no stronger than reported. The page still renders original demo data; the adapter is not wired into the UI in this phase.
+- Evidence limitation: schema v1 checks only structural source requirements. It does not prove independence, validate claims against source content, or establish truth. Phase 12 owns substantive corroboration/evidence evaluation.
+- Tests added: schema and adapter suites plus canonical demo fixtures. The agent reported 46/46 tests, lint, and typecheck passing before the review follow-up. Review follow-up adds tests for mismatched dedupe keys and invalid currency codes; those updated checks must be rerun before merge. No local production build has been run; deployment build verification is required if available.
+- Scope boundary: no ingestion, backend, live API, or UI integration is included. Phase 4 can begin after this PR's updated tests/typecheck/lint and deployment verification pass.
+- Next action: Phase 4 replaces the coarse SVG geography with a dedicated, lightweight globe renderer while preserving the existing `GlobePanel` interaction boundary and restrained design direction.
 
 ## Phase 4 — Globe renderer v1
 
