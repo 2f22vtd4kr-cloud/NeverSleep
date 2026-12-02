@@ -36,7 +36,7 @@ The repository is the source of truth. A new agent must inspect actual code and 
 
 Scope:
 - Next.js App Router + TypeScript setup.
-- Minimal dashboard with globe-like visualization, event feed, filters, event detail panel, demo metrics.
+- Minimal interface shell with a geographic activity surface, compact event feed, filters, and on-demand event details.
 - Shared demo event contract.
 - Root documentation and agent continuity rules.
 
