@@ -102,7 +102,12 @@ const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/, "must
 
 const timestamp = z.iso.datetime({ offset: true, error: "must be an ISO 8601 date-time with a timezone (e.g. 2026-12-02T16:00:00Z)" });
 
-const currencyCode = z.string().regex(/^[A-Z]{3}$/, "must be an ISO 4217 code such as USD");
+// Use the runtime's ICU currency registry rather than accepting any three-letter token.
+const ISO_4217_CURRENCY_CODES = new Set(Intl.supportedValuesOf("currency"));
+const currencyCode = z.string().refine(
+  (code) => ISO_4217_CURRENCY_CODES.has(code),
+  "must be a recognized ISO 4217 currency code such as USD",
+);
 
 const countryCode = z.string().regex(/^[A-Z]{2}$/, "must be an ISO 3166-1 alpha-2 code such as US");
 
@@ -314,6 +319,12 @@ function crossFieldIssues(event: EventShape): Issue[] {
       issues.push({ path: ["sources", index, "publishedAt"], message: "must not be after retrievedAt" });
     }
   });
+
+  // The supplied key is part of the contract, not merely a well-shaped hint.
+  // It must be reproducible from the event fields used for grouping.
+  if (event.dedupeKey !== deriveDedupeKey(event)) {
+    issues.push({ path: ["dedupeKey"], message: "must match deriveDedupeKey(event)" });
+  }
 
   // Evidence minimums.
   issues.push(...evidenceIssues(event));
