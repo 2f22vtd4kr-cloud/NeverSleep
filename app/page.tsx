@@ -104,7 +104,7 @@ function EventDetails({ event, onClose }: { event: ActivityEvent; onClose: () =>
       <div className="detail-facts">
         <div><span>Market</span><strong>{event.market}</strong></div><div><span>Evidence status</span><strong>{event.evidenceStatus}</strong></div>
         <div><span>Confidence (demo)</span><strong>{event.confidence}%</strong></div>
-        <div><span>First seen (fixture)</span><strong>{new Date(event.firstSeenAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>
+        <div><span>First seen (fixture)</span><strong>{event.timeAgo}</strong></div>
       </div>
       <details className="disclosure" open><summary>Evidence and sources <ChevronDown size={14} /></summary>
         <div className="disclosure-body"><p>This is static sample content. No external source was queried or verified for this event.</p><ul>{event.sourceNames.map((source) => <li key={source}>{source}</li>)}</ul></div></details>
