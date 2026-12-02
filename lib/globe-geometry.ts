@@ -1,59 +1,161 @@
 /**
- * Pure geometry for the prototype orthographic SVG globe (viewBox 0 0 100 100).
- * Phase 4 replaces the renderer; keep this module free of React so it stays testable.
+ * Pure, React-free view maths for the globe renderer (orthographic projection).
+ * Units are CSS pixels: the renderer's SVG viewBox matches the measured size of its canvas (the "frame").
+ * The renderer (`components/GlobeRenderer.tsx`) uses d3-geo for land paths; everything here is testable in Node.
  */
 
-export const GLOBE_CENTER = 50;
-export const GLOBE_RADIUS = 43;
-/** Initial and reset longitude rotation, in degrees. */
-export const DEFAULT_ROTATION = -15;
-/** Degrees rotated by the west/east controls. */
-export const ROTATION_STEP = 22;
-/** Degrees of rotation per pixel of horizontal drag. */
-export const DRAG_DEGREES_PER_PIXEL = 0.55;
+/** Pixel size of the drawing surface. */
+export interface GlobeFrame {
+  width: number;
+  height: number;
+}
 
-/** Coarse hand-drawn land outlines as [longitude, latitude] pairs. Placeholder only; not survey-grade geography. */
-export const PLACEHOLDER_LAND_OUTLINES: readonly (readonly [number, number])[][] = [
-  [[-167,65],[-145,70],[-125,55],[-123,42],[-111,30],[-98,18],[-83,25],[-78,8],[-96,12],[-108,24],[-119,33],[-130,48],[-150,58]],
-  [[-81,12],[-69,8],[-52,-2],[-43,-20],[-51,-42],[-65,-55],[-73,-35],[-78,-10]],
-  [[-11,72],[10,70],[31,60],[42,48],[29,36],[12,36],[-5,44],[-17,57]],
-  [[-17,35],[5,37],[31,30],[42,10],[34,-15],[18,-35],[3,-34],[-10,-5],[-17,18]],
-  [[35,60],[58,68],[90,62],[120,54],[145,48],[160,60],[145,38],[125,24],[112,5],[95,8],[77,8],[62,25],[45,38]],
-  [[112,-11],[132,-10],[153,-25],[145,-40],[122,-35]],
-  [[-52,82],[-25,78],[-35,60],[-48,58],[-60,70]],
-];
+/** Used before the canvas has been measured (and in tests). */
+export const DEFAULT_FRAME: GlobeFrame = { width: 600, height: 600 };
+/** Space kept between the zoom-1 globe and the frame edge. */
+export const FRAME_MARGIN = 16;
+
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 6;
+/** Multiplicative zoom applied by the +/− controls and keys. */
+export const ZOOM_STEP = 1.5;
+/** Latitude tilt is clamped so the poles never flip the view. */
+export const MAX_TILT = 75;
+/** Degrees per keyboard/button rotation step at zoom 1. */
+export const ROTATION_STEP = 20;
+/** Markers within this many pixels of each other aggregate into one cluster. */
+export const CLUSTER_RADIUS = 18;
+
+/** The geographic point at the centre of the view, plus zoom. */
+export interface GlobeView {
+  longitude: number;
+  latitude: number;
+  zoom: number;
+}
+
+/** Initial and reset view: Atlantic-centred so the Americas, Europe, and Africa are visible. */
+export const DEFAULT_VIEW: GlobeView = { longitude: -15, latitude: 20, zoom: 1 };
+
+const toRad = (degrees: number) => degrees * Math.PI / 180;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** Wrap a longitude into [-180, 180). */
+export function wrapLongitude(longitude: number): number {
+  return ((((longitude + 180) % 360) + 360) % 360) - 180;
+}
+
+/** Normalize a view: wrapped longitude, clamped tilt and zoom. */
+export function normalizeView(view: GlobeView): GlobeView {
+  return { longitude: wrapLongitude(view.longitude), latitude: clamp(view.latitude, -MAX_TILT, MAX_TILT), zoom: clamp(view.zoom, MIN_ZOOM, MAX_ZOOM) };
+}
+
+/** Rotate the view by degrees east/north. Rotation slows as zoom increases so on-screen motion feels constant. */
+export function rotateView(view: GlobeView, east: number, north: number): GlobeView {
+  return normalizeView({ ...view, longitude: view.longitude + east / view.zoom, latitude: view.latitude + north / view.zoom });
+}
+
+export function zoomView(view: GlobeView, factor: number): GlobeView {
+  return normalizeView({ ...view, zoom: view.zoom * factor });
+}
+
+/** Globe radius at zoom 1: the globe fits the shorter side of the frame. */
+export function baseRadius(frame: GlobeFrame = DEFAULT_FRAME): number {
+  return Math.max(40, Math.min(frame.width, frame.height) / 2 - FRAME_MARGIN);
+}
+
+/** Radius of the globe in pixels for a view. */
+export function globeRadius(view: GlobeView, frame: GlobeFrame = DEFAULT_FRAME): number {
+  return baseRadius(frame) * view.zoom;
+}
+
+/** Degrees of rotation per pixel of drag at zoom 1, so one globe diameter of drag ≈ 180°. */
+export function dragDegreesPerPixel(frame: GlobeFrame = DEFAULT_FRAME): number {
+  return 180 / (2 * baseRadius(frame));
+}
 
 export interface ProjectedPoint {
   x: number;
   y: number;
-  /** True when the point is on (or just at the edge of) the visible hemisphere. */
+  /** True when the point lies on the hemisphere facing the viewer. */
   visible: boolean;
 }
 
-/** Orthographic projection of a latitude/longitude onto the SVG viewBox, given a longitude rotation. */
-export function project(latitude: number, longitude: number, rotation: number): ProjectedPoint {
-  const lat = latitude * Math.PI / 180;
-  const delta = (longitude - rotation) * Math.PI / 180;
+/** Orthographic projection of a latitude/longitude for the view (north up, east right). */
+export function project(latitude: number, longitude: number, view: GlobeView, frame: GlobeFrame = DEFAULT_FRAME): ProjectedPoint {
+  const lat = toRad(latitude);
+  const lat0 = toRad(view.latitude);
+  const delta = toRad(longitude - view.longitude);
+  const radius = globeRadius(view, frame);
+  const cosC = Math.sin(lat0) * Math.sin(lat) + Math.cos(lat0) * Math.cos(lat) * Math.cos(delta);
   return {
-    x: GLOBE_CENTER + GLOBE_RADIUS * Math.cos(lat) * Math.sin(delta),
-    y: GLOBE_CENTER - GLOBE_RADIUS * Math.sin(lat),
-    visible: Math.cos(lat) * Math.cos(delta) > -0.015,
+    x: frame.width / 2 + radius * Math.cos(lat) * Math.sin(delta),
+    y: frame.height / 2 - radius * (Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(delta)),
+    visible: cosC > 0,
   };
 }
 
-/** SVG path for the visible part of a [longitude, latitude] polygon; empty when fewer than three points are visible. */
-export function polygonPath(points: readonly (readonly [number, number])[], rotation: number): string {
-  const visible = points.map(([lon, lat]) => project(lat, lon, rotation)).filter((point) => point.visible);
-  if (visible.length < 3) return "";
-  return visible.map((point, index) => `${index ? "L" : "M"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ") + " Z";
+/** True when a projected point lies within the frame (with a margin for marker size). */
+export function inViewport(point: { x: number; y: number }, frame: GlobeFrame = DEFAULT_FRAME, margin = 8): boolean {
+  return point.x >= -margin && point.y >= -margin && point.x <= frame.width + margin && point.y <= frame.height + margin;
 }
 
-/** Vertical offsets (viewBox units) of the latitude graticule lines. */
-export const GRATICULE_LATITUDE_OFFSETS: readonly number[] = Array.from({ length: 7 }, (_, index) => GLOBE_CENTER + (index - 3) * 12);
-/** Horizontal radii of the meridian graticule ellipses. */
-export const GRATICULE_MERIDIAN_RADII: readonly number[] = [12, 25, 37];
+/** True when a geographic point is on the facing hemisphere and inside the frame. */
+export function isInView(item: GeoItem, view: GlobeView, frame: GlobeFrame = DEFAULT_FRAME): boolean {
+  const point = project(item.latitude, item.longitude, view, frame);
+  return point.visible && inViewport(point, frame);
+}
 
-/** Vertical radius (`ry`) of the prototype's stylized latitude ellipse for a given offset. */
-export function latitudeEllipseRadius(y: number): number {
-  return Math.sqrt(Math.max(0, GLOBE_RADIUS * GLOBE_RADIUS - (y - GLOBE_CENTER) * (y - GLOBE_CENTER)));
+export interface GeoItem {
+  id: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface MarkerCluster<T extends GeoItem> {
+  /** Stable key derived from member ids. */
+  key: string;
+  items: T[];
+  x: number;
+  y: number;
+  /** Mean geographic position of members, used to zoom into the cluster. */
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Greedy screen-space aggregation of visible items. Items closer than `radius` pixels to an existing
+ * cluster's first member join it; zooming in spreads points apart so clusters dissolve naturally.
+ * Items listed in `standalone` (e.g. the selected event) are never aggregated. Hidden/off-screen items are dropped.
+ */
+export function clusterItems<T extends GeoItem>(items: readonly T[], view: GlobeView, options: { frame?: GlobeFrame; radius?: number; standalone?: ReadonlySet<string> } = {}): MarkerCluster<T>[] {
+  const { frame = DEFAULT_FRAME, radius = CLUSTER_RADIUS, standalone = new Set<string>() } = options;
+  const clusters: (MarkerCluster<T> & { anchorX: number; anchorY: number })[] = [];
+  for (const item of items) {
+    const point = project(item.latitude, item.longitude, view, frame);
+    if (!point.visible || !inViewport(point, frame)) continue;
+    const target = standalone.has(item.id) ? undefined
+      : clusters.find((cluster) => !standalone.has(cluster.items[0].id) && Math.hypot(cluster.anchorX - point.x, cluster.anchorY - point.y) < radius);
+    if (target) target.items.push(item);
+    else clusters.push({ key: "", items: [item], x: point.x, y: point.y, anchorX: point.x, anchorY: point.y, latitude: item.latitude, longitude: item.longitude });
+  }
+  return clusters.map(({ items: members, anchorX, anchorY, ...cluster }) => {
+    const latitude = members.reduce((sum, item) => sum + item.latitude, 0) / members.length;
+    const longitude = members.reduce((sum, item) => sum + item.longitude, 0) / members.length;
+    const xs = members.map((item) => project(item.latitude, item.longitude, view, frame));
+    return {
+      ...cluster, items: members, key: members.map((item) => item.id).join("+"), latitude, longitude,
+      x: members.length > 1 ? xs.reduce((sum, point) => sum + point.x, 0) / xs.length : anchorX,
+      y: members.length > 1 ? xs.reduce((sum, point) => sum + point.y, 0) / xs.length : anchorY,
+    };
+  });
+}
+
+/** Shortest-path interpolation between two views (longitude takes the short way round), t in [0, 1]. */
+export function interpolateView(from: GlobeView, to: GlobeView, t: number): GlobeView {
+  const deltaLon = wrapLongitude(to.longitude - from.longitude);
+  return normalizeView({
+    longitude: from.longitude + deltaLon * t,
+    latitude: from.latitude + (to.latitude - from.latitude) * t,
+    zoom: from.zoom + (to.zoom - from.zoom) * t,
+  });
 }

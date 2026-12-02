@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_EVENTS } from "../lib/demo-data.ts";
 import { UNKNOWN_TEXT, formatAmount, formatTimeAgo, toActivityEvent, toActivityEvents } from "../lib/event-adapter.ts";
-import { parseCanonicalEvent, type CanonicalEvent } from "../lib/event-schema.ts";
+import { deriveDedupeKey, parseCanonicalEvent, type CanonicalEvent } from "../lib/event-schema.ts";
 import { CANONICAL_DEMO_EVENTS, FIXTURE_NOW, cloneFixture } from "./fixtures/canonical-events.ts";
 
 function parsed(event: unknown): CanonicalEvent {
@@ -52,6 +52,7 @@ test("events without coordinates are skipped rather than placed at invented posi
 test("event types without a UI category are skipped", () => {
   const other = cloneFixture(4);
   other.eventType = "other";
+  other.dedupeKey = deriveDedupeKey(other);
   const result = toActivityEvents([parsed(other), parsed(cloneFixture(0))], FIXTURE_NOW);
   assert.deepEqual(result.skipped, [{ id: "demo-005", reason: "unsupported_event_type" }]);
   assert.deepEqual(result.events.map((event) => event.id), ["demo-001"]);

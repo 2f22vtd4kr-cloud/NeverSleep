@@ -2,19 +2,23 @@ import type { EventCategory } from "@/lib/demo-data";
 
 interface GlobeMarkerProps {
   category: EventCategory;
-  x: number;
-  y: number;
   selected: boolean;
 }
 
-/** Category-shaped marker: circle = funding, square = acquisition, diamond = commercial deal, triangle = launch. */
-export function GlobeMarker({ category, x, y, selected }: GlobeMarkerProps) {
-  const common = { fill: selected ? "#315f50" : "#477765", stroke: "#fffdf8", strokeWidth: selected ? 1.1 : 0.7 };
-  return <g transform={`translate(${x} ${y})`}>
-    {selected && <circle r="3.9" fill="none" stroke="#477765" strokeWidth=".65" />}
-    {category === "funding" && <circle r={selected ? 2.2 : 1.65} {...common} />}
-    {category === "acquisition" && <rect x="-1.8" y="-1.8" width="3.6" height="3.6" {...common} />}
-    {category === "deal" && <path d="M0 -2.3 2.2 0 0 2.3 -2.2 0Z" {...common} />}
-    {category === "launch" && <path d="M0 -2.3 2.1 1.7 -2.1 1.7Z" {...common} />}
+/**
+ * Category-shaped marker drawn at the origin (the caller positions it), in globe viewBox units.
+ * Shape and colour both encode category so meaning survives without colour: circle = funding,
+ * square = acquisition, diamond = commercial deal, triangle = launch. Colours are CSS tokens shared with the feed.
+ */
+export function GlobeMarker({ category, selected }: GlobeMarkerProps) {
+  const scale = selected ? 1.35 : 1;
+  return <g className={`marker-shape marker-${category}${selected ? " is-selected" : ""}`}>
+    {selected && <circle r="11" className="marker-selection-ring" />}
+    <g transform={`scale(${scale})`}>
+      {category === "funding" && <circle r="4.6" />}
+      {category === "acquisition" && <rect x="-4.1" y="-4.1" width="8.2" height="8.2" />}
+      {category === "deal" && <path d="M0 -5.4 5.2 0 0 5.4 -5.2 0Z" />}
+      {category === "launch" && <path d="M0 -5.2 4.8 3.8 -4.8 3.8Z" />}
+    </g>
   </g>;
 }

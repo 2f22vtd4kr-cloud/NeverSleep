@@ -1,14 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ChevronDown, Compass, RotateCcw } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ChevronDown, Compass, Minus, Plus, RotateCcw } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
+import { formatCategory } from "@/lib/event-format";
 import {
-  DEFAULT_ROTATION, DRAG_DEGREES_PER_PIXEL, GLOBE_CENTER, GLOBE_RADIUS, GRATICULE_LATITUDE_OFFSETS, GRATICULE_MERIDIAN_RADII,
-  PLACEHOLDER_LAND_OUTLINES, ROTATION_STEP, latitudeEllipseRadius, polygonPath, project,
+  DEFAULT_FRAME, DEFAULT_VIEW, MAX_ZOOM, MIN_ZOOM, ROTATION_STEP, ZOOM_STEP, interpolateView, isInView, normalizeView, rotateView, zoomView,
+  type GlobeFrame, type GlobeView,
 } from "@/lib/globe-geometry";
-import { GlobeMarker } from "./GlobeMarker";
 import { MapKey } from "./MapKey";
+
+const GlobeRenderer = dynamic(() => import("./GlobeRenderer"), { ssr: false, loading: () => <p className="globe-status">Loading map…</p> });
+
+/** Duration of the centre-on-selection transition; skipped entirely under reduced motion. */
+const FOCUS_DURATION_MS = 450;
 
 interface GlobePanelProps {
   events: ActivityEvent[];
@@ -16,47 +22,117 @@ interface GlobePanelProps {
   onSelect: (event: ActivityEvent) => void;
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => true);
+}
+
+/** Catches renderer failures (e.g. map data or SVG errors) so the feed and details keep working. */
+class RendererBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: unknown) { console.error("Globe renderer failed", error); }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+/** Text fallback when the map cannot render: the same events, still selectable, with their fixture coordinates. */
+function GlobeFallback({ events, selectedId, onSelect }: GlobePanelProps) {
+  return <div className="globe-fallback" role="region" aria-label="Map unavailable — event locations">
+    <p>The map could not be displayed. Event locations are listed instead.</p>
+    <ul>{events.map((event) => <li key={event.id}>
+      <button onClick={() => onSelect(event)} aria-pressed={event.id === selectedId}>
+        <span>{event.company}</span><span>{formatCategory(event.category)} · {event.location}</span>
+        <span>{event.latitude.toFixed(2)}, {event.longitude.toFixed(2)}</span>
+      </button>
+    </li>)}</ul>
+  </div>;
+}
+
 /**
- * Prototype orthographic SVG globe. Owns only view state (rotation, key disclosure);
- * event selection is owned by the caller. Phase 4 replaces the renderer behind these props.
+ * Globe interaction boundary. Owns view state (centre, zoom, key disclosure); event selection is owned by the caller.
+ * The renderer is lazy-loaded and isolated behind an error boundary.
  */
 export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
-  const [rotation, setRotation] = useState(DEFAULT_ROTATION);
+  const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
-  const dragX = useRef<number | null>(null);
-  const markers = events.map((event) => ({ event, point: project(event.latitude, event.longitude, rotation) })).filter(({ point }) => point.visible);
+  const reducedMotion = usePrefersReducedMotion();
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const eventsRef = useRef(events);
+  eventsRef.current = events;
+  const frame = useRef<number | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<GlobeFrame>(DEFAULT_FRAME);
+
+  // The renderer draws in CSS pixels at the canvas's measured size.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      const height = Math.round(entry.contentRect.height);
+      if (width > 0 && height > 0) setSize((current) => current.width === width && current.height === height ? current : { width, height });
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  const cancelTransition = () => { if (frame.current !== null) { cancelAnimationFrame(frame.current); frame.current = null; } };
+  const moveTo = useCallback((target: GlobeView) => {
+    cancelTransition();
+    const to = normalizeView(target);
+    if (reducedMotion) { setView(to); return; }
+    const from = viewRef.current;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / FOCUS_DURATION_MS);
+      setView(interpolateView(from, to, 1 - (1 - t) ** 3));
+      frame.current = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    frame.current = requestAnimationFrame(step);
+  }, [reducedMotion]);
+  /** User-driven view changes interrupt any running transition. */
+  const changeView = useCallback((update: (view: GlobeView) => GlobeView) => { cancelTransition(); setView(update); }, []);
+  const reset = useCallback(() => moveTo(DEFAULT_VIEW), [moveTo]);
+  const focusPoint = useCallback((latitude: number, longitude: number, zoomFactor: number) =>
+    moveTo({ latitude, longitude, zoom: viewRef.current.zoom * zoomFactor }), [moveTo]);
+
+  // Selecting an event anywhere (feed, marker, details) centres it on the globe.
+  useEffect(() => {
+    const event = eventsRef.current.find((item) => item.id === selectedId);
+    if (event) moveTo({ latitude: event.latitude, longitude: event.longitude, zoom: viewRef.current.zoom });
+  }, [selectedId, moveTo]);
+  useEffect(() => cancelTransition, []);
+
+  const visibleCount = events.filter((event) => isInView(event, view, size)).length;
+
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">
-      <div className="globe-toolbar-label"><Compass size={14} /><span>Global view</span><span className="toolbar-separator">/</span><span className="muted">Orthographic projection</span></div>
+      <div className="globe-toolbar-label"><Compass size={14} /><span>Global view</span><span className="toolbar-separator">/</span><span className="muted">Orthographic · Natural Earth 1:110m</span></div>
       <div className="globe-actions">
-        <button className="text-control" onClick={() => setRotation((value) => value - ROTATION_STEP)} aria-label="Rotate globe west">← <span>West</span></button>
-        <button className="text-control" onClick={() => setRotation((value) => value + ROTATION_STEP)} aria-label="Rotate globe east"><span>East</span> →</button>
-        <button className="icon-control" onClick={() => setRotation(DEFAULT_ROTATION)} aria-label="Reset globe rotation"><RotateCcw size={14} /></button>
+        <button className="text-control" onClick={() => changeView((current) => rotateView(current, -ROTATION_STEP, 0))} aria-label="Rotate globe west">← <span>West</span></button>
+        <button className="text-control" onClick={() => changeView((current) => rotateView(current, ROTATION_STEP, 0))} aria-label="Rotate globe east"><span>East</span> →</button>
+        <span className="toolbar-rule" aria-hidden="true" />
+        <button className="icon-control" onClick={() => changeView((current) => zoomView(current, 1 / ZOOM_STEP))} disabled={view.zoom <= MIN_ZOOM} aria-label="Zoom out"><Minus size={14} /></button>
+        <button className="icon-control" onClick={() => changeView((current) => zoomView(current, ZOOM_STEP))} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom in"><Plus size={14} /></button>
+        <button className="icon-control" onClick={reset} aria-label="Reset globe view"><RotateCcw size={14} /></button>
         <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey}>Key <ChevronDown size={13} /></button>
       </div>
     </div>
-    <div className="globe-canvas">
-      <svg viewBox="0 0 100 100" role="img" aria-label="Rotatable globe with demo business activity markers"
-        onPointerDown={(event) => { dragX.current = event.clientX; event.currentTarget.setPointerCapture(event.pointerId); }}
-        onPointerMove={(event) => { if (dragX.current !== null) { const delta = event.clientX - dragX.current; if (Math.abs(delta) > 0) setRotation((value) => value - delta * DRAG_DEGREES_PER_PIXEL); dragX.current = event.clientX; } }}
-        onPointerUp={() => { dragX.current = null; }} onPointerCancel={() => { dragX.current = null; }} className="globe-svg">
-        <defs><clipPath id="earth-clip"><circle cx={GLOBE_CENTER} cy={GLOBE_CENTER} r={GLOBE_RADIUS} /></clipPath></defs>
-        <circle cx={GLOBE_CENTER} cy={GLOBE_CENTER} r={GLOBE_RADIUS} className="earth-disc" />
-        <g clipPath="url(#earth-clip)">
-          {GRATICULE_LATITUDE_OFFSETS.map((y) => <ellipse key={`lat-${y}`} cx={GLOBE_CENTER} cy={GLOBE_CENTER} rx={GLOBE_RADIUS} ry={latitudeEllipseRadius(y)} className="graticule" />)}
-          {GRATICULE_MERIDIAN_RADII.map((rx) => <ellipse key={rx} cx={GLOBE_CENTER} cy={GLOBE_CENTER} rx={rx} ry={GLOBE_RADIUS} className="graticule" />)}
-          <path d="M7 50H93M50 7V93" className="equator" />
-          {PLACEHOLDER_LAND_OUTLINES.map((points, index) => <path key={index} d={polygonPath(points, rotation)} className="land-shape" />)}
-          {markers.map(({ event, point }) => <g key={event.id} onClick={() => onSelect(event)} className="map-marker" role="button" aria-label={`Select ${event.company}`} tabIndex={0}
-            onKeyDown={(keyEvent) => { if (keyEvent.key === "Enter" || keyEvent.key === " ") onSelect(event); }}>
-            <circle cx={point.x} cy={point.y} r="4.1" fill="transparent" /><GlobeMarker category={event.category} x={point.x} y={point.y} selected={selectedId === event.id} />
-          </g>)}
-        </g>
-        <circle cx={GLOBE_CENTER} cy={GLOBE_CENTER} r={GLOBE_RADIUS} className="earth-outline" />
-      </svg>
-      <div className="globe-instruction">DRAG TO ROTATE</div>
+    <div className="globe-canvas" ref={canvasRef}>
+      <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
+        <GlobeRenderer events={events} selectedId={selectedId} onSelect={onSelect} view={view} frame={size} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset} />
+      </RendererBoundary>
+      <p id="globe-help" className="globe-instruction">Drag to rotate · scroll or pinch to zoom</p>
       {showKey && <MapKey />}
     </div>
-    <div className="globe-footer"><span>{markers.length} visible demo events</span><span>Marker positions use fixture coordinates</span></div>
+    <div className="globe-footer">
+      <span>{visibleCount} of {events.length} demo events in view</span>
+      <span>Zoom {view.zoom.toFixed(1)}× · fixture coordinates</span>
+    </div>
   </section>;
 }
