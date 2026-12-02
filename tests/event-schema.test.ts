@@ -153,6 +153,8 @@ test("amount semantics are enforced", () => {
   expectIssue(amount({ kind: "disclosed", value: 5_000_000, currency: null, estimateSource: null }), "amount.currency", "required");
   expectIssue(amount({ kind: "disclosed", value: 5_000_000, currency: "usd", estimateSource: null }), "amount.currency", "ISO 4217");
   expectIssue(amount({ kind: "disclosed", value: 5_000_000, currency: "US$", estimateSource: null }), "amount.currency");
+  expectIssue(amount({ kind: "disclosed", value: 5_000_000, currency: "ZZZ", estimateSource: null }), "amount.currency", "recognized ISO 4217");
+  assert.ok(amount({ kind: "disclosed", value: 5_000_000, currency: "EUR", estimateSource: null }).success);
   expectIssue(amount({ kind: "disclosed", value: -1, currency: "USD", estimateSource: null }), "amount.value", "greater than zero");
   expectIssue(amount({ kind: "disclosed", value: 0, currency: "USD", estimateSource: null }), "amount.value");
   expectIssue(amount({ kind: "disclosed", value: "$5M", currency: "USD", estimateSource: null }), "amount.value");
@@ -260,7 +262,9 @@ test("deriveDedupeKey is deterministic, order-independent, and case/diacritic-fo
   assert.equal(deriveDedupeKey({ eventType: "launch", occurredAt: null, entities: [{ entityId: null, name: "Kinetic Pay", role: "subject" }] }), "v1:launch:subject-kinetic_pay:undated");
 });
 
-test("dedupe keys with the wrong format are rejected", () => {
+test("dedupe keys must have the right format and match the event fields", () => {
   expectIssue(withChange((event) => { event.dedupeKey = "Funding Example Co"; }), "dedupeKey");
   expectIssue(withChange((event) => { event.dedupeKey = ""; }), "dedupeKey");
+  expectIssue(withChange((event) => { event.dedupeKey = "v1:funding:issuer-some_other_company:undated"; }), "dedupeKey", "deriveDedupeKey");
+  assert.ok(parseCanonicalEvent(pipelineEvent()).success, "the correctly derived key remains valid");
 });
