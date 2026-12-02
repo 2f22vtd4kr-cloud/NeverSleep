@@ -25,10 +25,18 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
 - Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
-- Prototype globe projection and placeholder geography live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary: `events`, `selectedId`, `onSelect`.
-- Globe rendering is a replaceable component. The first version should be lightweight and progressively enhanced; do not make the entire app depend on a heavyweight 3D engine.
+- Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
+- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. Version 1 uses d3-geo's orthographic SVG projection, Natural Earth 1:110m land/country topology from `world-atlas`, and `topojson-client`; it deliberately avoids a heavyweight WebGL engine. The map remains an SVG geographic surface, while event markers and clusters are keyboard-operable DOM/SVG elements. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
+### Globe renderer v1
+
+- Geographic land and internal country borders are derived from Natural Earth 1:110m through the `world-atlas` package (public-domain source data); `topojson-client` converts the topology and `d3-geo` builds the orthographic paths.
+- The renderer is dynamically imported by `GlobePanel`, so map data is kept out of the initial route bundle. It renders to an SVG viewBox matching the measured canvas dimensions; map paths and marker positions share the same projection, while markers keep constant screen-space hit targets.
+- `GlobePanel` owns centre longitude/latitude and zoom. The parent still owns event selection. Feed/detail/marker selection is reflected in the globe without changing the public `GlobePanel` props.
+- Rotation is available by pointer drag and keyboard; zoom is available by pinch, wheel, buttons, and keyboard. Nearby visible events aggregate in screen space at low zoom; the selected event is kept separate. Selecting a cluster recentres and zooms toward its members.
+- The renderer observes `prefers-reduced-motion`; selection and reset transitions become immediate when reduced motion is requested. A React error boundary replaces a failed renderer with a selectable list of fixture locations.
+- The renderer continues to consume the prototype `ActivityEvent` fixture type. No live ingestion, event expiry, or canonical API integration is implied by the geographic map.
 ## 3. Canonical event contract
 
 The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The production contract should evolve into a versioned schema with at least:
