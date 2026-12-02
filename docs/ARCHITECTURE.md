@@ -1,0 +1,123 @@
+# Never Sleep — Architecture
+
+This document defines the stable boundaries shared by all implementation phases. Update it whenever a phase changes a contract or system boundary.
+
+## 1. Product shape
+
+Never Sleep is a live economic-activity discovery and visualization system. Its core loop:
+
+1. Public information appears in a monitored source.
+2. A source-specific collector retrieves a permitted public signal.
+3. The signal is normalized into a common candidate-event format.
+4. Deduplication groups multiple reports about the same underlying event.
+5. Enrichment extracts entities, event type, amount/currency, geography, dates, counterparties, and claims.
+6. Evidence evaluation assigns a transparent status and confidence with source references.
+7. Accepted events are published to the live event stream.
+8. The globe, feed, and detail panel render the same event record.
+9. Live presentation expires after 60 seconds; short-lived deduplication prevents immediate rediscovery loops.
+
+## 2. Frontend boundaries
+
+- Next.js App Router and React with TypeScript.
+- `app/` owns routes and root layout.
+- `components/` owns reusable presentation and interaction.
+- `lib/` owns shared domain types, schemas, and pure utilities.
+- UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
+- Globe rendering is a replaceable component. The first version should be lightweight and progressively enhanced; do not make the entire app depend on a heavyweight 3D engine.
+- The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
+
+## 3. Canonical event contract
+
+The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The production contract should evolve into a versioned schema with at least:
+
+- `id`: stable event identifier.
+- `schemaVersion`: contract version.
+- `eventType`: funding, acquisition, commercial_deal, partnership, launch, public_market, or other supported taxonomy.
+- `title`, `summary`: concise display text.
+- `entities[]`: canonical entities with roles (issuer, investor, buyer, seller, partner, customer).
+- `amount`: nullable numeric value, ISO currency, amount type (disclosed, estimated, undisclosed).
+- `location`: nullable country/region/city and optional coordinates with provenance.
+- `occurredAt`, `detectedAt`, `publishedAt`: distinct timestamps.
+- `evidenceStatus`: unverified, reported, corroborated, or confirmed; define criteria before use.
+- `confidence`: calibrated score plus explanation; never a substitute for evidence status.
+- `sources[]`: canonical URL, publisher/account, publication time, retrieved time, source type, relevant excerpt/hash where legally permitted.
+- `claims[]`: individually attributable claims and supporting/contradicting evidence.
+- `firstSeenAt`, `expiresAt`: live-window timestamps.
+- `dedupeKey`: normalized key for grouping reports about one event.
+
+Do not break the prototype contract in one step. Introduce a versioned production schema and a deliberate adapter when backend phases begin.
+
+## 4. Agent architecture
+
+Use role-specialized workers, not a swarm of unconstrained agents.
+
+Suggested logical roles:
+- **Source monitors:** one adapter per source family (official company/investor newsrooms, regulatory/filings sources, reputable business media, permitted public X accounts/RSS).
+- **Classifier/extractor:** maps raw signals to candidate events and structured claims.
+- **Entity resolver:** resolves aliases, company identities, people, locations, and counterparties.
+- **Evidence evaluator:** checks whether independent sources support the same claims and records contradictions.
+- **Publisher:** validates the event schema and sends accepted records to the event bus.
+
+A lightweight orchestration service schedules workers, applies budgets/rate limits, retries transient failures, and records health. Models are replaceable behind a provider interface. Groq free-tier model availability, rate limits, context limits, and terms can change; never hard-code an assumption that a particular 20B model or free quota will remain available. Make model/provider selection configurable.
+
+## 5. Data flow and infrastructure
+
+Target architecture (phased, not all part of the base app):
+
+`source adapters → queue → normalization → deduplication → enrichment → evidence evaluation → event bus → WebSocket/SSE gateway → clients`
+
+- **Queue:** buffers bursts and isolates collectors from inference latency.
+- **Event bus:** distributes accepted events to connected clients.
+- **Live store:** holds active events with TTL; initial UI visibility is 60 seconds.
+- **Deduplication store:** short-lived keys/fingerprints outlive the visible event window long enough to avoid repeat alerts. TTL is configurable and should be materially longer than 60 seconds.
+- **Provenance store:** retains minimal source references and audit metadata according to a documented retention policy. It is not the same as retaining raw scraped content.
+- **Metrics:** collector health, source freshness, processing latency, duplicate rate, evidence coverage, publish rate, and error rate.
+
+Do not implement all infrastructure before proving source quality and event normalization. Start with a small set of high-quality sources and scale horizontally only when measured load requires it.
+
+## 6. The 60-second rule
+
+The globe/feed is a real-time surface, not an archive. An event should be removed from the live presentation when `expiresAt <= now`. The server should enforce expiry in the active-event store, and clients should also filter expired records defensively.
+
+Important distinctions:
+- 60 seconds is the visible live-window lifetime.
+- Deduplication TTL is a separate, longer configurable interval.
+- Source provenance and compliance/audit records have a separate retention policy.
+- A user opening an event should not lose the detail view merely because the live marker expires; the detail can remain in local UI state for that session, but the event should no longer be advertised as live.
+- Do not silently delete records required for legal compliance, security, abuse investigation, or source attribution.
+
+## 7. Trust, safety, and source policy
+
+- Publicly accessible does not automatically mean unrestricted for scraping, republishing, or commercial use.
+- Prefer official announcements, regulatory disclosures, investor/portfolio newsrooms, RSS, and licensed feeds.
+- X monitoring must use permitted API access or another explicitly authorized source. Do not build around scraping that violates platform terms.
+- Store source URLs and minimal metadata; avoid reproducing copyrighted article text.
+- Separate disclosed transaction values from estimates and model-derived estimates.
+- A detected rumor is not a deal. Label unverified claims and keep them off high-confidence views by default.
+- Preserve source attribution and explain why a record has its evidence status.
+- Never infer private financial activity or expose personal financial data.
+- Avoid gamification that shames individuals or encourages risky investment decisions. Aggregate market activity is the default.
+
+## 8. Realtime delivery
+
+Start with Server-Sent Events (SSE) for one-way event publication if requirements remain one-way. Consider WebSockets only when genuine bidirectional low-latency interactions are needed. Clients should reconnect with backoff, deduplicate by event ID, and handle stale/expired messages.
+
+## 9. Performance and UX
+
+- Keep the globe renderer isolated and lazy-load it if bundle size warrants it.
+- Prefer instanced markers and batched route geometry at scale.
+- Cluster or aggregate markers when zoomed out.
+- Respect reduced-motion preferences; motion must communicate new information, not become noise.
+- The feed and details remain usable if globe rendering fails.
+- Support keyboard navigation, visible focus, semantic controls, contrast, and mobile layouts.
+- Provide clear loading, empty, stale, disconnected, and error states.
+
+## 10. Security and operations
+
+- Secrets are server-only.
+- Validate all external input at ingestion boundaries.
+- Rate-limit public endpoints and protect ingestion/admin endpoints.
+- Treat model output and source content as untrusted.
+- Add observability before increasing agent count.
+- Record model/provider, prompt/schema version, latency, token usage, and outcome metadata without retaining unnecessary raw content.
+- Add spend/rate budgets and a circuit breaker for provider failures.
