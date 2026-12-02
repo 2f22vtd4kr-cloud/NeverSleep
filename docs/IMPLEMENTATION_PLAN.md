@@ -81,22 +81,21 @@ Acceptance:
 - Visual review is documented with viewport sizes and screenshots or precise observations.
 
 Handoff:
-- Status: implementation merged; verified in the Phase 2 session except for a local production build (see "Phase 1 verification" below).
+- Status: complete — implementation and acceptance checks verified in the Phase 2 session; the PR deploy preview reported ready.
 - Replaced the original dark neon dashboard with a light paper interface: compact activity feed, geographic globe surface, and event details opened only after selection.
 - Globe markers are projected from fixture latitude/longitude; drag rotation, west/east controls, reset, and marker selection are implemented. Coarse hand-drawn land outlines are placeholders for Phase 4.
 - Search and event-category filters update both the feed and globe. Filter options are disclosed from a compact control. Event details include expandable evidence/source, capital path, and analysis sections. Desktop uses a side panel; mobile uses a bottom sheet and a separate feed drawer.
 - Removed invented KPIs, growth percentages, ticker, simulated system status, glow, gradients, orbit rings, and nonfunctional controls. Demo fixtures are labelled; no live sources or realtime state are implied.
 - Files changed: `app/page.tsx`, `app/globals.css`, `app/layout.tsx`, `README.md`.
-- Verification: dependency installation, lint, typecheck, production build, and desktop/mobile browser review were not run in this GitHub editing session. A local clone/build attempt was blocked because the execution environment could not resolve github.com. No lockfile was generated.
-- Next action: run `npm install`, `npm run lint`, `npm run typecheck`, and `npm run build`; inspect desktop and mobile layouts/interactions, fix any issues, and record actual results before Phase 2.
+- Initial verification was pending when Phase 1 was first merged. It was completed in the Phase 2 session below; no lockfile was generated.
 
 Phase 1 verification (performed at the start of the Phase 2 session, 2026-12-02):
-- Status: verified except for a local production build (see below).
+- Status: verified; the PR deploy preview subsequently reported ready. A local production build was not run.
 - Environment: Node 22.23, existing `node_modules`; no lockfile in the repository (none generated in this session either).
 - `npm run typecheck`: passed with no errors before any change.
 - `npm run lint`: initially failed with 1 error (`@next/next/no-html-link-for-pages` — the wordmark used `<a href="/">`) and 1 warning (`import/no-anonymous-default-export` in `eslint.config.mjs`). Fixed: the wordmark now uses `next/link` (renders the same `<a>`), and the config array is assigned before export. Lint now passes with no errors or warnings.
 - Dev server: started via `netlify dev` (Next.js dev underneath); `/` returned 200.
-- `npm run build`: not run in this session — the hosting environment prohibits running build commands locally and validates the build automatically on deploy. Treat the production build as unconfirmed until that deploy (or a local `npm run build`) succeeds.
+- `npm run build`: not run locally because the hosting environment prohibits local build commands. The PR's Netlify deploy-preview status reported **ready**, providing deployment-side build verification.
 - Browser review: headless Chromium (Playwright, installed outside the repository; not a project dependency) at 1440×900 and 390×844. Exercised: default view; filter disclosure; Funding filter; search "london" + clear; feed row selection; capital-path disclosure; east rotation ×2; map key; detail close; rotation reset; marker selection by keyboard (focus + Enter); mobile feed drawer open, row selection (drawer closes, bottom sheet opens), sheet close. All behaved as described in the Phase 1 handoff. Horizontal overflow was 0px in every state. No hydration errors or React warnings in the browser console.
 - Minor observations, not fixed (CSS untouched in Phase 2): the dev build logs two autoprefixer warnings ("end value has mixed support, consider using flex-end") from `align-items:end` in `app/globals.css`; behavior is correct in Chromium. The Next.js dev-mode indicator overlaps the feed footer at bottom-left in dev only.
 ## Phase 2 — Extract reusable UI components
@@ -115,7 +114,7 @@ Acceptance:
 - No duplicated category mapping or event formatting logic.
 
 Handoff:
-- Status: complete (acceptance criteria met and verified in a browser); local `npm run build` not run — see Commands.
+- Status: complete (acceptance criteria met and verified in a browser); local `npm run build` not run, but the PR's Netlify deploy preview reported ready.
 - What changed:
   - `app/page.tsx` is now only the state owner and composer. It owns the search query, category filter, selected event, and mobile feed-drawer state, derives the filtered event set once, and passes it to both the feed and globe through props/callbacks.
   - New components in `components/` (named exports, typed props): `TopBar`, `ActivityFeed`, `FilterControls`, `EventRow`, `FeedMetrics` (`FeedCount`, `FeedSummary`), `GlobePanel`, `GlobeMarker`, `MapKey`, `EventDetails` (with a private `DetailDisclosure`), `StageHeading`, `StageFooter`.
@@ -128,7 +127,7 @@ Handoff:
   - `npm run lint`: pass (0 errors, 0 warnings).
   - `npm run typecheck`: pass.
   - `npm test`: 13 tests, 13 pass, 0 fail.
-  - `npm run build`: not run (the hosting environment prohibits local build commands and builds on deploy). Unconfirmed until the deploy build succeeds.
+  - `npm run build`: not run locally (the hosting environment prohibits local build commands); the PR's Netlify deploy-preview status reported ready.
   - Visual regression: the same headless-Chromium script captured 13 states (9 desktop at 1440×900, 4 mobile at 390×844 — listed in the Phase 1 verification note) before and after the refactor. The serialized `<main>` DOM was identical in all 13 states apart from attribute order on the wordmark link (`next/link` emits `href` after `aria-label`), and full-page screenshots were pixel-identical (0 differing pixels) in all 13. Overflow 0px everywhere; no console errors. Screenshots are not committed (local scratch only).
 - Decisions/contracts introduced:
   - Category presentation and feed filtering live only in `lib/event-format.ts`; components must not redefine labels, filter options, or search fields.
