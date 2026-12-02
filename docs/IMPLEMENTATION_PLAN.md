@@ -81,7 +81,7 @@ Acceptance:
 - Visual review is documented with viewport sizes and screenshots or precise observations.
 
 Handoff:
-- Status: partial — implementation merged; verification pending.
+- Status: implementation merged; verified in the Phase 2 session except for a local production build (see "Phase 1 verification" below).
 - Replaced the original dark neon dashboard with a light paper interface: compact activity feed, geographic globe surface, and event details opened only after selection.
 - Globe markers are projected from fixture latitude/longitude; drag rotation, west/east controls, reset, and marker selection are implemented. Coarse hand-drawn land outlines are placeholders for Phase 4.
 - Search and event-category filters update both the feed and globe. Filter options are disclosed from a compact control. Event details include expandable evidence/source, capital path, and analysis sections. Desktop uses a side panel; mobile uses a bottom sheet and a separate feed drawer.
@@ -89,6 +89,16 @@ Handoff:
 - Files changed: `app/page.tsx`, `app/globals.css`, `app/layout.tsx`, `README.md`.
 - Verification: dependency installation, lint, typecheck, production build, and desktop/mobile browser review were not run in this GitHub editing session. A local clone/build attempt was blocked because the execution environment could not resolve github.com. No lockfile was generated.
 - Next action: run `npm install`, `npm run lint`, `npm run typecheck`, and `npm run build`; inspect desktop and mobile layouts/interactions, fix any issues, and record actual results before Phase 2.
+
+Phase 1 verification (performed at the start of the Phase 2 session, 2026-12-02):
+- Status: verified except for a local production build (see below).
+- Environment: Node 22.23, existing `node_modules`; no lockfile in the repository (none generated in this session either).
+- `npm run typecheck`: passed with no errors before any change.
+- `npm run lint`: initially failed with 1 error (`@next/next/no-html-link-for-pages` — the wordmark used `<a href="/">`) and 1 warning (`import/no-anonymous-default-export` in `eslint.config.mjs`). Fixed: the wordmark now uses `next/link` (renders the same `<a>`), and the config array is assigned before export. Lint now passes with no errors or warnings.
+- Dev server: started via `netlify dev` (Next.js dev underneath); `/` returned 200.
+- `npm run build`: not run in this session — the hosting environment prohibits running build commands locally and validates the build automatically on deploy. Treat the production build as unconfirmed until that deploy (or a local `npm run build`) succeeds.
+- Browser review: headless Chromium (Playwright, installed outside the repository; not a project dependency) at 1440×900 and 390×844. Exercised: default view; filter disclosure; Funding filter; search "london" + clear; feed row selection; capital-path disclosure; east rotation ×2; map key; detail close; rotation reset; marker selection by keyboard (focus + Enter); mobile feed drawer open, row selection (drawer closes, bottom sheet opens), sheet close. All behaved as described in the Phase 1 handoff. Horizontal overflow was 0px in every state. No hydration errors or React warnings in the browser console.
+- Minor observations, not fixed (CSS untouched in Phase 2): the dev build logs two autoprefixer warnings ("end value has mixed support, consider using flex-end") from `align-items:end` in `app/globals.css`; behavior is correct in Chromium. The Next.js dev-mode indicator overlaps the feed footer at bottom-left in dev only.
 ## Phase 2 — Extract reusable UI components
 
 **Goal:** Reduce the page into predictable components without changing the experience.
@@ -105,7 +115,32 @@ Acceptance:
 - No duplicated category mapping or event formatting logic.
 
 Handoff:
-- Status: pending.
+- Status: complete (acceptance criteria met and verified in a browser); local `npm run build` not run — see Commands.
+- What changed:
+  - `app/page.tsx` is now only the state owner and composer. It owns the search query, category filter, selected event, and mobile feed-drawer state, derives the filtered event set once, and passes it to both the feed and globe through props/callbacks.
+  - New components in `components/` (named exports, typed props): `TopBar`, `ActivityFeed`, `FilterControls`, `EventRow`, `FeedMetrics` (`FeedCount`, `FeedSummary`), `GlobePanel`, `GlobeMarker`, `MapKey`, `EventDetails` (with a private `DetailDisclosure`), `StageHeading`, `StageFooter`.
+  - New `lib/event-format.ts`: `EVENT_CATEGORIES`, `CATEGORY_META` (singular/plural labels), `CATEGORY_FILTER_OPTIONS`, `CategoryFilter`, `formatCategory`, `filterEvents`, `formatEventCount`, `entityMonogram`. The map key now derives its labels from `CATEGORY_META` instead of hard-coding them, so category labels exist in exactly one place.
+  - New `lib/globe-geometry.ts`: React-free projection (`project`, `polygonPath`, `latitudeEllipseRadius`), globe constants (centre, radius, default rotation, rotation step, drag sensitivity), graticule offsets, and the placeholder land outlines.
+  - `lib/demo-data.ts` (the `ActivityEvent` contract) is unchanged.
+  - Tooling: `npm test` script using Node's built-in test runner on `tests/**/*.test.ts` (no new dependency; needs Node ≥ 22.18 for native TypeScript type stripping). `tsconfig.json` gained `allowImportingTsExtensions` so tests can import `../lib/*.ts`. `eslint.config.mjs` lint warning fixed. `.gitignore` now ignores `.netlify`, `next-env.d.ts`, and `*.tsbuildinfo` (generated files).
+  - Tests: `tests/event-format.test.ts` (category metadata/filter options, labels, search + category filtering, count formatting, monogram) and `tests/globe-geometry.test.ts` (projection orientation, far-hemisphere culling, polygon path, graticule radius).
+- Commands run and results:
+  - `npm run lint`: pass (0 errors, 0 warnings).
+  - `npm run typecheck`: pass.
+  - `npm test`: 13 tests, 13 pass, 0 fail.
+  - `npm run build`: not run (the hosting environment prohibits local build commands and builds on deploy). Unconfirmed until the deploy build succeeds.
+  - Visual regression: the same headless-Chromium script captured 13 states (9 desktop at 1440×900, 4 mobile at 390×844 — listed in the Phase 1 verification note) before and after the refactor. The serialized `<main>` DOM was identical in all 13 states apart from attribute order on the wordmark link (`next/link` emits `href` after `aria-label`), and full-page screenshots were pixel-identical (0 differing pixels) in all 13. Overflow 0px everywhere; no console errors. Screenshots are not committed (local scratch only).
+- Decisions/contracts introduced:
+  - Category presentation and feed filtering live only in `lib/event-format.ts`; components must not redefine labels, filter options, or search fields.
+  - Globe projection maths and placeholder geography live in `lib/globe-geometry.ts`; `GlobePanel` owns only view state (rotation, key disclosure). Phase 4 should replace the renderer behind `GlobePanel`'s props (`events`, `selectedId`, `onSelect`).
+  - Shared view state stays in `app/page.tsx`; components receive state via props. `FilterControls` locally owns only its disclosure open state.
+  - "Metrics" means the real count readouts of the displayed fixture set (`FeedCount`, `FeedSummary`, visible-marker count in `GlobePanel`); no KPIs were added.
+  - No new runtime or dev dependencies.
+- Known limitations:
+  - Production build not confirmed locally (see above).
+  - Marker fill colours remain inline hex values in `GlobeMarker` (unchanged from Phase 1); moving them to CSS tokens belongs in a visual pass, not this no-change refactor.
+  - All components are client components because the page is a client component; the static ones (`StageHeading`, `StageFooter`, `TopBar`) could become server components if the page is split later.
+- Next step for Phase 3: read `lib/demo-data.ts` and `lib/event-format.ts`, then add the versioned canonical schema in `lib/` (e.g. `lib/event-schema.ts`) with parsing/validation tests under `tests/`, plus an adapter that maps it to `ActivityEvent` so existing components keep working unchanged.
 
 ## Phase 3 — Define and validate the production event schema
 
@@ -388,6 +423,8 @@ Record durable decisions here so new agents do not reopen settled questions with
 
 - **Initial frontend:** Next.js App Router, React, TypeScript, lucide-react; custom CSS for the first shell.
 - **Initial data:** clearly labelled local demo fixtures only.
+- **Unit tests:** Node's built-in test runner (`node --test`) with native TypeScript type stripping; tests live in `tests/` and import `lib/` modules by relative `.ts` path. Add a test framework only if a concrete need (e.g. component/DOM testing) arises.
+- **Component boundaries (Phase 2):** shared view state in `app/page.tsx`; presentation in `components/`; category labels/filtering in `lib/event-format.ts`; globe maths in `lib/globe-geometry.ts`.
 - **Live event window:** 60 seconds in the live presentation.
 - **Deduplication/provenance:** separate from the 60-second UI lifetime.
 - **Realtime transport:** begin with SSE; revisit WebSockets only with a concrete requirement.

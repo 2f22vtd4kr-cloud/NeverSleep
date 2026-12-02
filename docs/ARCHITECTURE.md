@@ -23,6 +23,9 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - `components/` owns reusable presentation and interaction.
 - `lib/` owns shared domain types, schemas, and pure utilities.
 - UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
+- Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
+- Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
+- Prototype globe projection and placeholder geography live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary: `events`, `selectedId`, `onSelect`.
 - Globe rendering is a replaceable component. The first version should be lightweight and progressively enhanced; do not make the entire app depend on a heavyweight 3D engine.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
