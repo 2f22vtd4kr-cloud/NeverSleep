@@ -18,7 +18,7 @@ The interface is centered on a geographic activity surface, a compact event feed
 
 ## Run locally
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Node.js 22.18+ and npm (the test suite uses Node's native TypeScript support).
 
 ~~~bash
 npm install
@@ -37,8 +37,8 @@ npm run build
 ## Repository guide
 
 - `app/` — Next.js App Router application and global styles. `app/page.tsx` owns shared view state (search, category filter, selection, mobile feed drawer).
-- `components/` — presentational components with typed props: top bar, activity feed, filter controls, event row, feed counts, globe panel/marker/key, event details, stage heading/footer.
-- `lib/` — canonical versioned event schema and validation (`event-schema.ts`), canonical-to-UI adapter (`event-adapter.ts`), prototype UI event type and demo fixtures (`demo-data.ts`), category labels/filtering (`event-format.ts`), and globe geometry (`globe-geometry.ts`).
+- `components/` — presentational components with typed props: top bar, activity feed, filter controls, event row, feed counts, globe panel/renderer/marker/key, event details, stage heading/footer.
+- `lib/` — canonical versioned event schema and validation (`event-schema.ts`), canonical-to-UI adapter (`event-adapter.ts`), prototype UI event type and demo fixtures (`demo-data.ts`), category labels/filtering (`event-format.ts`), and globe view/projection/clustering math (`globe-geometry.ts`).
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
@@ -53,13 +53,13 @@ See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI change
 
 ## Current interface
 
-- Orthographic globe with a graticule, coarse placeholder land outlines, geographic demo markers, drag rotation, west/east controls, and reset.
+- Lazy-loaded orthographic geographic globe using Natural Earth 1:110m land and country borders (`d3-geo`, `world-atlas`, `topojson-client`), with a graticule, geographic demo markers, drag/pinch rotation, zoom, keyboard controls, clustering, and reset.
 - Compact activity feed with search and expandable event-type filters.
 - Event detail panel on desktop and bottom sheet on mobile.
 - Expandable evidence/source, capital path, and analysis sections.
 - Static demo fixtures are labelled throughout the interface.
 
-The land outlines are intentionally coarse placeholders. Phase 4 replaces the current renderer with a dedicated globe implementation.
+The renderer remains an SVG geographic surface rather than a WebGL scene: this keeps the map light and crisp while marker controls remain accessible DOM elements. It is lazy-loaded and has a selectable text fallback if rendering fails. All event markers still use labelled illustrative fixtures, not live data.
 
 ## Event data contract
 
