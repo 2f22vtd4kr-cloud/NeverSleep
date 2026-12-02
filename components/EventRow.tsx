@@ -1,0 +1,18 @@
+import { ChevronRight } from "lucide-react";
+import type { ActivityEvent } from "@/lib/demo-data";
+import { formatCategory } from "@/lib/event-format";
+
+interface EventRowProps {
+  event: ActivityEvent;
+  selected: boolean;
+  onSelect: (event: ActivityEvent) => void;
+}
+
+export function EventRow({ event, selected, onSelect }: EventRowProps) {
+  return <button className={`event-row ${selected ? "selected" : ""}`} onClick={() => onSelect(event)}>
+    <span className={`event-symbol symbol-${event.category}`} aria-hidden="true" />
+    <span className="event-main"><span className="event-heading"><strong>{event.company}</strong><time>{event.timeAgo}</time></span>
+      <span className="event-description">{event.title}</span><span className="event-location">{event.location}<span>·</span>{formatCategory(event.category)}</span></span>
+    <span className="event-amount">{event.value}</span><ChevronRight size={15} className="row-chevron" />
+  </button>;
+}

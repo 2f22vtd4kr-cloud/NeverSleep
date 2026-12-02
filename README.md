@@ -30,14 +30,16 @@ Open http://localhost:3000.
 ~~~bash
 npm run lint
 npm run typecheck
+npm test        # unit tests for lib/ (Node's built-in runner; needs Node 22.18+)
 npm run build
 ~~~
 
 ## Repository guide
 
-- `app/` — Next.js App Router application and global styles.
-- `components/` — reusable interface components (introduced in Phase 2).
-- `lib/` — shared event types and demo fixtures.
+- `app/` — Next.js App Router application and global styles. `app/page.tsx` owns shared view state (search, category filter, selection, mobile feed drawer).
+- `components/` — presentational components with typed props: top bar, activity feed, filter controls, event row, feed counts, globe panel/marker/key, event details, stage heading/footer.
+- `lib/` — shared event types and demo fixtures (`demo-data.ts`), category labels and filtering (`event-format.ts`), and prototype globe geometry (`globe-geometry.ts`).
+- `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
