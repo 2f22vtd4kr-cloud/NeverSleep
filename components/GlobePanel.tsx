@@ -123,7 +123,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No demo events match the current search or filter.</p>}
       <p id="globe-help" className="globe-instruction">Drag to rotate · scroll or pinch to zoom</p>
-      {showKey && <MapKey />}
+      <MapKey visible={showKey} />
     </div>
     <div className="globe-footer">
       <span>{visibleCount} of {events.length} demo events in view</span>
