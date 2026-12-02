@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_EVENTS, type ActivityEvent } from "../lib/demo-data.ts";
 import {
-  CATEGORY_FILTER_OPTIONS, CATEGORY_META, EVENT_CATEGORIES, entityMonogram, filterEvents, formatCategory, formatEventCount,
+  CATEGORY_FILTER_OPTIONS, CATEGORY_META, EVENT_CATEGORIES, describeEmptyResults, entityMonogram, filterEvents, formatCategory, formatEventCount,
+  hasActiveFilters,
 } from "../lib/event-format.ts";
 
 test("every category has metadata and appears once in the filter options after 'all'", () => {
@@ -52,4 +53,18 @@ test("formatEventCount zero-pads to two digits", () => {
 test("entityMonogram uses the first character", () => {
   assert.equal(entityMonogram("Meridian Labs"), "M");
   assert.equal(entityMonogram(""), "");
+});
+
+test("hasActiveFilters ignores whitespace-only queries", () => {
+  assert.equal(hasActiveFilters({ category: "all", query: "" }), false);
+  assert.equal(hasActiveFilters({ category: "all", query: "   " }), false);
+  assert.equal(hasActiveFilters({ category: "all", query: "berlin" }), true);
+  assert.equal(hasActiveFilters({ category: "launch", query: "" }), true);
+});
+
+test("describeEmptyResults names the criteria that excluded every event", () => {
+  assert.equal(describeEmptyResults({ category: "all", query: " zzz " }), "No demo events match “zzz”.");
+  assert.equal(describeEmptyResults({ category: "deal", query: "zzz" }), "No demo commercial deals match “zzz”.");
+  assert.equal(describeEmptyResults({ category: "launch", query: "" }), "No demo launches in the current set.");
+  assert.equal(describeEmptyResults({ category: "all", query: "" }), "No demo events to show.");
 });
