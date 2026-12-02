@@ -149,6 +149,14 @@ The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.m
 - Support keyboard navigation, visible focus, semantic controls, contrast, and mobile layouts.
 - Provide clear loading, empty, stale, disconnected, and error states.
 
+### 9.1 Accessibility, responsive state, and focus
+
+- `lib/use-media-query.ts` provides a shared `useSyncExternalStore`-based media-query hook with an explicit server snapshot to keep SSR and hydration deterministic. The compact-layout query is 760px and must remain aligned with the CSS breakpoint; reduced-motion preference is read through the same hook.
+- At compact widths, the activity feed drawer and selected-event bottom sheet are modal dialogs. While either is open, non-dialog page regions are marked `inert`; focus moves into the dialog, Escape and backdrop/close controls dismiss it, and focus returns to the invoking control or a safe fallback. The selected-event side panel remains non-modal on desktop.
+- Search Escape clears a non-empty query before the page-level Escape handler dismisses an overlay or desktop detail panel. Search/filter reset returns focus to the search field.
+- Keep the feed as a semantic list, expose selected states on event rows and category filters, use visible text and marker shapes as well as colour to communicate categories, and announce result-count/loading/empty-state changes with status regions.
+- Maintain WCAG AA text contrast and usable mobile touch targets. Any future changes to modal state must preserve the inert-background and focus-restoration contract.
+
 ## 10. Security and operations
 
 - Secrets are server-only.
