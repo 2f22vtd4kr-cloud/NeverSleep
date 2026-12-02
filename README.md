@@ -38,7 +38,7 @@ npm run build
 
 - `app/` — Next.js App Router application and global styles. `app/page.tsx` owns shared view state (search, category filter, selection, mobile feed drawer).
 - `components/` — presentational components with typed props: top bar, activity feed, filter controls, event row, feed counts, globe panel/marker/key, event details, stage heading/footer.
-- `lib/` — shared event types and demo fixtures (`demo-data.ts`), category labels and filtering (`event-format.ts`), and prototype globe geometry (`globe-geometry.ts`).
+- `lib/` — canonical versioned event schema and validation (`event-schema.ts`), canonical-to-UI adapter (`event-adapter.ts`), prototype UI event type and demo fixtures (`demo-data.ts`), category labels/filtering (`event-format.ts`), and globe geometry (`globe-geometry.ts`).
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
@@ -60,6 +60,16 @@ See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI change
 - Static demo fixtures are labelled throughout the interface.
 
 The land outlines are intentionally coarse placeholders. Phase 4 replaces the current renderer with a dedicated globe implementation.
+
+## Event data contract
+
+`lib/event-schema.ts` defines canonical event schema version 1 using Zod. Validate untrusted input with `parseCanonicalEvent` or `parseCanonicalEventJson`; both return structured field-path issues rather than throwing. Unknown values must be explicit `null`, objects reject unknown keys, and demo fixture provenance is isolated from pipeline events. The contract records event/entity roles, disclosed/estimated/undisclosed amounts, ISO currency codes, nullable geography and coordinate provenance, distinct event/publication/detection timestamps, a maximum 60-second live window, evidence status, confidence rationale, sources, claims, analysis, and a deterministic `dedupeKey`.
+
+`deriveDedupeKey` creates an exact normalized-name grouping key from event type, entity roles/names, and UTC occurrence date (or `undated`). Schema validation verifies that the supplied key matches those fields. This is deterministic grouping, not fuzzy entity resolution: alias matching is deferred to Phases 8 and 14. Currency validation uses the runtime ICU `Intl.supportedValuesOf("currency")` registry; deployments should use a consistent, supported Node/ICU runtime.
+
+`lib/event-adapter.ts` maps validated canonical events into the existing `ActivityEvent` UI contract without changing UI components or inventing data. Events without coordinates and event types not represented by the current UI are returned as skipped. Missing values use explicit unknown labels, and `corroborated` is conservatively displayed as `reported`. The adapter is not yet wired into the page: the app continues to render labelled static demo fixtures.
+
+Evidence-status checks in schema v1 are structural minimums only (source counts/types and distinct publishers). They do not establish source independence, claim-level corroboration, or truth; those evaluations belong to Phase 12.
 
 ## Product boundary
 

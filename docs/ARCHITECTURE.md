@@ -48,7 +48,22 @@ The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The 
 - `firstSeenAt`, `expiresAt`: live-window timestamps.
 - `dedupeKey`: normalized key for grouping reports about one event.
 
-Do not break the prototype contract in one step. Introduce a versioned production schema and a deliberate adapter when backend phases begin.
+The versioned production contract is now implemented as **schema version 1** in `lib/event-schema.ts` using Zod 4. The prototype contract remains `ActivityEvent` in `lib/demo-data.ts`; `lib/event-adapter.ts` is the explicit conversion boundary. Existing UI components continue to consume `ActivityEvent` unchanged, and the page still renders static demo fixtures until a later API phase deliberately wires in canonical events.
+
+Schema v1 details:
+
+- Event taxonomy: funding, acquisition, commercial deal, partnership, launch, public market, and other. `PRIMARY_ROLES` defines which entity role identifies the event's principal company; the adapter uses this mapping.
+- Entity records carry a nullable resolved `entityId`, display name, and semantic role (issuer, investor, buyer, seller, target, partner, customer, supplier, subject).
+- Amount is either `null` (unknown) or a typed object: disclosed, estimated (with estimate source), or undisclosed. Currency is checked against the runtime ICU currency registry via `Intl.supportedValuesOf("currency")`.
+- Location is nullable. Known geography can have nullable country/region/city/market and nullable coordinates with precision and provenance.
+- `occurredAt`, `publishedAt`, and `detectedAt` are separate. `firstSeenAt` and `expiresAt` define a positive live window no longer than `LIVE_WINDOW_MS` (60 seconds).
+- Evidence status is unverified, reported, corroborated, or confirmed. Schema v1 enforces structural minimums: at least one source for unverified; a non-social source for reported; two distinct publishers for corroborated; and a primary source type for confirmed. These checks do not prove source independence or claim truth. Phase 12 owns substantive evidence evaluation.
+- Confidence is a 0–1 score with rationale, separate from evidence status. Sources and claims retain attribution and supporting/contradicting source IDs. Fixture-only source, coordinate, and analysis provenance cannot be mixed into pipeline events.
+- Every nullable/unknown field must be present as explicit `null`; objects are strict and reject unexpected keys. `parseCanonicalEvent` and `parseCanonicalEventJson` return structured issues with field paths, including malformed JSON, rather than throwing.
+
+`deriveDedupeKey` builds a deterministic v1 key from event type, sorted role/name pairs, and the UTC occurrence date (or `undated`). Validation requires the supplied key to equal the derived key. Names are Unicode-normalized and case/diacritic-folded, but this is not entity resolution: aliases and fuzzy matching are deferred to Phases 8 and 14.
+
+The adapter maps supported canonical types to the existing UI categories. It skips records with no coordinates or unsupported UI event types instead of inventing map positions/categories; unknown amount, counterparty, market, and analysis values receive explicit labels. It maps `corroborated` down to the UI's `reported` status rather than overstating evidence. The adapter is intentionally not wired into the page in Phase 3.
 
 ## 4. Agent architecture
 
