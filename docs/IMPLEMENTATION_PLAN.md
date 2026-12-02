@@ -185,13 +185,14 @@ Acceptance:
 - Reduced-motion and renderer-failure fallbacks work.
 
 Handoff:
-- Status: partial — implementation and the previously reported browser interaction checks are complete; a production build and fresh post-sizing desktop/mobile screenshots remain unverified in this session.
+- Status: merged (PR #4; merge commit `9523c8c757ef3a9c4108bbef040ed9004e8bf162`), with final verification still partial — implementation and the previously reported browser interaction checks are complete; a production build and fresh post-sizing desktop/mobile screenshots remain unverified in this session.
 - Approach: evaluated Three.js/React Three Fiber against a d3-geo orthographic SVG renderer. Chose d3-geo + topojson-client + world-atlas (Natural Earth 1:110m, public-domain source data) for a smaller, crisp vector renderer with accessible SVG/DOM markers and no WebGL requirement.
 - Files: `lib/globe-geometry.ts` (view/frame types, projection, rotate/zoom/normalize, viewport checks, screen-space clustering, view interpolation); `components/GlobeRenderer.tsx` (lazy-loaded SVG land, borders, graticule, markers, clusters, drag, pinch, wheel, keyboard); `components/GlobePanel.tsx` (stable `events`/`selectedId`/`onSelect` props, view ownership, selection centring, reduced-motion handling, error-boundary fallback); `GlobeMarker`, `MapKey`, `app/globals.css`, and `tests/globe-geometry.test.ts`.
 - Also fixed the stale Phase 3 adapter-test dedupe key, updated the README and architecture guide to describe the real geographic renderer, and added `.github/workflows/ci.yml` for tests, lint, typecheck, and production build on PRs and pushes to main (Node 22.18).
 - Checks reported by the implementing agent: `npm test` 50/50, `npm run lint`, `npm run typecheck`; Playwright interaction checks at 1440×900 and 390×844 reportedly covered selection sync, keyboard selection, drag, zoom, reduced motion, and renderer fallback. These are agent-reported, not independently rerun in this session.
 - Remaining verification: no GitHub Actions run or status check was exposed for the branch commits; this session cannot execute the repository's local build/browser or inspect fresh screenshots. Do not describe the production build or final screenshot review as passed.
-- Next step: after merge, run the new CI workflow from a normal GitHub push/PR event (the workflow file was committed through the GitHub connector and did not produce a run here), confirm the Netlify deploy-preview build, and capture/inspect final desktop and mobile screenshots after the measured-frame sizing change. Resolve any failure before declaring Phase 4 fully verified or beginning Phase 5.
+- Merge: PR #4 was squash-merged into `main` as `9523c8c757ef3a9c4108bbef040ed9004e8bf162` on 2026-12-02. The GitHub connector reports the PR closed/merged; no workflow run or commit status is exposed for the merge commit in this session.
+- Next step: verify the production build through the new CI workflow (or a Netlify build), and capture/inspect final desktop and mobile screenshots after the measured-frame sizing change. Resolve any failure before declaring Phase 4 fully verified. Phase 5 may be planned, but should not absorb or conceal these outstanding Phase 4 checks.
 
 
 ## Phase 5 — UX polish and accessibility
