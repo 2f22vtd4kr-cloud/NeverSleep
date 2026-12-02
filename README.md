@@ -40,8 +40,13 @@ npm run build
 - `components/` — reusable interface components.
 - `lib/` — shared types, demo data, and domain utilities.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
+- `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential, agent-sized implementation roadmap.
 - `AGENTS.md` — instructions every future coding agent must read.
+
+## Design direction
+
+The initial visual styling is a disposable scaffold, not an approved design reference. All future UI work must follow [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md). Never Sleep should feel like a carefully designed live global-market instrument: restrained, editorial, information-dense, and progressively disclosed—not a generic AI dashboard.
 
 ## Current interface
 
