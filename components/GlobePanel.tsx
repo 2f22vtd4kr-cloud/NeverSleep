@@ -105,7 +105,13 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
 
   const visibleCount = events.filter((event) => isInView(event, view, size)).length;
 
-  // The ambient palette follows the solar time at the longitude centred in the globe.\n  useEffect(() => {\n    const updateSky = () => { document.documentElement.dataset.sky = getSolarPhase(viewRef.current.longitude); };\n    updateSky();\n    const interval = window.setInterval(updateSky, 60_000);\n    return () => window.clearInterval(interval);\n  }, []);
+  // The ambient palette follows the solar time at the longitude centred in the globe.
+  useEffect(() => {
+    const updateSky = () => { document.documentElement.dataset.sky = getSolarPhase(viewRef.current.longitude); };
+    updateSky();
+    const interval = window.setInterval(updateSky, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">
