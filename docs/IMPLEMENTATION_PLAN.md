@@ -274,7 +274,18 @@ Acceptance:
 - No secrets enter browser bundles.
 
 Handoff:
-- Status: pending.
+- Status: implementation complete; final CI verification is required before merge.
+- Runtime: Next.js App Router route handlers on the Node.js runtime, deployed by Netlify as functions. No separate backend service or infrastructure added.
+- `GET /api/events` returns an API v1 envelope containing canonical schema v1 events only. It is force-dynamic, `Cache-Control: no-store`, rejects demo fixtures, malformed records, duplicate IDs, future records and expired records. Without a store it returns an explicit empty `not_configured` response and never substitutes demo data.
+- `GET /api/health` distinguishes process liveness from event-delivery readiness, reports configuration/store/source-collection status and never exposes credentials.
+- Server configuration is Zod-validated per request. Credential-like `NEXT_PUBLIC_*` names are rejected; error responses expose only stable error codes and request IDs.
+- Added bounded JSON structured logging with request IDs, severity, timestamps and redaction.
+- Added an `ActiveEventRepository` abstraction; the unconfigured implementation is intentionally empty. Phase 8 can supply a TTL store without changing the route contract.
+- Endpoint tests cover canonical response shape, empty/unconfigured store, valid records, invalid/fixture/duplicate/expired/future filtering, unavailable store, no-store headers, invalid config, health readiness and secret absence.
+- Known boundary: no event store, source collector, or live event exists yet. The health endpoint correctly remains not-ready.
+- Map correction: switched the globe's 110m topology to a Natural Earth-derived UN-style boundary dataset so Crimea is included in Ukraine; added a geometry regression test for a point inside Crimea. See `docs/ARCHITECTURE.md` for the explicit cartographic convention.
+- Netlify deploy preview is available at https://deploy-preview-8--neversleep-42pu.netlify.app; inspect globe and both API endpoints after CI passes.
+- Merge only after the full test, lint, typecheck, production build and browser QA workflow passes.
 
 ## Phase 8 — Ephemeral event store and deduplication
 
