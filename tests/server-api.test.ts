@@ -8,6 +8,16 @@ import { API_TEST_NOW, pipelineRecord } from "./fixtures/pipeline-events.ts";
 const request = (path: string) => new Request(`https://never-sleep.test${path}`, {
   headers: { "x-request-id": "test-request-0001" },
 });
+const demoFixture = (id: string) => ({
+  ...pipelineRecord({ id }),
+  origin: "demo_fixture",
+  evidenceStatus: "unverified",
+  sources: [{
+    id: "src-fixture", sourceType: "fixture", url: null, publisher: "Demo fixture",
+    author: null, publishedAt: null, retrievedAt: API_TEST_NOW.toISOString(), excerpt: null, contentHash: null,
+  }],
+});
+
 const deps = (records: readonly unknown[] = [], status: "available" | "not_configured" | "unavailable" = "available") => ({
   env: { EVENT_STORE_DRIVER: "none", LOG_LEVEL: "debug" },
   now: () => API_TEST_NOW,
@@ -39,7 +49,7 @@ test("GET /api/events returns only valid, pipeline-origin, in-window, unique can
   const expired = pipelineRecord({ id: "evt-api-expired", expiresAt: "2026-12-02T12:00:30.000Z" });
   const future = pipelineRecord({ id: "evt-api-future", firstSeenAt: "2026-12-02T12:00:31.000Z", expiresAt: "2026-12-02T12:01:31.000Z" });
   const malformed = { ...pipelineRecord({ id: "evt-api-invalid" }), surprise: "no" };
-  const fixture = { ...pipelineRecord({ id: "evt-api-fixture" }), origin: "demo_fixture" };
+  const fixture = demoFixture("evt-api-fixture");
   const response = await handleEventsRequest(request("/api/events"), deps([valid, duplicate, expired, future, malformed, fixture]));
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control") ?? "", /no-store/);
@@ -58,7 +68,7 @@ test("active-event selection reports invalid, fixture, out-of-window and duplica
     pipelineRecord({ id: "evt-select" }),
     pipelineRecord({ id: "evt-select" }),
     { ...pipelineRecord({ id: "evt-select-bad" }), unexpected: true },
-    { ...pipelineRecord({ id: "evt-select-fixture" }), origin: "demo_fixture" },
+    demoFixture("evt-select-fixture"),
     pipelineRecord({ id: "evt-select-expired", expiresAt: API_TEST_NOW.toISOString() }),
   ], API_TEST_NOW);
   assert.equal(selection.events.length, 1);
