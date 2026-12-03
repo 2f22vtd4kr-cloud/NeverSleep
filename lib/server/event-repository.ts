@@ -1,5 +1,5 @@
 import type { EventStoreStatus } from "../api-contract.ts";
-import type { ServerConfig } from "./config.ts";
+import type { ServerConfig } from "./config.ts";\nimport { NetlifyEventRepository } from "./netlify-event-store.ts";
 
 /**
  * Storage boundary for active (live-window) events. The API depends only on
