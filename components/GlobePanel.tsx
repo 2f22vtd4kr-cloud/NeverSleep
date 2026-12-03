@@ -11,6 +11,7 @@ import {
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MapKey } from "./MapKey";
+import { getSolarPhase } from "@/lib/solar-theme";
 
 const GlobeRenderer = dynamic(() => import("./GlobeRenderer"), { ssr: false, loading: () => <p className="globe-status" role="status">Loading map…</p> });
 
@@ -103,6 +104,14 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
   useEffect(() => cancelTransition, []);
 
   const visibleCount = events.filter((event) => isInView(event, view, size)).length;
+
+  // The ambient palette follows the solar time at the longitude centred in the globe.
+  useEffect(() => {
+    const updateSky = () => { document.documentElement.dataset.sky = getSolarPhase(viewRef.current.longitude); };
+    updateSky();
+    const interval = window.setInterval(updateSky, 60_000);
+    return () => window.clearInterval(interval);
+  }, [view.longitude]);
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">

@@ -15,10 +15,10 @@ export function GlobeMarker({ category, selected }: GlobeMarkerProps) {
   return <g className={`marker-shape marker-${category}${selected ? " is-selected" : ""}`}>
     {selected && <circle r="11" className="marker-selection-ring" />}
     <g transform={`scale(${scale})`}>
-      {category === "funding" && <circle r="4.6" />}
-      {category === "acquisition" && <rect x="-4.1" y="-4.1" width="8.2" height="8.2" />}
-      {category === "deal" && <path d="M0 -5.4 5.2 0 0 5.4 -5.2 0Z" />}
-      {category === "launch" && <path d="M0 -5.2 4.8 3.8 -4.8 3.8Z" />}
+      {category === "funding" && <circle r="6.2" />}
+      {category === "acquisition" && <rect x="-5" y="-5" width="10" height="10" />}
+      {category === "deal" && <path d="M0 -6.4 6.2 0 0 6.4 -6.2 0Z" />}
+      {category === "launch" && <path d="M0 -6.4 5.8 4.8 -5.8 4.8Z" />}
     </g>
   </g>;
 }
