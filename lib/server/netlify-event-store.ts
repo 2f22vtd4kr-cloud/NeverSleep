@@ -42,5 +42,4 @@ export class NetlifyEventRepository implements ActiveEventRepository {
   }
 }
 
-export type EventStoreTransaction = PoolClient;
 export type { CanonicalEvent };
