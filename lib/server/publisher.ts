@@ -1,5 +1,4 @@
 import { parseCanonicalEvent, type CanonicalEvent } from "../event-schema.ts";
-import type { LogSink } from "./logger.ts";
 import { getEventPool } from "./netlify-event-store.ts";
 
 export type PublishResult =
