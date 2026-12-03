@@ -96,3 +96,11 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
     client?.release();
   }
 }
+
+/** Runtime entry point for pipeline workers: applies server configuration and fails closed. */
+export async function publishPipelineEvent(candidate: unknown): Promise<PublishResult> {
+  const { loadServerConfig } = await import("./config.ts");
+  const config = loadServerConfig();
+  if (!config.ok || config.config.eventStoreDriver !== "netlify") return { status: "storage_failure" };
+  return publishCanonicalEvent(candidate, { dedupeTtlSeconds: config.config.dedupeTtlSeconds });
+}
