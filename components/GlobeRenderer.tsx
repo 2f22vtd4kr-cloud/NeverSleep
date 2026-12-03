@@ -39,13 +39,13 @@ export interface GlobeRendererProps {
  */
 export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const previousIds = useRef(new Set(events.map((event) => event.id)));
+  const seenIds = useRef(new Set(events.map((event) => event.id)));
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const current = new Set(events.map((event) => event.id));
-    const added = [...current].filter((id) => !previousIds.current.has(id));
-    previousIds.current = current;
+    const added = [...current].filter((id) => !seenIds.current.has(id));
+    current.forEach((id) => seenIds.current.add(id));
     if (added.length) setArrivingIds(new Set(added));
   }, [events]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
