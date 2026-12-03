@@ -213,15 +213,18 @@ Acceptance:
 - Reduced-motion preference is respected.
 
 Handoff:
-- Status: implementation in progress; final verification outstanding.
-- PR: [#5 — Improve accessibility and mobile UX](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/5).
-- Contrast token updated and reported to meet AA (4.6:1 minimum); minimum text size raised to 10px; wordmark accessible name aligned with visible text.
-- Added compact-layout modal behaviour for the feed drawer and event-detail sheet: background regions become inert, focus moves into the active dialog, Escape/backdrop/close controls dismiss it, and focus is restored to the invoking control or a safe fallback. Desktop details remain non-modal.
-- Added semantic list and selected states, search landmark, disclosure relationships, live status announcements, category marker shapes, actionable empty states, and 40px mobile globe toolbar targets.
-- Added shared SSR-safe media-query hook in `lib/use-media-query.ts` for the 760px compact breakpoint and reduced-motion preference.
-- Automated checks reported on the PR branch: 52/52 tests, lint, and typecheck pass. Phase 4 baseline screenshots and globe/feed/detail selection checks were taken before these Phase 5 changes.
-- Outstanding before acceptance: production build; successful GitHub Actions run; post-change axe audit; fresh 1440×900 and 390×844 screenshots; browser keyboard journey and mobile focus/dismissal testing. Do not mark this phase complete until these are recorded.
-- Update the handoff after the remaining checks, including actual results and any limitations.
+- Status: complete.
+- PR: [#5 — Phase 5: accessibility and mobile UX polish](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/5).
+- Contrast token updated to meet WCAG AA (4.6:1 minimum); smallest CSS text size is 10px; wordmark accessible name matches its visible text.
+- Added compact-layout modal behaviour for the feed drawer and event-detail sheet: background regions become inert, focus moves into the active dialog, Tab/Shift+Tab wrap inside it, Escape/backdrop/close controls dismiss it, and focus is restored to the invoking control or safe fallback. Desktop details remain non-modal.
+- Added semantic feed list and selected states, search landmark, persistent disclosure targets, live status announcements, category marker shapes, actionable empty states and 40px mobile globe toolbar targets.
+- Added shared SSR-safe media-query hook in `lib/use-media-query.ts` for the 760px compact breakpoint and reduced-motion preference. Globe selection transitions are immediate when reduced motion is requested.
+- **CI passed** on head `aafd2e0baeafb77f9ca1b28ecdd216f638c2b663`, run [#15](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47034250336): 52/52 unit tests, lint, typecheck, production build, browser interaction checks and screenshot upload.
+- Playwright browser journey verified desktop event selection, Escape dismissal and focus restoration; filter disclosure target remains mounted and toggles correctly; mobile feed and detail dialogs receive focus, keep background inert, wrap Tab/Shift+Tab, dismiss with Escape and restore focus; no horizontal overflow at 390×844.
+- axe WCAG 2.1 A/AA audit returned **zero violations** in desktop default, mobile default, mobile feed dialog and mobile detail dialog.
+- Captured desktop 1440×900, mobile 390×844 default, and mobile detail-sheet screenshots in the [Phase 5 CI artifact](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47034250336). Screenshots were visually inspected: the restrained editorial hierarchy is intact, the globe remains the main canvas, and the mobile sheet is usable without horizontal overflow.
+- Browser QA uses Playwright 1.55.0 and axe-core/playwright 4.10.2 installed only in CI; no production dependency was added.
+- Known limitation: the screenshots were captured against the production build served by Next.js in CI; the Netlify-hosted preview was not separately inspected. No live source or realtime behavior is implied by these checks.
 
 ## Phase 6 — Source inventory and ingestion policy
 
