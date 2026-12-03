@@ -35,7 +35,7 @@ test("Netlify Postgres atomically deduplicates concurrent publishes and hides ex
 
   await pool.query("UPDATE active_events SET expires_at = $2 WHERE dedupe_key = $1", [(base as { dedupeKey: string }).dedupeKey, now]);
   const afterExpiry = await repository.listActive(now);
-  assert.equal(afterExpiry.records.some((record) => (record as { id?: string }).id === id), false);
+  assert.equal(afterExpiry.records.some((record) => (record as { dedupeKey?: string }).dedupeKey === (base as { dedupeKey: string }).dedupeKey), false);
 
   await pool.query("DELETE FROM active_events WHERE dedupe_key = $1", [(base as { dedupeKey: string }).dedupeKey]);
   await pool.query("DELETE FROM event_dedupe_keys WHERE dedupe_key = $1", [(base as { dedupeKey: string }).dedupeKey]);
