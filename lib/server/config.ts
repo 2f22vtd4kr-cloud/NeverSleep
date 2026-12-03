@@ -19,7 +19,8 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 
 export interface ServerConfig {
   eventStoreDriver: EventStoreDriver;
-  logLevel: LogLevel;\n  dedupeTtlSeconds: number;
+  logLevel: LogLevel;
+  dedupeTtlSeconds: number;
 }
 
 export interface ConfigIssue {
@@ -41,7 +42,8 @@ const optionalEnum = <T extends readonly [string, ...string[]]>(values: T, fallb
 
 const serverEnvSchema = z.object({
   EVENT_STORE_DRIVER: optionalEnum(EVENT_STORE_DRIVERS, "none"),
-  LOG_LEVEL: optionalEnum(LOG_LEVELS, "info"),\n  DEDUPE_TTL_SECONDS: z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), z.coerce.number().int().min(300).max(2_592_000).default(86_400)),
+  LOG_LEVEL: optionalEnum(LOG_LEVELS, "info"),
+  DEDUPE_TTL_SECONDS: z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), z.coerce.number().int().min(300).max(2_592_000).default(86_400)),
 });
 
 /**
