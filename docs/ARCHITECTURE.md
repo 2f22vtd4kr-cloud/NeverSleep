@@ -166,3 +166,21 @@ The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.m
 - Add observability before increasing agent count.
 - Record model/provider, prompt/schema version, latency, token usage, and outcome metadata without retaining unnecessary raw content.
 - Add spend/rate budgets and a circuit breaker for provider failures.
+
+
+## 11. Source registry and ingestion policy
+
+Phase 6 establishes a versioned source registry in `lib/source-registry.ts` with seed entries in `lib/source-registry-data.ts`. The registry describes source ownership, coverage, event types, access/authentication, documentation and terms, rate limits, costs, attribution, retention, freshness, reliability, review date, selection status and enablement. It reuses the event schema's source taxonomy but excludes demo fixtures. Registry objects are strict, source IDs are unique, unknown values are explicit `null`, and an enabled entry must be selected, have reviewed terms and a verified rate budget, resolved cost/licensing, and a concrete retention period. The enablement gate fails closed if the registry has not been parsed and validated.
+
+The registry is a planning and policy gate; it is not an adapter or ingestion runtime. Every seeded source remains disabled. No collector, queue, API route, scheduler, model extraction or event publishing is introduced in Phase 6. See `docs/SOURCE_INVENTORY.md` for source research and `docs/INGESTION_POLICY.md` for access, licence, rate-limit, retention, privacy, AI and operational requirements.
+
+Important source distinctions:
+- SEC EDGAR and official SEC feeds are primary public-company records; follow the SEC's 10 requests/second fair-access ceiling and declared User-Agent requirements.
+- TED's Search API is a read-only public-notice reuse API; distinguish contract awards from tender opportunities and preserve notice semantics.
+- Companies House streaming is a resumable change stream, not a full snapshot; two concurrent connections per account and explicit 429 backoff apply. Reuse terms and personal-data controls remain an enablement blocker.
+- GLEIF is entity-reference enrichment, not a live event source.
+- USAspending records federal awards/obligations, not private transactions or necessarily cash disbursement.
+- GDELT is a discovery/index layer; its dataset reuse terms do not grant rights to the original linked news content.
+- X remains deferred until current developer terms, content deletion and spend controls are approved.
+
+The source registry does not change the canonical event contract. Individual canonical events continue to cite the evidence they rely on through `sources[]`. Source registry IDs should be added to collector provenance when adapters are implemented; do not silently overload event source IDs or mark a social/discovery source as primary evidence.
