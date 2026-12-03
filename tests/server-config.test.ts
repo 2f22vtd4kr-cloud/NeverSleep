@@ -36,7 +36,8 @@ test("an unsupported event store driver fails with the variable name but not its
 });
 
 test("Netlify defaults to the managed Postgres driver and dedupe TTL is bounded", () => {
-  assert.equal(loadServerConfig({ NETLIFY: "true" }).ok && loadServerConfig({ NETLIFY: "true" }).config.eventStoreDriver, "netlify");
+  const netlify = loadServerConfig({ NETLIFY: "true" });
+  assert.equal(netlify.ok && netlify.config.eventStoreDriver, "netlify");
   assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "300" }).ok, true);
   assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "59" }).ok, false);
 });
