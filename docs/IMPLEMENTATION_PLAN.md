@@ -274,7 +274,8 @@ Acceptance:
 - No secrets enter browser bundles.
 
 Handoff:
-- Status: implementation complete; final CI verification is required before merge.
+- Status: complete and merged in PR #8 at `b7eadff7cb174b4cd5f7f44d68590169092ff70d`.
+- Final CI passed on PR head `f93ee80c2adee4ade55a8ba2e424d545136d39dd`, run [#29](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47040911740): 82 tests, lint, typecheck, production build, browser interaction/axe checks and screenshot upload.
 - Runtime: Next.js App Router route handlers on the Node.js runtime, deployed by Netlify as functions. No separate backend service or infrastructure added.
 - `GET /api/events` returns an API v1 envelope containing canonical schema v1 events only. It is force-dynamic, `Cache-Control: no-store`, rejects demo fixtures, malformed records, duplicate IDs, future records and expired records. Without a store it returns an explicit empty `not_configured` response and never substitutes demo data.
 - `GET /api/health` distinguishes process liveness from event-delivery readiness, reports configuration/store/source-collection status and never exposes credentials.
