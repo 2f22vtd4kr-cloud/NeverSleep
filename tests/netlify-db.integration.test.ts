@@ -10,10 +10,10 @@ test("Netlify Postgres atomically deduplicates concurrent publishes and hides ex
   const pool = getEventPool();
   const now = new Date();
   const iso = (date: Date) => date.toISOString();
-  const firstSeenAt = iso(now);
-  const detectedAt = iso(new Date(now.getTime() - 1000));
+  const firstSeenAt = iso(new Date(now.getTime() - 59_000));
+  const detectedAt = iso(new Date(now.getTime() - 60_000));
   const retrievedAt = iso(now);
-  const expiresAt = iso(new Date(now.getTime() + 60_000));
+  const expiresAt = iso(new Date(now.getTime() + 1000));
   const id = `evt-it-${crypto.randomUUID().replace(/-/g, "")}`;
   const base = pipelineRecord({
     id, detectedAt, firstSeenAt, expiresAt,
@@ -33,7 +33,7 @@ test("Netlify Postgres atomically deduplicates concurrent publishes and hides ex
   const active = await repository.listActive(now);
   assert.equal(active.records.filter((record) => (record as { dedupeKey?: string }).dedupeKey === (base as { dedupeKey: string }).dedupeKey).length, 1);
 
-  await pool.query("UPDATE active_events SET expires_at = $2 WHERE dedupe_key = $1", [(base as { dedupeKey: string }).dedupeKey, now]);
+  await pool.query("UPDATE active_events SET expires_at = $2 WHERE dedupe_key = $1", [(base as { dedupeKey: string }).dedupeKey, new Date(now.getTime() - 1)]);
   const afterExpiry = await repository.listActive(now);
   assert.equal(afterExpiry.records.some((record) => (record as { dedupeKey?: string }).dedupeKey === (base as { dedupeKey: string }).dedupeKey), false);
 
