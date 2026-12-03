@@ -1,5 +1,6 @@
 import type { EventStoreStatus } from "../api-contract.ts";
 import type { ServerConfig } from "./config.ts";
+import { NetlifyEventRepository } from "./netlify-event-store.ts";
 
 /**
  * Storage boundary for active (live-window) events. The API depends only on
@@ -39,5 +40,7 @@ export const createEventRepository: EventRepositoryFactory = (config) => {
   switch (config.eventStoreDriver) {
     case "none":
       return new UnconfiguredEventRepository();
+    case "netlify":
+      return new NetlifyEventRepository();
   }
 };

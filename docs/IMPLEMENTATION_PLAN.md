@@ -294,24 +294,30 @@ Handoff:
 
 Scope:
 - Add TTL-backed active-event storage.
-- Add a separate short-lived deduplication key store with configurable TTL longer than 60 seconds.
-- Add expiry cleanup and idempotent publishing.
+- Add a separate deduplication key store with configurable TTL materially longer than 60 seconds.
+- Add expiry cleanup and atomic idempotent publishing.
 - Preserve an opened detail view for the current session after the live marker expires, without presenting it as live.
 - Document separate provenance/audit retention.
 
 Acceptance:
 - Active events disappear after 60 seconds.
-- Duplicate source reports resolve to one event.
-- Rediscovery during dedupe TTL does not republish.
-- Expired records do not appear in active-event API responses.
+- Duplicate source reports resolve to one event, including concurrent publication attempts.
+- Rediscovery during dedupe TTL does not republish; rediscovery after the TTL can publish again.
+- Expired records do not appear in active-event API responses, even if physical cleanup is delayed.
 
 Handoff:
-- Status: partial; storage foundation merged, Phase 8 acceptance criteria are not yet met.
-- PR [#9 — Add Netlify Database migration for the ephemeral event store and dedupe keys](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/9) was squash-merged on 2026-12-03 as `c107960bf4d6991383f2e4eb7996af165965d782`.
-- Added `@netlify/database`, `pg`, and `@types/pg`, plus `netlify/database/migrations/0001_create-event-store.sql` defining `active_events` and `event_dedupe_keys`. The schema stores canonical event JSON, enforces schema version 1 and a maximum 60-second active window, and separates longer-lived dedupe reservations.
-- CI passed on PR head `74a0e8e6b41f372ad67d76c6ffcffa84097949c8`, run [#32](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47053023349): tests, lint, typecheck, production build, browser interaction/axe checks, and screenshot upload. Netlify posted a ready deploy preview; its URL is [deploy-preview-9](https://deploy-preview-9--neversleep-33z9.netlify.app). The preview/API could not be independently opened with the available browser fetcher.
-- Not implemented: transactional publisher, Postgres repository, `/api/events` and `/api/health` integration, server configuration and dedupe TTL, expiry cleanup, real-database integration/concurrency tests, and README/architecture updates.
-- Next: complete these remaining Phase 8 requirements in a follow-up PR. Do not mark Phase 8 complete until the active store is actually used by the API and publication tests prove atomic deduplication and strict expiry.
+- Status: complete. PR #14 CI run [#51](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47056827530) passed: 91 tests (90 passed, 1 opt-in real-Postgres integration test skipped), lint, typecheck, production build, Playwright interactions, axe checks and screenshot upload. Netlify deploy preview [#14](https://deploy-preview-14--neversleep-h9lo.netlify.app) reached success. The preview's `/api/health` endpoint could not be independently opened with the available browser fetcher; the real-Postgres integration test was not run because the CI environment has no provisioned database credentials.
+- Storage foundation PR [#9](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/9) was squash-merged as `c107960bf4d6991383f2e4eb7996af165965d782`.
+- This follow-up adds `lib/server/netlify-event-store.ts` (branch-aware PostgreSQL repository), `lib/server/publisher.ts` (canonical validation and atomic reservation + payload transaction), and `lib/server/event-cleanup.ts` (bounded, idempotent cleanup).
+- `createEventRepository` selects the Netlify Postgres implementation. The existing `GET /api/events` contract is unchanged and reads active rows from the database; each read enforces `first_seen_at <= now < expires_at`. Health checks perform a database reachability query and report the store unavailable on connection failure.
+- Internal pipeline publishing is exposed only through `publishPipelineEvent`; no public ingestion endpoint was added. Invalid schema, fixture origin, future first-seen timestamps and already-expired events are rejected before a DB connection is opened.
+- The reservation uses a unique dedupe key and a conditional `ON CONFLICT ... WHERE expires_at <= now` upsert in the same transaction as the active event insert. Concurrent duplicates cannot both publish. Transaction failure rolls back the reservation and event together.
+- Default dedupe TTL is 86,400 seconds (24 hours), configurable from 300 seconds to 2,592,000 seconds through `DEDUPE_TTL_SECONDS`. Netlify deployments select the Netlify driver automatically; outside Netlify, set `EVENT_STORE_DRIVER=netlify` only when a Netlify database connection is available.
+- `netlify/functions/cleanup-expired-events.mts` runs every minute and removes expired active rows and dedupe reservations in separate bounded batches. Every API read still enforces expiry independently of this job.
+- Added unit tests for validation, pipeline-only publishing, future/expired rejection, transaction ordering, duplicate reservations, rollback, and bounded cleanup. Added opt-in real-Postgres concurrency/expiry integration coverage in `tests/netlify-db.integration.test.ts` (`RUN_NETLIFY_DB_INTEGRATION=1`).
+- Updated `README.md`, `docs/ARCHITECTURE.md`, and `.env.example`. No collectors, source adapters, AI extraction, evidence evaluator, or SSE/client realtime integration were added; these remain later phases.
+- The dashboard still uses clearly labelled demo fixtures until Phase 9 connects the live API to the client. Open detail preservation is already supported by page-level state: the selected event is held as an object snapshot independently of the feed collection, so a disappearing feed row does not close an open detail panel. Phase 9 must preserve this behavior when wiring live API/SSE data.
+- Next: Phase 9 — SSE delivery and shared client event state.
 
 ## Phase 9 — Realtime client delivery
 
