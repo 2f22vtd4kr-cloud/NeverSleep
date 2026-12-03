@@ -1,4 +1,5 @@
 import { parseCanonicalEvent, type CanonicalEvent } from "../event-schema.ts";
+import type { PoolClient } from "pg";
 import { getEventPool } from "./netlify-event-store.ts";
 
 export type PublishResult =
@@ -39,7 +40,7 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
   }
 
   const pool = options.pool ?? getEventPool();
-  let client;
+  let client: PoolClient | undefined;
   try {
     client = await pool.connect();
     await client.query("BEGIN");
