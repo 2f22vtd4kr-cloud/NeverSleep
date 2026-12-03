@@ -283,7 +283,7 @@ Handoff:
 - Added an `ActiveEventRepository` abstraction; the unconfigured implementation is intentionally empty. Phase 8 can supply a TTL store without changing the route contract.
 - Endpoint tests cover canonical response shape, empty/unconfigured store, valid records, invalid/fixture/duplicate/expired/future filtering, unavailable store, no-store headers, invalid config, health readiness and secret absence.
 - Known boundary: no event store, source collector, or live event exists yet. The health endpoint correctly remains not-ready.
-- Map correction: switched the globe's 110m topology to a Natural Earth-derived UN-style boundary dataset so Crimea is included in Ukraine; added a geometry regression test for a point inside Crimea. See `docs/ARCHITECTURE.md` for the explicit cartographic convention.
+- Map correction: switched the globe's 110m topology to Visionscarto World Atlas (Natural Earth-derived, BSD-3-Clause), whose UN-style boundary representation includes Crimea within Ukraine; added a geometry regression test verifying [34°E, 45°N] is inside Ukraine and outside Russia. See `docs/ARCHITECTURE.md` for the explicit cartographic convention.
 - Netlify deploy preview is available at https://deploy-preview-8--neversleep-42pu.netlify.app; inspect globe and both API endpoints after CI passes.
 - Merge only after the full test, lint, typecheck, production build and browser QA workflow passes.
 
