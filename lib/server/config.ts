@@ -61,7 +61,7 @@ export function loadServerConfig(env: Env = process.env): ConfigResult {
     }
   }
 
-  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER ?? (env.NETLIFY ? "netlify" : undefined), LOG_LEVEL: env.LOG_LEVEL, DEDUPE_TTL_SECONDS: env.DEDUPE_TTL_SECONDS });
+  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER ?? (env.NETLIFY_DB_URL || env.NETLIFY === "true" ? "netlify" : undefined), LOG_LEVEL: env.LOG_LEVEL, DEDUPE_TTL_SECONDS: env.DEDUPE_TTL_SECONDS });
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       issues.push({ variable: String(issue.path[0] ?? "(environment)"), message: issue.message });
