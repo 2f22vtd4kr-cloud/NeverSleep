@@ -7,12 +7,12 @@ const SECRET = "sk-live-DO-NOT-LEAK-1234567890";
 
 test("empty environment yields safe defaults (no store, info logging)", () => {
   const result = loadServerConfig({});
-  assert.deepEqual(result, { ok: true, config: { eventStoreDriver: "none", logLevel: "info" } });
+  assert.deepEqual(result, { ok: true, config: { eventStoreDriver: "none", logLevel: "info", dedupeTtlSeconds: 86_400 } });
 });
 
 test("empty strings are treated as unset and values are trimmed", () => {
   assert.deepEqual(loadServerConfig({ EVENT_STORE_DRIVER: "", LOG_LEVEL: " debug " }), {
-    ok: true, config: { eventStoreDriver: "none", logLevel: "debug" },
+    ok: true, config: { eventStoreDriver: "none", logLevel: "debug", dedupeTtlSeconds: 86_400 },
   });
 });
 
@@ -65,7 +65,7 @@ test(".env.example is valid, assigns no secrets, and exposes nothing through NEX
     const match = /^\s*([A-Z0-9_]+)=(.*)$/.exec(line);
     if (match) env[match[1]] = match[2].trim();
   }
-  assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env, "documents the variables the server reads");
+  assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env && "DEDUPE_TTL_SECONDS" in env, "documents the variables the server reads");
   assert.ok(Object.keys(env).every((name) => !name.startsWith("NEXT_PUBLIC_")));
   assert.equal(loadServerConfig(env).ok, true);
   for (const line of text.split("\n")) {
