@@ -65,3 +65,18 @@ export function formatEventCount(count: number): string {
 export function entityMonogram(name: string): string {
   return name.slice(0, 1);
 }
+
+/** True when search or category filtering is narrowing the event set. */
+export function hasActiveFilters({ category, query }: EventFilterCriteria): boolean {
+  return category !== "all" || query.trim().length > 0;
+}
+
+/** Factual explanation for an empty filtered result, naming the criteria that excluded every event. */
+export function describeEmptyResults({ category, query }: EventFilterCriteria): string {
+  const trimmed = query.trim();
+  const type = category === "all" ? null : CATEGORY_META[category].pluralLabel.toLowerCase();
+  if (trimmed && type) return `No demo ${type} match “${trimmed}”.`;
+  if (trimmed) return `No demo events match “${trimmed}”.`;
+  if (type) return `No demo ${type} in the current set.`;
+  return "No demo events to show.";
+}

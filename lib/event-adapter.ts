@@ -86,7 +86,7 @@ export function formatAmount(amount: CanonicalAmount | null): string {
   if (amount === null) return UNKNOWN_TEXT.amount;
   if (amount.kind === "undisclosed" || amount.value === null || amount.currency === null) return UNKNOWN_TEXT.undisclosedAmount;
   const money = new Intl.NumberFormat("en-US", {
-    style: "currency", currency: amount.currency, notation: "compact", maximumFractionDigits: 1,
+    style: "currency", currency: amount.currency, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1,
   }).format(amount.value);
   if (amount.kind === "estimated") return amount.estimateSource === "model" ? `${money} model est.` : `${money} est.`;
   return money;
