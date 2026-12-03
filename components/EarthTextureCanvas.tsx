@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import type { GlobeFrame, GlobeView } from "@/lib/globe-geometry";
 
-const DAY_TEXTURE = "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg";
-const NIGHT_TEXTURE = "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png";
+const DAY_TEXTURE = "https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/planets/earth_atmos_2048.jpg";
+const NIGHT_TEXTURE = "https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/planets/earth_lights_2048.png";
 
 const VERTEX_SHADER = `
 attribute vec2 position;
