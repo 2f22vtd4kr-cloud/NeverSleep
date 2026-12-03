@@ -12,13 +12,16 @@ You are contributing to one continuous project, not starting a fresh implementat
 
 ## Non-negotiable design rules
 
-- Read docs/DESIGN_DIRECTION.md before touching UI. It is a product requirement, not optional inspiration.
-- Do not generate a generic AI/SaaS/crypto dashboard. Avoid dark navy + neon cyan/mint glow, gradient blobs, glowing globes, floating glass cards, gratuitous rounded containers, decorative orbit rings, fake charts, fake counters, and AI-magic panels.
-- The product should feel like a precise, restrained global market instrument: editorial typography, disciplined spacing, thin separators, neutral surfaces, purposeful data density, and one restrained accent color.
-- Keep the globe as the main spatial data surface, not as a decorative hero illustration. UI chrome should support it and recede.
-- Use progressive disclosure: compact default state, with details, filters, source evidence, agent status, and follow-the-money paths in drawers, popovers, command menus, or expandable sections.
-- Every visible metric, control, marker, animation, and panel must have a real purpose and coherent behavior. Never add decorative functionality or invented live data.
-- Before redesigning, audit the current screen and write a short design direction. If available, use the unslop skill for the audit/pass structure and UI UX Pro Max for design-system reasoning. Do not blindly accept generated defaults.
+- Read `docs/DESIGN_DIRECTION.md` before touching UI. It is a product requirement.
+- Never Sleep now uses an atmospheric frosted-glass visual system: translucent layered surfaces, restrained gradient mesh, realistic textured Earth, and a solar-time colour palette. This intentionally supersedes the original paper-style direction.
+- The globe is the main spatial data surface, not a decorative hero illustration. Keep existing event markers, clustering, keyboard controls, selection sync, drag/pinch rotation, and zoom.
+- Glass must preserve legibility: use real surface contrast, blur, fine borders, restrained highlights, and depth gradients. Avoid excessive bloom, neon outlines, random blobs, ornamental orbit rings, gratuitous rounded cards, and generic crypto/SaaS dashboard tropes.
+- Desktop composition: globe is dominant; navigation and live activity remain compact; detail context appears on demand.
+- Mobile composition: globe sits in the upper-right quadrant and may occupy up to half the viewport; text and controls remain reachable without hiding event context. Do not squeeze the desktop layout.
+- Theme follows solar time at the longitude centred in the globe: daylight, warm civil twilight, and night. Use UTC and longitude; do not infer a user's timezone or location.
+- New-event motion must be brief, reduced-motion aware, and triggered only by actual newly received records. Static demo fixtures must remain clearly labelled and must not masquerade as live.
+- Every visible metric, control, marker, animation, and panel must have a real purpose and coherent behavior.
+- Before redesigning, audit the current screen and write a short design direction. If available, use UI UX Pro Max for design-system reasoning and unslop for the audit/pass structure. Do not blindly accept generated defaults.
 - Use Penpot for a clickable prototype when a significant interaction/layout decision needs validation. Use shadcn/ui and Radix primitives selectively for accessible controls. Other listed libraries are options only when they solve a concrete need; do not install the entire list.
 - Validate visual work at desktop and mobile sizes with screenshots/browser inspection where available. A passing build is not proof of good design.
 
