@@ -6,7 +6,7 @@ Never Sleep is a visual intelligence platform for discovering business activity:
 
 The interface is centered on a geographic activity surface, a compact event feed, and event details revealed on demand. The long-term product vision includes bounded AI research workers monitoring permitted public sources, corroborating discoveries, and turning them into structured events.
 
-> **Current status:** frontend prototype only. All displayed events are static illustrative fixtures. No live sources, AI agents, transaction verification, or realtime event delivery are connected.
+> **Current status:** the canonical event API and Netlify Postgres event store are implemented, including atomic publication, a 60-second active window, longer-lived deduplication, and scheduled cleanup. The dashboard still displays static illustrative fixtures: no source collectors, AI agents, evidence verification pipeline, or realtime client delivery are connected.
 
 ## Product principles
 
@@ -42,7 +42,7 @@ npm run build
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/SOURCE_INVENTORY.md` and `docs/INGESTION_POLICY.md` — researched source candidates and the rules that must be satisfied before any source is enabled.
-- `GET /api/events` and `GET /api/health` — read-only, canonical-schema API and liveness/readiness endpoints. Both are uncached; the events endpoint remains empty until a real store is configured.
+- `GET /api/events` and `GET /api/health` — read-only, canonical-schema API and liveness/readiness endpoints. Both are uncached; Netlify deployments use the branch-aware Postgres store.
 - Globe geography uses Visionscarto World Atlas (Natural Earth-derived, BSD-3-Clause), with UN-style boundaries including Crimea within Ukraine.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
