@@ -113,7 +113,8 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); run(); }
   };
 
-  return <div className="globe-scene"><EarthTextureCanvas view={view} frame={frame} />\n    <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
+  return <div className="globe-scene"><EarthTextureCanvas view={view} frame={frame} />
+    <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label="Globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
     <path d={layers.sphere} className="earth-disc" />
@@ -143,5 +144,6 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
         <GlobeMarker category={event.category} selected={selected} />
       </g>;
     })}
-    </svg>\n  </div>;
+    </svg>
+  </div>;
 }
