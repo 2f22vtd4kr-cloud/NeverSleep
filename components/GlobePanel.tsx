@@ -111,7 +111,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
     updateSky();
     const interval = window.setInterval(updateSky, 60_000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [view.longitude]);
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">
