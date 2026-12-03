@@ -243,7 +243,17 @@ Acceptance:
 - No unauthorized X scraping.
 
 Handoff:
-- Status: pending.
+- Status: complete for inventory, policy and registry design; no collectors or source adapters are implemented, and every source remains disabled.
+- Added `docs/SOURCE_INVENTORY.md` with primary-source research for SEC EDGAR and RSS, TED, Companies House, GLEIF, USAspending, GDELT, X, official company/investor newsrooms and licensed business-news feeds. The comparison records owner/coverage, access/authentication, freshness/rate limits, cost/licensing, attribution/retention, reliability limitations and selection decisions.
+- Added `docs/INGESTION_POLICY.md` covering source approval, permitted access, budgets/backoff, attribution, copyright/retention, privacy, AI extraction/evidence separation, kill switches and an enablement checklist.
+- Added `lib/source-registry.ts` and `lib/source-registry-data.ts`: strict version-1 Zod registry with unique stable IDs, explicit unknowns, disabled-by-default entries and enablement gates. Seed entries include SEC EDGAR, SEC RSS, TED, Companies House, GLEIF, USAspending, GDELT and X.
+- Registry enablement requires reviewed terms, verified rate limits, an explicit cost/licensing assessment, and a concrete retention period. Manual-review-only sources cannot be automatically enabled.
+- Corrected draft research: TED has a documented 700 HTTP requests/minute fair-usage limit and procurement notices may be reused unless otherwise noted; GDELT Event/GKG streams update every 15 minutes; the current official X pricing page is pay-per-use and does not support the previously stated generic 3-million-read monthly cap.
+- Updated `docs/ARCHITECTURE.md` to distinguish source registry metadata from per-event evidence provenance. The canonical event schema remains unchanged.
+- No source adapters, workers, queues, API routes, scheduled jobs, model extraction or live event publishing were added.
+- CI passed on the pre-rebase Phase 6 head `8921283b07a6843fecff0e3916f003d942bd7f33` (tests, lint, typecheck and production build). The current rebased head must pass CI again before merge.
+- Phase 5 merged in PR #5 at `0a5f69704632dbe499f442ad432abff5bc2853a5`. This Phase 6 branch is being reset/reapplied on that main head; rerun CI on the rebased head before merging.
+- Next: Phase 7 — backend/event API. Keep sources disabled until their individual Phase 10 adapter approvals are complete.
 
 ## Phase 7 — Backend foundation and event API
 
