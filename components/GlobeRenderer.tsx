@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { EarthTextureCanvas } from "./EarthTextureCanvas";
 import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
@@ -38,6 +39,15 @@ export interface GlobeRendererProps {
  */
 export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const previousIds = useRef(new Set(events.map((event) => event.id)));
+  const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const current = new Set(events.map((event) => event.id));
+    const added = [...current].filter((id) => !previousIds.current.has(id));
+    previousIds.current = current;
+    if (added.length) setArrivingIds(new Set(added));
+  }, [events]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchDistance = useRef<number | null>(null);
 
@@ -103,7 +113,7 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); run(); }
   };
 
-  return <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
+  return <div className="globe-scene"><EarthTextureCanvas view={view} frame={frame} />\n    <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label="Globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
     <path d={layers.sphere} className="earth-disc" />
@@ -126,12 +136,12 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
       const event = cluster.items[0];
       const selected = event.id === selectedId;
       const label = `${event.company}, ${formatCategory(event.category)}, ${event.location}${selected ? " (selected)" : ""}`;
-      return <g key={cluster.key} className="map-marker" role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
-        onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} transform={`translate(${cluster.x} ${cluster.y})`}>
+      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
+        onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} onAnimationEnd={() => setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; })} transform={`translate(${cluster.x} ${cluster.y})`}>
         <title>{`${event.company} · ${event.location}`}</title>
         <circle r="13" className="marker-hit" />
         <GlobeMarker category={event.category} selected={selected} />
       </g>;
     })}
-  </svg>;
+    </svg>\n  </div>;
 }
