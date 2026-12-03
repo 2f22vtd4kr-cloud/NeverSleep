@@ -42,6 +42,8 @@ npm run build
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/SOURCE_INVENTORY.md` and `docs/INGESTION_POLICY.md` — researched source candidates and the rules that must be satisfied before any source is enabled.
+- `GET /api/events` and `GET /api/health` — read-only, canonical-schema API and liveness/readiness endpoints. Both are uncached; the events endpoint remains empty until a real store is configured.
+- Globe geography uses Visionscarto World Atlas (Natural Earth-derived, BSD-3-Clause), with UN-style boundaries including Crimea within Ukraine.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
 - `AGENTS.md` — instructions every coding agent must read.
