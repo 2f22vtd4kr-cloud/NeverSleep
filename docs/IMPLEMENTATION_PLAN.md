@@ -306,7 +306,12 @@ Acceptance:
 - Expired records do not appear in active-event API responses.
 
 Handoff:
-- Status: pending.
+- Status: partial; storage foundation merged, Phase 8 acceptance criteria are not yet met.
+- PR [#9 — Add Netlify Database migration for the ephemeral event store and dedupe keys](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/9) was squash-merged on 2026-12-03 as `c107960bf4d6991383f2e4eb7996af165965d782`.
+- Added `@netlify/database`, `pg`, and `@types/pg`, plus `netlify/database/migrations/0001_create-event-store.sql` defining `active_events` and `event_dedupe_keys`. The schema stores canonical event JSON, enforces schema version 1 and a maximum 60-second active window, and separates longer-lived dedupe reservations.
+- CI passed on PR head `74a0e8e6b41f372ad67d76c6ffcffa84097949c8`, run [#32](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47053023349): tests, lint, typecheck, production build, browser interaction/axe checks, and screenshot upload. Netlify posted a ready deploy preview; its URL is [deploy-preview-9](https://deploy-preview-9--neversleep-33z9.netlify.app). The preview/API could not be independently opened with the available browser fetcher.
+- Not implemented: transactional publisher, Postgres repository, `/api/events` and `/api/health` integration, server configuration and dedupe TTL, expiry cleanup, real-database integration/concurrency tests, and README/architecture updates.
+- Next: complete these remaining Phase 8 requirements in a follow-up PR. Do not mark Phase 8 complete until the active store is actually used by the API and publication tests prove atomic deduplication and strict expiry.
 
 ## Phase 9 — Realtime client delivery
 
