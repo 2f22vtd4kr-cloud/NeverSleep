@@ -1,16 +1,35 @@
 import { getDatabase } from "@netlify/database";
-import type { Pool, QueryResultRow } from "pg";
 import type { EventStoreStatus } from "../api-contract.ts";
-import type { CanonicalEvent } from "../event-schema.ts";
 import type { ActiveEventRepository, ActiveEventsRead } from "./event-repository.ts";
 
-type DbRow = QueryResultRow & { payload: unknown };
-type DatabasePool = Pick<Pool, "query" | "connect">;
-let cachedPool: DatabasePool | undefined;
+export interface EventStoreQueryResult<T> {
+  rows: T[];
+  rowCount: number | null;
+}
+
+export interface EventStoreClient {
+  query<T extends Record<string, unknown> = Record<string, unknown>>(
+    text: string,
+    values?: unknown[],
+  ): Promise<EventStoreQueryResult<T>>;
+  release(): void;
+}
+
+/** Narrow structural surface shared by Netlify's Neon and node-postgres pool variants. */
+export interface EventStorePool {
+  query<T extends Record<string, unknown> = Record<string, unknown>>(
+    text: string,
+    values?: unknown[],
+  ): Promise<EventStoreQueryResult<T>>;
+  connect(): Promise<EventStoreClient>;
+}
+
+type DbRow = Record<string, unknown> & { payload: unknown };
+let cachedPool: EventStorePool | undefined;
 
 /** Netlify selects the correct isolated database branch for each deployment. */
-export function getEventPool(): DatabasePool {
-  if (!cachedPool) cachedPool = getDatabase().pool;
+export function getEventPool(): EventStorePool {
+  if (!cachedPool) cachedPool = getDatabase().pool as unknown as EventStorePool;
   return cachedPool;
 }
 
@@ -19,13 +38,13 @@ export function resetEventPoolForTests(): void {
 }
 
 export class NetlifyEventRepository implements ActiveEventRepository {
-  private readonly injectedPool?: DatabasePool;
+  private readonly injectedPool?: EventStorePool;
 
-  constructor(injectedPool?: DatabasePool) {
+  constructor(injectedPool?: EventStorePool) {
     this.injectedPool = injectedPool;
   }
 
-  private get pool(): DatabasePool {
+  private get pool(): EventStorePool {
     return this.injectedPool ?? getEventPool();
   }
 
@@ -45,5 +64,3 @@ export class NetlifyEventRepository implements ActiveEventRepository {
     return { status: "available", records: result.rows.map((row) => row.payload) };
   }
 }
-
-export type { CanonicalEvent };
