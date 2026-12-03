@@ -72,6 +72,13 @@ try {
   await feedDialog.waitFor();
   assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
     "opening the mobile feed should move focus into the drawer");
+  await mobile.locator(".feed-close").focus();
+  await mobile.keyboard.press("Shift+Tab");
+  assert.equal(await feedDialog.evaluate((dialog) => dialog.contains(document.activeElement)), true,
+    "Shift+Tab from the first mobile feed control must wrap inside the modal");
+  await mobile.keyboard.press("Tab");
+  assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
+    "Tab from the last mobile feed control must wrap to the first control");
   await audit(mobile, "mobile feed dialog");
   await mobile.keyboard.press("Escape");
   assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
@@ -86,6 +93,14 @@ try {
   assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
     "opening mobile details should focus the event heading");
   await noHorizontalOverflow(mobile, "mobile detail sheet");
+  const detailClose = mobile.locator(".close-detail");
+  await detailClose.focus();
+  await mobile.keyboard.press("Shift+Tab");
+  assert.equal(await detailDialog.evaluate((dialog) => dialog.contains(document.activeElement)), true,
+    "Shift+Tab from the first mobile detail control must wrap inside the modal");
+  await mobile.keyboard.press("Tab");
+  assert.equal(await detailClose.evaluate((node) => document.activeElement === node), true,
+    "Tab from the last mobile detail control must wrap to the first control");
   await audit(mobile, "mobile detail dialog");
   await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: true });
   await mobile.keyboard.press("Escape");
