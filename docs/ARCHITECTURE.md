@@ -26,17 +26,20 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
 - Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
-- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. Version 1 uses d3-geo's orthographic SVG projection, Natural Earth 1:110m land/country topology from `world-atlas`, and `topojson-client`; it deliberately avoids a heavyweight WebGL engine. The map remains an SVG geographic surface, while event markers and clusters are keyboard-operable DOM/SVG elements. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
+- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. The visual sphere is rendered in WebGL by `components/EarthTextureCanvas.tsx`; the existing d3-geo orthographic SVG remains the accessible geographic overlay for country borders, event markers and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
-### Globe renderer v1
+### Globe renderer v2 — textured glass Earth
 
-- Geographic land and internal country borders are derived from Natural Earth 1:110m through the `world-atlas` package (public-domain source data); `topojson-client` converts the topology and `d3-geo` builds the orthographic paths.
-- The renderer is dynamically imported by `GlobePanel`, so map data is kept out of the initial route bundle. It renders to an SVG viewBox matching the measured canvas dimensions; map paths and marker positions share the same projection, while markers keep constant screen-space hit targets.
-- `GlobePanel` owns centre longitude/latitude and zoom. The parent still owns event selection. Feed/detail/marker selection is reflected in the globe without changing the public `GlobePanel` props.
-- Rotation is available by pointer drag and keyboard; zoom is available by pinch, wheel, buttons, and keyboard. Nearby visible events aggregate in screen space at low zoom; the selected event is kept separate. Selecting a cluster recentres and zooms toward its members.
-- The renderer observes `prefers-reduced-motion`; selection and reset transitions become immediate when reduced motion is requested. A React error boundary replaces a failed renderer with a selectable list of fixture locations.
-- The renderer continues to consume the prototype `ActivityEvent` fixture type. No live ingestion, event expiry, or canonical API integration is implied by the geographic map.
+- The globe combines a WebGL textured sphere and an SVG geographic interaction layer. The WebGL shader maps equirectangular day imagery and night city lights onto an orthographic sphere, computes a solar terminator from UTC, and adds a restrained atmospheric limb.
+- The day and night texture files currently load from the Three.js examples texture repository. They are runtime assets rather than committed local files; the app falls back to the existing SVG geography if WebGL or cross-origin image loading fails. Vendor and pin these assets before treating external texture delivery as production-critical.
+- The SVG layer retains the Visionscarto World Atlas 1:110m topology with UN-style boundaries, including Crimea within Ukraine. It renders country edges, graticule and keyboard-operable event markers/clusters over the textured sphere. The view math and marker projection remain in `lib/globe-geometry.ts`.
+- The shader's geographic rotation is aligned with the orthographic projection: centred longitude and latitude rotate the sphere texture and marker layer together. `GlobePanel` continues to own view state; no change to its public event props is required.
+- Solar palette is derived from UTC plus the longitude at the centre of the globe. `lib/solar-theme.ts` defines daylight, twilight and night phases; the root document's `data-sky` attribute drives ambient glass gradients. It does not depend on device timezone or user location.
+- The UI uses layered frosted glass with solar-tinted gradient mesh. Desktop keeps the globe dominant; mobile positions it in the upper-right area while keeping activity and detail surfaces accessible.
+- New records may receive a one-shot arrival animation; static demo fixtures are not presented as a live feed. All animation must respect reduced-motion preferences.
+- The renderer continues to consume the prototype `ActivityEvent` fixture type. No SSE or canonical API integration is implied by the visual redesign.
+
 ## 3. Canonical event contract
 
 The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The production contract should evolve into a versioned schema with at least:
@@ -132,12 +135,12 @@ Start with Server-Sent Events (SSE) for one-way event publication if requirement
 
 The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.md`. They are part of the product architecture because the globe, feed, and progressive-disclosure model define how users understand live economic activity.
 
-- The interface is a restrained market instrument, not a generic AI/SaaS landing page or crypto trading template.
-- The globe is a functional geographic visualization; all surrounding UI is subordinate to the data.
-- Default view prioritizes the live world, concise event stream, and essential status. Deep detail opens on demand.
-- Keep source evidence, counterparties, capital paths, and AI reasoning accessible without permanently occupying the main canvas.
+- The interface uses an atmospheric frosted-glass system, not the retired paper-style prototype.
+- The textured globe is a functional geographic visualization; all surrounding UI is subordinate to the data.
+- Default view prioritizes the globe, concise activity stream and essential status. Deep detail opens on demand.
+- Keep source evidence, counterparties and capital paths accessible without permanently occupying the main canvas.
 - Do not show decorative charts, arbitrary metrics, simulated activity as live, or agent “magic” visualizations without real underlying state.
-- Avoid gratuitous glow, gradients, glassmorphism, neon accents, oversized hero typography, and card-heavy layouts.
+- Keep gradients and glow controlled; glass must preserve contrast and never obscure data.
 
 
 - Keep the globe renderer isolated and lazy-load it if bundle size warrants it.
