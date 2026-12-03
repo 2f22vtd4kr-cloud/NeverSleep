@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { feature } from "topojson-client";
 import { geoContains } from "d3-geo";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import worldTopology from "visionscarto-world-atlas/world/110m.json";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const worldTopology = require("visionscarto-world-atlas/world/110m.json") as unknown;
 
 test("the displayed world boundary dataset includes Crimea within Ukraine", () => {
   const topology = worldTopology as unknown as Topology<{ countries: GeometryCollection }>;
