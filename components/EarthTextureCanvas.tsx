@@ -148,7 +148,9 @@ export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: Gl
 
       const render = () => {
         if (disposed) return;
-        const currentView = viewRef.current;\n        gl.uniform2f(uniforms.rotation, currentView.longitude * Math.PI / 180, currentView.latitude * Math.PI / 180);\n        const now = new Date();
+        const currentView = viewRef.current;
+        gl.uniform2f(uniforms.rotation, currentView.longitude * Math.PI / 180, currentView.latitude * Math.PI / 180);
+        const now = new Date();
         const utcHour = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
         const sunLongitude = Math.PI - utcHour * Math.PI / 12;
         gl.uniform1f(uniforms.sunLongitude, sunLongitude);
@@ -174,7 +176,9 @@ export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: Gl
       const loseContext = gl.getExtension("WEBGL_lose_context");
       loseContext?.loseContext();
     };
-  }, [frame.width, frame.height]);\n\n  useEffect(() => { drawRef.current?.(); }, [view]);
+  }, [frame.width, frame.height]);
+
+  useEffect(() => { drawRef.current?.(); }, [view]);
 
   return <canvas ref={canvasRef} className="earth-texture-canvas" aria-hidden="true" />;
 }
