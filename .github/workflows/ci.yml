@@ -47,7 +47,7 @@ jobs:
       - name: Install browser QA tools
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.0 @axe-core/playwright@4.10.2
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Browser interaction and axe checks
         run: |
