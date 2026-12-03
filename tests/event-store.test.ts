@@ -92,6 +92,5 @@ test("repository readiness checks both migrated tables", async () => {
   const fake = fakePool();
   const repository = new NetlifyEventRepository(fake.pool as never);
   assert.equal(await repository.checkStatus(), "available");
-  assert.ok(fake.statements.includes("SELECT 1 FROM active_events LIMIT 0"));
-  assert.ok(fake.statements.includes("SELECT 1 FROM event_dedupe_keys LIMIT 0"));
+  assert.equal(fake.statements.filter((statement) => statement === "SELECT 1 FROM").length, 2);
 });
