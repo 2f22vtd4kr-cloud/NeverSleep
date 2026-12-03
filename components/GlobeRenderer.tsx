@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } fro
 import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import countriesTopology from "world-atlas/countries-110m.json";
+import countriesTopology from "visionscarto-world-atlas/world/110m.json";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@/lib/globe-geometry";
 import { GlobeMarker } from "./GlobeMarker";
 
-/** Natural Earth 1:110m (public domain) via world-atlas. Parsed once per module load. */
+/** Natural Earth-derived 1:110m topology with UN-style country boundaries (Crimea included in Ukraine). Parsed once per module load. */
 const topology = countriesTopology as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 const LAND = feature(topology, topology.objects.land);
 const BORDERS = mesh(topology, topology.objects.countries, (a, b) => a !== b);
