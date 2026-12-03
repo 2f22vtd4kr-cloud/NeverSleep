@@ -19,7 +19,11 @@ export function resetEventPoolForTests(): void {
 }
 
 export class NetlifyEventRepository implements ActiveEventRepository {
-  constructor(private readonly pool: DatabasePool = getEventPool()) {}
+  constructor(private readonly injectedPool?: DatabasePool) {}
+
+  private get pool(): DatabasePool {
+    return this.injectedPool ?? getEventPool();
+  }
 
   async checkStatus(): Promise<EventStoreStatus> {
     await this.pool.query("SELECT 1");
