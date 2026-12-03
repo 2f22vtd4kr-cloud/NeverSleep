@@ -97,6 +97,8 @@ function loadTexture(gl: WebGLRenderingContext, url: string, unit: number): Prom
 export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: GlobeFrame }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<(() => void) | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,7 +107,7 @@ export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: Gl
     if (!gl) return;
 
     let disposed = false;
-    let animationFrame = 0;
+    let intervalId = 0;
     let program: WebGLProgram | null = null;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(frame.width * pixelRatio);
@@ -146,7 +148,7 @@ export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: Gl
 
       const render = () => {
         if (disposed) return;
-        const now = new Date();
+        const currentView = viewRef.current;\n        gl.uniform2f(uniforms.rotation, currentView.longitude * Math.PI / 180, currentView.latitude * Math.PI / 180);\n        const now = new Date();
         const utcHour = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
         const sunLongitude = Math.PI - utcHour * Math.PI / 12;
         gl.uniform1f(uniforms.sunLongitude, sunLongitude);
@@ -159,20 +161,20 @@ export function EarthTextureCanvas({ view, frame }: { view: GlobeView; frame: Gl
         .then(() => { if (!disposed) render(); })
         .catch(() => { /* The geographic SVG layer remains as a graceful fallback. */ });
       render();
-      animationFrame = window.setInterval(render, 60_000) as unknown as number;
+      intervalId = window.setInterval(render, 60_000);
     } catch {
       // WebGL is optional: the geographic SVG remains interactive if shaders are unavailable.
     }
 
     return () => {
       disposed = true;
-      window.clearInterval(animationFrame);
+      window.clearInterval(intervalId);
       drawRef.current = null;
       if (program) gl.deleteProgram(program);
       const loseContext = gl.getExtension("WEBGL_lose_context");
       loseContext?.loseContext();
     };
-  }, [frame.width, frame.height, view.longitude, view.latitude]);
+  }, [frame.width, frame.height]);\n\n  useEffect(() => { drawRef.current?.(); }, [view]);
 
   return <canvas ref={canvasRef} className="earth-texture-canvas" aria-hidden="true" />;
 }
