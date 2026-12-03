@@ -7,12 +7,12 @@ const SECRET = "sk-live-DO-NOT-LEAK-1234567890";
 
 test("empty environment yields safe defaults (no store, info logging)", () => {
   const result = loadServerConfig({});
-  assert.deepEqual(result, { ok: true, config: { eventStoreDriver: "none", logLevel: "info" } });
+  assert.deepEqual(result, { ok: true, config: { eventStoreDriver: "none", logLevel: "info", dedupeTtlSeconds: 86_400 } });
 });
 
 test("empty strings are treated as unset and values are trimmed", () => {
   assert.deepEqual(loadServerConfig({ EVENT_STORE_DRIVER: "", LOG_LEVEL: " debug " }), {
-    ok: true, config: { eventStoreDriver: "none", logLevel: "debug" },
+    ok: true, config: { eventStoreDriver: "none", logLevel: "debug", dedupeTtlSeconds: 86_400 },
   });
 });
 
@@ -30,9 +30,16 @@ test("an unsupported event store driver fails with the variable name but not its
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.deepEqual(result.issues.map((issue) => issue.variable), ["EVENT_STORE_DRIVER"]);
-  assert.match(result.issues[0].message, /must be one of: none/);
+  assert.match(result.issues[0].message, /must be one of: none, netlify/);
   const serialized = JSON.stringify(result);
   assert.ok(!serialized.includes(SECRET) && !serialized.includes("db.internal"), "issue must not echo the value");
+});
+
+test("Netlify defaults to the managed Postgres driver and dedupe TTL is bounded", () => {
+  const netlify = loadServerConfig({ NETLIFY: "true" });
+  assert.equal(netlify.ok && netlify.config.eventStoreDriver, "netlify");
+  assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "300" }).ok, true);
+  assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "59" }).ok, false);
 });
 
 test("an invalid log level is reported", () => {
@@ -65,7 +72,7 @@ test(".env.example is valid, assigns no secrets, and exposes nothing through NEX
     const match = /^\s*([A-Z0-9_]+)=(.*)$/.exec(line);
     if (match) env[match[1]] = match[2].trim();
   }
-  assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env, "documents the variables the server reads");
+  assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env && "DEDUPE_TTL_SECONDS" in env, "documents the variables the server reads");
   assert.ok(Object.keys(env).every((name) => !name.startsWith("NEXT_PUBLIC_")));
   assert.equal(loadServerConfig(env).ok, true);
   for (const line of text.split("\n")) {
