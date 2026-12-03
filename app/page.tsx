@@ -46,6 +46,9 @@ export default function Home() {
   const closeDetails = useCallback(() => { restoreDetailFocus.current = true; setSelected(null); }, []);
   const closeFeed = useCallback(() => { restoreFeedFocus.current = true; setFeedOpen(false); }, []);
   const resetFilters = () => { setCategory("all"); setQuery(""); };
+  const feedModal = compact && feedOpen;
+  const detailModal = compact && !!selected;
+  const backgroundInert = feedModal || detailModal;
 
   // Restore focus after the overlay has unmounted and inert attributes have been cleared.
   useEffect(() => {
@@ -65,6 +68,39 @@ export default function Home() {
   // Leaving the compact layout dismisses the drawer, which has no wide-layout equivalent.
   useEffect(() => { if (!compact) setFeedOpen(false); }, [compact]);
 
+  // Keep keyboard focus inside the active compact-layout modal until it closes.
+  useEffect(() => {
+    const selector = detailModal ? ".detail-panel[role='dialog']" : feedModal ? "#activity-feed[role='dialog']" : null;
+    if (!selector) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>(selector);
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]',
+      )).filter((element) =>
+        !element.closest("[hidden], [inert], [aria-hidden='true']") && element.getClientRects().length > 0,
+      );
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [detailModal, feedModal]);
+
   // Escape closes the top-most overlay. Controls that consume Escape themselves (e.g. clearing search) call preventDefault.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -76,9 +112,6 @@ export default function Home() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [selected, feedOpen, closeDetails, closeFeed]);
 
-  const feedModal = compact && feedOpen;
-  const detailModal = compact && !!selected;
-  const backgroundInert = feedModal || detailModal;
   return <main className={`app-shell ${selected ? "has-detail" : ""}`}>
     <TopBar onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} inert={backgroundInert} />
     <div className="workspace">
