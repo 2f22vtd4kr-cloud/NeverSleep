@@ -10,7 +10,7 @@ import { z } from "zod";
  * echoed, because a misplaced value could itself be a credential.
  */
 
-/** Phase 8 adds a concrete store driver here; until then only `none` is valid. */
+/** `netlify` uses Netlify Database; `none` is an explicit empty-store mode. */
 export const EVENT_STORE_DRIVERS = ["none", "netlify"] as const;
 export type EventStoreDriver = (typeof EVENT_STORE_DRIVERS)[number];
 
