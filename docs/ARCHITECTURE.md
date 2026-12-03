@@ -184,3 +184,15 @@ Important source distinctions:
 - X remains deferred until current developer terms, content deletion and spend controls are approved.
 
 The source registry does not change the canonical event contract. Individual canonical events continue to cite the evidence they rely on through `sources[]`. Source registry IDs should be added to collector provenance when adapters are implemented; do not silently overload event source IDs or mark a social/discovery source as primary evidence.
+
+
+## 12. Backend API boundary (Phase 7)
+
+- Runtime: Next.js App Router route handlers using the Node.js runtime, deployed as Netlify functions. There is no separate backend service in Phase 7.
+- Public read-only endpoints: `GET /api/events` and `GET /api/health`. Both are force-dynamic and return `Cache-Control: no-store`; response envelopes are defined in `lib/api-contract.ts`.
+- `/api/events` validates every repository record against canonical event schema v1, excludes demo fixtures, duplicates, future records and records whose `expiresAt <= now`. If the store is unconfigured, it returns an explicit empty `not_configured` envelope. It never falls back to demo data.
+- `/api/health` reports process liveness separately from readiness to deliver live events. It exposes status/counts only, not credentials or environment values.
+- Server-only configuration, repository implementations, HTTP helpers and structured logging live in `lib/server/`. Client imports from this boundary are prohibited by ESLint.
+- `ActiveEventRepository` is the storage seam for Phase 8. The only Phase 7 implementation is `UnconfiguredEventRepository`; no database, TTL store, queue, collector or live publishing is present.
+- Server configuration is parsed per request and rejects credential-like `NEXT_PUBLIC_*` names. JSON logs are bounded and redact sensitive keys, bearer credentials and URL userinfo.
+- Cartography convention: the globe uses the Visionscarto World Atlas 1:110m topology, a Natural Earth-derived dataset distributed under BSD-3-Clause. It follows UN-style boundaries and places Crimea within Ukraine. This is an explicit internationally recognized/de jure presentation, not a claim about current de facto control. Retain the dataset attribution, licence and convention when updating the topology.

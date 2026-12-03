@@ -38,10 +38,12 @@ npm run build
 
 - `app/` — Next.js App Router application and global styles. `app/page.tsx` owns shared view state (search, category filter, selection, mobile feed drawer).
 - `components/` — presentational components with typed props: top bar, activity feed, filter controls, event row, feed counts, globe panel/renderer/marker/key, event details, stage heading/footer.
-- `lib/` — canonical versioned event schema and validation (`event-schema.ts`), canonical-to-UI adapter (`event-adapter.ts`), source registry contract and disabled seed inventory (`source-registry.ts`, `source-registry-data.ts`), prototype UI event type and demo fixtures (`demo-data.ts`), category labels/filtering (`event-format.ts`), and globe view/projection/clustering math (`globe-geometry.ts`).
+- `lib/` — canonical versioned event schema and validation (`event-schema.ts`), canonical-to-UI adapter (`event-adapter.ts`), source registry contract and disabled seed inventory (`source-registry.ts`, `source-registry-data.ts`), server-only API infrastructure (`server/`), prototype UI event type and demo fixtures (`demo-data.ts`), category labels/filtering (`event-format.ts`), and globe view/projection/clustering math (`globe-geometry.ts`).
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/SOURCE_INVENTORY.md` and `docs/INGESTION_POLICY.md` — researched source candidates and the rules that must be satisfied before any source is enabled.
+- `GET /api/events` and `GET /api/health` — read-only, canonical-schema API and liveness/readiness endpoints. Both are uncached; the events endpoint remains empty until a real store is configured.
+- Globe geography uses Visionscarto World Atlas (Natural Earth-derived, BSD-3-Clause), with UN-style boundaries including Crimea within Ukraine.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
 - `AGENTS.md` — instructions every coding agent must read.
