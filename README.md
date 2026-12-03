@@ -50,19 +50,19 @@ npm run build
 
 ## Design direction
 
-The interface is a restrained, light editorial instrument: neutral paper surfaces, clear typography, fine separators, purposeful data density, and a muted green accent. The globe is a functional geographic surface, the feed is compact, and event context appears only after selection. Avoid generic AI dashboards, neon effects, gradients, ornamental charts, and card-heavy layouts.
+The interface is an atmospheric frosted-glass instrument: layered translucent surfaces, a restrained solar-time gradient mesh, and a realistic textured Earth as the primary spatial canvas. Day, urban twilight and night palettes follow the longitude centred in the globe. The feed remains compact and event context appears only after selection. Avoid generic neon dashboards, decorative charts, fake metrics and card-heavy layouts.
 
 See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI changes.
 
 ## Current interface
 
-- Lazy-loaded orthographic geographic globe using Natural Earth 1:110m land and country borders (`d3-geo`, `world-atlas`, `topojson-client`), with a graticule, geographic demo markers, drag/pinch rotation, zoom, keyboard controls, clustering, and reset.
+- Lazy-loaded orthographic globe with a WebGL textured Earth and night-light overlay, plus an SVG geographic/marker layer using Natural Earth 1:110m borders (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
 - Compact activity feed with search and expandable event-type filters.
 - Event detail panel on desktop and bottom sheet on mobile.
 - Expandable evidence/source, capital path, and analysis sections.
 - Static demo fixtures are labelled throughout the interface.
 
-The renderer remains an SVG geographic surface rather than a WebGL scene: this keeps the map light and crisp while marker controls remain accessible DOM elements. It is lazy-loaded and has a selectable text fallback if rendering fails. All event markers still use labelled illustrative fixtures, not live data.
+The renderer combines a lightweight WebGL sphere texture with the existing orthographic SVG projection. The texture provides day imagery, night city lights and a solar terminator; the SVG layer keeps marker positions and keyboard-operable controls aligned to the same geographic view. If WebGL or remote texture loading fails, the geographic SVG remains visible with its selectable text fallback. Earth imagery is currently loaded from the Three.js examples texture repository at runtime; a later asset pass should vendor and pin the source files for production resilience. All event markers still use labelled illustrative fixtures, not live data.
 
 ## Event data contract
 
