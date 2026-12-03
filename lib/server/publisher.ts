@@ -39,10 +39,9 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
     return { status: "invalid", issues: ["dedupeTtlSeconds"] };
   }
 
-  const pool = options.pool ?? getEventPool();
   let client: PoolClient | undefined;
   try {
-    client = await pool.connect();
+    client = await (options.pool ?? getEventPool()).connect();
     await client.query("BEGIN");
     // Expired active payloads must not block a rediscovery after the dedupe
     // reservation expires. Visibility is still enforced by every read.
