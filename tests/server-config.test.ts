@@ -30,9 +30,15 @@ test("an unsupported event store driver fails with the variable name but not its
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.deepEqual(result.issues.map((issue) => issue.variable), ["EVENT_STORE_DRIVER"]);
-  assert.match(result.issues[0].message, /must be one of: none/);
+  assert.match(result.issues[0].message, /must be one of: none, netlify/);
   const serialized = JSON.stringify(result);
   assert.ok(!serialized.includes(SECRET) && !serialized.includes("db.internal"), "issue must not echo the value");
+});
+
+test("Netlify defaults to the managed Postgres driver and dedupe TTL is bounded", () => {
+  assert.equal(loadServerConfig({ NETLIFY: "true" }).ok && loadServerConfig({ NETLIFY: "true" }).config.eventStoreDriver, "netlify");
+  assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "300" }).ok, true);
+  assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "59" }).ok, false);
 });
 
 test("an invalid log level is reported", () => {
@@ -61,14 +67,16 @@ test("all issues are reported together", () => {
 test(".env.example is valid, assigns no secrets, and exposes nothing through NEXT_PUBLIC_", () => {
   const text = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
   const env: Record<string, string> = {};
-  for (const line of text.split("\n")) {
+  for (const line of text.split("
+")) {
     const match = /^\s*([A-Z0-9_]+)=(.*)$/.exec(line);
     if (match) env[match[1]] = match[2].trim();
   }
   assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env && "DEDUPE_TTL_SECONDS" in env, "documents the variables the server reads");
   assert.ok(Object.keys(env).every((name) => !name.startsWith("NEXT_PUBLIC_")));
   assert.equal(loadServerConfig(env).ok, true);
-  for (const line of text.split("\n")) {
+  for (const line of text.split("
+")) {
     const match = /^\s*#?\s*([A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|URL))=(.*)$/.exec(line);
     if (match) assert.equal(match[3].trim(), "", `${match[1]} must be blank in .env.example`);
   }
