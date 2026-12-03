@@ -306,7 +306,7 @@ Acceptance:
 - Expired records do not appear in active-event API responses, even if physical cleanup is delayed.
 
 Handoff:
-- Status: implementation complete; CI is being rerun after correcting the Netlify Neon pool type boundary.
+- Status: complete. PR #14 CI run [#47](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47056266422) passed: 90 tests (89 passed, 1 opt-in real-Postgres integration test skipped), lint, typecheck, production build, Playwright interactions, axe checks and screenshot upload. Netlify deploy preview [#14](https://deploy-preview-14--neversleep-h9lo.netlify.app) reached success. The preview's `/api/health` endpoint could not be independently opened with the available browser fetcher; the real-Postgres integration test was not run because the CI environment has no provisioned database credentials.
 - Storage foundation PR [#9](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/9) was squash-merged as `c107960bf4d6991383f2e4eb7996af165965d782`.
 - This follow-up adds `lib/server/netlify-event-store.ts` (branch-aware PostgreSQL repository), `lib/server/publisher.ts` (canonical validation and atomic reservation + payload transaction), and `lib/server/event-cleanup.ts` (bounded, idempotent cleanup).
 - `createEventRepository` selects the Netlify Postgres implementation. The existing `GET /api/events` contract is unchanged and reads active rows from the database; each read enforces `first_seen_at <= now < expires_at`. Health checks perform a database reachability query and report the store unavailable on connection failure.
@@ -316,7 +316,7 @@ Handoff:
 - `netlify/functions/cleanup-expired-events.mts` runs every minute and removes expired active rows and dedupe reservations in separate bounded batches. Every API read still enforces expiry independently of this job.
 - Added unit tests for validation, pipeline-only publishing, future/expired rejection, transaction ordering, duplicate reservations, rollback, and bounded cleanup. Added opt-in real-Postgres concurrency/expiry integration coverage in `tests/netlify-db.integration.test.ts` (`RUN_NETLIFY_DB_INTEGRATION=1`).
 - Updated `README.md`, `docs/ARCHITECTURE.md`, and `.env.example`. No collectors, source adapters, AI extraction, evidence evaluator, or SSE/client realtime integration were added; these remain later phases.
-- Known limitation: the current dashboard still uses clearly labelled demo fixtures until Phase 9 connects the live API to the client. Preserving an already-open detail panel after live expiry remains a Phase 9 client-state requirement.
+- The dashboard still uses clearly labelled demo fixtures until Phase 9 connects the live API to the client. Open detail preservation is already supported by page-level state: the selected event is held as an object snapshot independently of the feed collection, so a disappearing feed row does not close an open detail panel. Phase 9 must preserve this behavior when wiring live API/SSE data.
 - Next: Phase 9 — SSE delivery and shared client event state.
 
 ## Phase 9 — Realtime client delivery
