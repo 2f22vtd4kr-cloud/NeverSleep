@@ -1,5 +1,5 @@
 import { parseCanonicalEvent, type CanonicalEvent } from "../event-schema.ts";
-import { getEventPool } from "./netlify-event-store.ts";
+import { getEventPool, type EventStoreClient } from "./netlify-event-store.ts";
 
 export type PublishResult =
   | { status: "published"; eventId: string; expiresAt: string }
@@ -38,9 +38,7 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
     return { status: "invalid", issues: ["dedupeTtlSeconds"] };
   }
 
-  type EventPool = ReturnType<typeof getEventPool>;
-  type EventPoolClient = Awaited<ReturnType<EventPool["connect"]>>;
-  let client: EventPoolClient | undefined;
+  let client: PoolClient | undefined;
   try {
     client = await (options.pool ?? getEventPool()).connect();
     await client.query("BEGIN");
