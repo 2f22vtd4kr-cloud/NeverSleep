@@ -251,8 +251,9 @@ Handoff:
 - Corrected draft research: TED has a documented 700 HTTP requests/minute fair-usage limit and procurement notices may be reused unless otherwise noted; GDELT Event/GKG streams update every 15 minutes; the current official X pricing page is pay-per-use and does not support the previously stated generic 3-million-read monthly cap.
 - Updated `docs/ARCHITECTURE.md` to distinguish source registry metadata from per-event evidence provenance. The canonical event schema remains unchanged.
 - No source adapters, workers, queues, API routes, scheduled jobs, model extraction or live event publishing were added.
-- CI passed on rebased head `cec79f3b385cdd022c1710b0a08f8aa1820f429e`, run [#18](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47034924103): unit tests, lint, typecheck, production build, browser interaction/axe checks and screenshot upload.
-- Phase 5 merged in PR #5 at `0a5f69704632dbe499f442ad432abff5bc2853a5`. Phase 6 was reapplied directly on that main head and is reviewed in PR #7.
+- CI passed on final Phase 6 PR head `3e6327adb7dc2a04f4c8b316b31d3f10e3dba444`, run [#19](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47035102046): unit tests, lint, typecheck, production build, browser interaction/axe checks and screenshot upload.
+- Phase 5 merged in PR #5 at `0a5f69704632dbe499f442ad432abff5bc2853a5`.
+- Phase 6 merged in PR #7 at `c570cae3fdf3682550c0636576b0820c5be24afb`.
 - Next: Phase 7 — backend/event API. Keep sources disabled until their individual Phase 10 adapter approvals are complete.
 
 ## Phase 7 — Backend foundation and event API
