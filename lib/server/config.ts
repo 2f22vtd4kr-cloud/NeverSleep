@@ -10,8 +10,8 @@ import { z } from "zod";
  * echoed, because a misplaced value could itself be a credential.
  */
 
-/** Phase 8 adds a concrete store driver here; until then only `none` is valid. */
-export const EVENT_STORE_DRIVERS = ["none"] as const;
+/** `netlify` uses Netlify Database; `none` is an explicit empty-store mode. */
+export const EVENT_STORE_DRIVERS = ["none", "netlify"] as const;
 export type EventStoreDriver = (typeof EVENT_STORE_DRIVERS)[number];
 
 export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
@@ -20,6 +20,7 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 export interface ServerConfig {
   eventStoreDriver: EventStoreDriver;
   logLevel: LogLevel;
+  dedupeTtlSeconds: number;
 }
 
 export interface ConfigIssue {
@@ -42,6 +43,7 @@ const optionalEnum = <T extends readonly [string, ...string[]]>(values: T, fallb
 const serverEnvSchema = z.object({
   EVENT_STORE_DRIVER: optionalEnum(EVENT_STORE_DRIVERS, "none"),
   LOG_LEVEL: optionalEnum(LOG_LEVELS, "info"),
+  DEDUPE_TTL_SECONDS: z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), z.coerce.number().int().min(300).max(2_592_000).default(86_400)),
 });
 
 /**
@@ -59,7 +61,7 @@ export function loadServerConfig(env: Env = process.env): ConfigResult {
     }
   }
 
-  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER, LOG_LEVEL: env.LOG_LEVEL });
+  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER ?? (env.NETLIFY_DB_URL || env.NETLIFY === "true" ? "netlify" : undefined), LOG_LEVEL: env.LOG_LEVEL, DEDUPE_TTL_SECONDS: env.DEDUPE_TTL_SECONDS });
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       issues.push({ variable: String(issue.path[0] ?? "(environment)"), message: issue.message });
@@ -67,5 +69,5 @@ export function loadServerConfig(env: Env = process.env): ConfigResult {
   }
 
   if (issues.length > 0 || !parsed.success) return { ok: false, issues };
-  return { ok: true, config: { eventStoreDriver: parsed.data.EVENT_STORE_DRIVER, logLevel: parsed.data.LOG_LEVEL } };
+  return { ok: true, config: { eventStoreDriver: parsed.data.EVENT_STORE_DRIVER, logLevel: parsed.data.LOG_LEVEL, dedupeTtlSeconds: parsed.data.DEDUPE_TTL_SECONDS } };
 }
