@@ -1,5 +1,5 @@
 import { getDatabase } from "@netlify/database";
-import type { Pool, PoolClient, QueryResultRow } from "pg";
+import type { Pool, QueryResultRow } from "pg";
 import type { EventStoreStatus } from "../api-contract.ts";
 import type { CanonicalEvent } from "../event-schema.ts";
 import type { ActiveEventRepository, ActiveEventsRead } from "./event-repository.ts";
