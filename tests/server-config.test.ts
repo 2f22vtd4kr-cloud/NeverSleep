@@ -67,16 +67,14 @@ test("all issues are reported together", () => {
 test(".env.example is valid, assigns no secrets, and exposes nothing through NEXT_PUBLIC_", () => {
   const text = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
   const env: Record<string, string> = {};
-  for (const line of text.split("
-")) {
+  for (const line of text.split("\n")) {
     const match = /^\s*([A-Z0-9_]+)=(.*)$/.exec(line);
     if (match) env[match[1]] = match[2].trim();
   }
   assert.ok("EVENT_STORE_DRIVER" in env && "LOG_LEVEL" in env && "DEDUPE_TTL_SECONDS" in env, "documents the variables the server reads");
   assert.ok(Object.keys(env).every((name) => !name.startsWith("NEXT_PUBLIC_")));
   assert.equal(loadServerConfig(env).ok, true);
-  for (const line of text.split("
-")) {
+  for (const line of text.split("\n")) {
     const match = /^\s*#?\s*([A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|URL))=(.*)$/.exec(line);
     if (match) assert.equal(match[3].trim(), "", `${match[1]} must be blank in .env.example`);
   }
