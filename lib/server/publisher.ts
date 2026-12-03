@@ -1,6 +1,5 @@
 import { parseCanonicalEvent, type CanonicalEvent } from "../event-schema.ts";
-import type { PoolClient } from "pg";
-import { getEventPool } from "./netlify-event-store.ts";
+import { getEventPool, type EventStoreClient } from "./netlify-event-store.ts";
 
 export type PublishResult =
   | { status: "published"; eventId: string; expiresAt: string }
