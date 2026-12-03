@@ -319,6 +319,29 @@ Handoff:
 - The dashboard still uses clearly labelled demo fixtures until Phase 9 connects the live API to the client. Open detail preservation is already supported by page-level state: the selected event is held as an object snapshot independently of the feed collection, so a disappearing feed row does not close an open detail panel. Phase 9 must preserve this behavior when wiring live API/SSE data.
 - Next: Phase 9 — SSE delivery and shared client event state.
 
+## Visual redesign — frosted glass and interactive Earth
+
+**Goal:** Replace the retired paper-style interface with the approved atmospheric glass direction and make the Earth a realistic, rotatable spatial surface.
+
+Scope:
+- Replace paper surfaces and typography treatments with a responsive frosted-glass and solar-gradient system.
+- Render a textured day/night Earth beneath the existing SVG geography and event markers.
+- Keep the marker projection, clustering, drag/pinch rotation, zoom, keyboard controls, selection sync and fallback.
+- Derive the ambient palette from solar time at the longitude centred in the globe.
+- Recompose mobile with the globe in the upper-right quadrant.
+- Add restrained new-event arrival motion without representing static fixtures as live.
+
+Handoff:
+- Status: implementation in progress; awaiting automated and browser verification.
+- Added `components/EarthTextureCanvas.tsx`: WebGL textured sphere with day imagery, night city-light overlay and a UTC-derived terminator. Existing SVG geography/markers remain the interactive overlay.
+- Added `lib/solar-theme.ts` and tests for longitude-based solar time and day/twilight/night transitions. `GlobePanel` updates the root `data-sky` palette immediately when the globe rotates and every minute as UTC advances.
+- Replaced the paper palette with layered frosted glass, gradient-mesh ambient lighting, solar palettes and a mobile upper-right globe composition.
+- Updated `AGENTS.md`, `docs/DESIGN_DIRECTION.md`, `docs/ARCHITECTURE.md` and `README.md` so the repository no longer prohibits the requested visual language.
+- Texture source currently loads at runtime from the Three.js examples repository. It is not yet vendored locally; production hardening should pin/vendor these files and verify deployment CORS/cache behavior.
+- The dashboard still uses labelled static fixtures. The event arrival animation is ready for genuinely new records, but SSE/client delivery remains Phase 9.
+- No Tailwind, shadcn, Radix, Motion, Magic UI, Floating UI, cmdk, Sonner, Embla, dnd kit, Recharts or Storybook dependency was added: the existing custom CSS, Lucide, semantic React controls, CSS transitions and existing Playwright/axe CI cover the current needs. UI UX Pro Max guidance was consulted; Penpot and UnSlop are not installed in this environment.
+- Next: verify lint, typecheck, tests, production build, Playwright/axe, and inspect desktop/mobile screenshots before marking complete.
+
 ## Phase 9 — Realtime client delivery
 
 **Goal:** Stream validated events into the dashboard.
