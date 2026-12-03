@@ -49,7 +49,9 @@ export class NetlifyEventRepository implements ActiveEventRepository {
   }
 
   async checkStatus(): Promise<EventStoreStatus> {
-    await this.pool.query("SELECT 1");
+    // Verify both migrated tables exist, not merely that a PostgreSQL socket responds.
+    await this.pool.query("SELECT 1 FROM active_events LIMIT 0");
+    await this.pool.query("SELECT 1 FROM event_dedupe_keys LIMIT 0");
     return "available";
   }
 
