@@ -306,7 +306,7 @@ Acceptance:
 - Expired records do not appear in active-event API responses, even if physical cleanup is delayed.
 
 Handoff:
-- Status: implementation complete; final CI and deploy-preview verification pending.
+- Status: implementation complete; CI is being rerun after correcting the Netlify Neon pool type boundary.
 - Storage foundation PR [#9](https://github.com/2f22vtd4kr-cloud/NeverSleep/pull/9) was squash-merged as `c107960bf4d6991383f2e4eb7996af165965d782`.
 - This follow-up adds `lib/server/netlify-event-store.ts` (branch-aware PostgreSQL repository), `lib/server/publisher.ts` (canonical validation and atomic reservation + payload transaction), and `lib/server/event-cleanup.ts` (bounded, idempotent cleanup).
 - `createEventRepository` selects the Netlify Postgres implementation. The existing `GET /api/events` contract is unchanged and reads active rows from the database; each read enforces `first_seen_at <= now < expires_at`. Health checks perform a database reachability query and report the store unavailable on connection failure.
