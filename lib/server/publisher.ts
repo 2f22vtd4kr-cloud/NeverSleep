@@ -38,7 +38,7 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
     return { status: "invalid", issues: ["dedupeTtlSeconds"] };
   }
 
-  let client: PoolClient | undefined;
+  let client: EventStoreClient | undefined;
   try {
     client = await (options.pool ?? getEventPool()).connect();
     await client.query("BEGIN");
