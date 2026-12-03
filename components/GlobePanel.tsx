@@ -106,7 +106,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">
-      <div className="globe-toolbar-label"><Compass size={14} aria-hidden="true" /><span>Global view</span><span className="toolbar-separator" aria-hidden="true">/</span><span className="muted">Orthographic · Natural Earth 1:110m</span></div>
+      <div className="globe-toolbar-label"><Compass size={14} aria-hidden="true" /><span>Global view</span><span className="toolbar-separator" aria-hidden="true">/</span><span className="muted">Orthographic · UN-style borders</span></div>
       <div className="globe-actions">
         <button className="text-control" onClick={() => changeView((current) => rotateView(current, -ROTATION_STEP, 0))} aria-label="Rotate globe west"><span aria-hidden="true">←</span> <span>West</span></button>
         <button className="text-control" onClick={() => changeView((current) => rotateView(current, ROTATION_STEP, 0))} aria-label="Rotate globe east"><span>East</span> <span aria-hidden="true">→</span></button>
