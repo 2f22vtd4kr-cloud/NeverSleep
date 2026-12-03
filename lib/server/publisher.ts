@@ -99,6 +99,8 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
 export async function publishPipelineEvent(candidate: unknown): Promise<PublishResult> {
   const { loadServerConfig } = await import("./config.ts");
   const config = loadServerConfig();
-  if (!config.ok || config.config.eventStoreDriver !== "netlify") return { status: "storage_failure" };
-  return publishCanonicalEvent(candidate, { dedupeTtlSeconds: config.config.dedupeTtlSeconds });
+  if (!config.ok) return { status: "storage_failure" };
+  const runtimeConfig = config.config as { eventStoreDriver: string; dedupeTtlSeconds: number };
+  if (runtimeConfig.eventStoreDriver !== "netlify") return { status: "storage_failure" };
+  return publishCanonicalEvent(candidate, { dedupeTtlSeconds: runtimeConfig.dedupeTtlSeconds });
 }
