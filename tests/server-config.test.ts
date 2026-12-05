@@ -30,14 +30,14 @@ test("an unsupported event store driver fails with the variable name but not its
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.deepEqual(result.issues.map((issue) => issue.variable), ["EVENT_STORE_DRIVER"]);
-  assert.match(result.issues[0].message, /must be one of: none, netlify/);
+  assert.match(result.issues[0].message, /must be one of: none, postgres/);
   const serialized = JSON.stringify(result);
   assert.ok(!serialized.includes(SECRET) && !serialized.includes("db.internal"), "issue must not echo the value");
 });
 
-test("Netlify defaults to the managed Postgres driver and dedupe TTL is bounded", () => {
-  const netlify = loadServerConfig({ NETLIFY: "true" });
-  assert.equal(netlify.ok && netlify.config.eventStoreDriver, "netlify");
+test("a Neon DATABASE_URL selects the Postgres driver and dedupe TTL is bounded", () => {
+  const netlify = loadServerConfig({ DATABASE_URL: "postgres://user:pw@host/db" });
+  assert.equal(netlify.ok && netlify.config.eventStoreDriver, "postgres");
   assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "300" }).ok, true);
   assert.equal(loadServerConfig({ DEDUPE_TTL_SECONDS: "59" }).ok, false);
 });

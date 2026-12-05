@@ -1,5 +1,5 @@
 -- Phase 8: ephemeral active-event store and separate deduplication reservations.
--- Applied automatically by Netlify on deploy previews and production deploys.
+-- Applied by `npm run db:migrate` (scripts/migrate.mjs) against Neon.
 -- Never edit this file after it has been applied; roll forward with a new migration.
 
 -- Live-window events. One row per published canonical schema v1 event.

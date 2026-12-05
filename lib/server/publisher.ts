@@ -1,5 +1,5 @@
 import { parseCanonicalEvent, type CanonicalEvent } from "../event-schema.ts";
-import { getEventPool, type EventStoreClient } from "./netlify-event-store.ts";
+import { getEventPool, type EventStoreClient } from "./postgres-event-store.ts";
 
 export type PublishResult =
   | { status: "published"; eventId: string; expiresAt: string }
@@ -99,6 +99,6 @@ export async function publishCanonicalEvent(candidate: unknown, options: Publish
 export async function publishPipelineEvent(candidate: unknown): Promise<PublishResult> {
   const { loadServerConfig } = await import("./config.ts");
   const config = loadServerConfig();
-  if (!config.ok || config.config.eventStoreDriver !== "netlify") return { status: "storage_failure" };
+  if (!config.ok || config.config.eventStoreDriver !== "postgres") return { status: "storage_failure" };
   return publishCanonicalEvent(candidate, { dedupeTtlSeconds: config.config.dedupeTtlSeconds });
 }

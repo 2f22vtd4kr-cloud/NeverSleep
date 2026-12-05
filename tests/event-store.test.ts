@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { publishCanonicalEvent } from "../lib/server/publisher.ts";
 import { cleanupExpiredEventData } from "../lib/server/event-cleanup.ts";
-import { NetlifyEventRepository } from "../lib/server/netlify-event-store.ts";
+import { PostgresEventRepository } from "../lib/server/postgres-event-store.ts";
 import { API_TEST_NOW, pipelineRecord } from "./fixtures/pipeline-events.ts";
 
 type QueryResult = { rows: Array<{ event_id?: string; dedupe_key?: string }>; rowCount: number };
@@ -90,7 +90,7 @@ test("cleanup uses bounded batches and independent expiry predicates", async () 
 
 test("repository readiness checks both migrated tables", async () => {
   const fake = fakePool();
-  const repository = new NetlifyEventRepository(fake.pool as never);
+  const repository = new PostgresEventRepository(fake.pool as never);
   assert.equal(await repository.checkStatus(), "available");
   assert.equal(fake.statements.filter((statement) => statement === "SELECT 1 FROM").length, 2);
 });

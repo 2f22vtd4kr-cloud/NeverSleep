@@ -1,4 +1,4 @@
-import { getEventPool } from "./netlify-event-store.ts";
+import { getEventPool } from "./postgres-event-store.ts";
 
 export interface CleanupResult {
   activeEventsDeleted: number;

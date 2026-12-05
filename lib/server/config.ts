@@ -10,8 +10,8 @@ import { z } from "zod";
  * echoed, because a misplaced value could itself be a credential.
  */
 
-/** `netlify` uses Netlify Database; `none` is an explicit empty-store mode. */
-export const EVENT_STORE_DRIVERS = ["none", "netlify"] as const;
+/** `postgres` uses Neon Postgres via DATABASE_URL; `none` is an explicit empty-store mode. */
+export const EVENT_STORE_DRIVERS = ["none", "postgres"] as const;
 export type EventStoreDriver = (typeof EVENT_STORE_DRIVERS)[number];
 
 export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
@@ -61,7 +61,7 @@ export function loadServerConfig(env: Env = process.env): ConfigResult {
     }
   }
 
-  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER ?? (env.NETLIFY_DB_URL || env.NETLIFY === "true" ? "netlify" : undefined), LOG_LEVEL: env.LOG_LEVEL, DEDUPE_TTL_SECONDS: env.DEDUPE_TTL_SECONDS });
+  const parsed = serverEnvSchema.safeParse({ EVENT_STORE_DRIVER: env.EVENT_STORE_DRIVER ?? (env.DATABASE_URL || env.POSTGRES_URL ? "postgres" : undefined), LOG_LEVEL: env.LOG_LEVEL, DEDUPE_TTL_SECONDS: env.DEDUPE_TTL_SECONDS });
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       issues.push({ variable: String(issue.path[0] ?? "(environment)"), message: issue.message });

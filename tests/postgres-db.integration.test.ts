@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getEventPool, NetlifyEventRepository } from "../lib/server/netlify-event-store.ts";
+import { getEventPool, PostgresEventRepository } from "../lib/server/postgres-event-store.ts";
 import { publishCanonicalEvent } from "../lib/server/publisher.ts";
 import { pipelineRecord } from "./fixtures/pipeline-events.ts";
 
-const enabled = process.env.RUN_NETLIFY_DB_INTEGRATION === "1";
+const enabled = process.env.RUN_POSTGRES_INTEGRATION === "1";
 
 test("Netlify Postgres atomically deduplicates concurrent publishes and hides expired rows", { skip: !enabled }, async () => {
   const pool = getEventPool();
@@ -29,7 +29,7 @@ test("Netlify Postgres atomically deduplicates concurrent publishes and hides ex
   ]);
   assert.deepEqual(results.map((result) => result.status).sort(), ["duplicate", "published"]);
 
-  const repository = new NetlifyEventRepository(pool);
+  const repository = new PostgresEventRepository(pool);
   const active = await repository.listActive(now);
   assert.equal(active.records.filter((record) => (record as { dedupeKey?: string }).dedupeKey === (base as { dedupeKey: string }).dedupeKey).length, 1);
 

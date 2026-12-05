@@ -1,4 +1,4 @@
-import { getDatabase } from "@netlify/database";
+import { Pool } from "pg";
 import type { EventStoreStatus } from "../api-contract.ts";
 import type { ActiveEventRepository, ActiveEventsRead } from "./event-repository.ts";
 
@@ -15,7 +15,7 @@ export interface EventStoreClient {
   release(): void;
 }
 
-/** Narrow structural surface shared by Netlify's Neon and node-postgres pool variants. */
+/** Narrow structural surface of a node-postgres pool, so tests can inject a fake. */
 export interface EventStorePool {
   query<T extends Record<string, unknown> = Record<string, unknown>>(
     text: string,
@@ -25,19 +25,34 @@ export interface EventStorePool {
 }
 
 type DbRow = Record<string, unknown> & { payload: unknown };
-let cachedPool: EventStorePool | undefined;
 
-/** Netlify selects the correct isolated database branch for each deployment. */
+// Reused across warm serverless invocations and dev hot reloads.
+const globalForPool = globalThis as unknown as { __neverSleepPool?: EventStorePool };
+
+/** Pooled Neon connection string, read lazily so builds never require it. */
+export function databaseUrl(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+  return env.DATABASE_URL || env.POSTGRES_URL || undefined;
+}
+
 export function getEventPool(): EventStorePool {
-  if (!cachedPool) cachedPool = getDatabase().pool as unknown as EventStorePool;
-  return cachedPool;
+  if (!globalForPool.__neverSleepPool) {
+    const connectionString = databaseUrl();
+    if (!connectionString) throw new Error("DATABASE_URL is not set");
+    globalForPool.__neverSleepPool = new Pool({
+      connectionString,
+      max: 5,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 8_000,
+    }) as unknown as EventStorePool;
+  }
+  return globalForPool.__neverSleepPool;
 }
 
 export function resetEventPoolForTests(): void {
-  cachedPool = undefined;
+  globalForPool.__neverSleepPool = undefined;
 }
 
-export class NetlifyEventRepository implements ActiveEventRepository {
+export class PostgresEventRepository implements ActiveEventRepository {
   private readonly injectedPool?: EventStorePool;
 
   constructor(injectedPool?: EventStorePool) {
