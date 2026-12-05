@@ -21,8 +21,8 @@
   --glass-shadow: 0 18px 48px rgba(27, 44, 58, 0.12);
 
   --globe-disc: #f5f8fa;
-  --globe-land: var(--route-accent);
-  --globe-ocean: var(--route-accent);
+  --globe-land: #18232d;
+  --globe-ocean: #18232d;
 
   --sans: var(--font-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: var(--font-display), var(--font-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -266,11 +266,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .globe-svg:active { cursor: grabbing; }
 .globe-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: var(--radius-stage); }
 
-/* Markers: ink shapes on the dot field. Shape encodes the category; the accent marks the selection. */
-.map-marker { cursor: pointer; outline: none; }
-.marker-hit { fill: transparent; }
-.marker-shape > circle:not(.marker-selection-ring) { fill: var(--ink); stroke: var(--surface); stroke-width: 2; paint-order: stroke; transition: fill 150ms var(--ease); }
-.map-marker:hover .marker-shape > circle:not(.marker-selection-ring), .marker-shape.is-selected > circle:not(.marker-selection-ring) { fill: var(--accent); }
+  /* Event markers share the iris olive; the selection ring stays distinct. */
+  .map-marker { cursor: pointer; outline: none; }
+  .marker-hit { fill: transparent; }
+  .marker-shape > circle:not(.marker-selection-ring) { fill: var(--route-accent); stroke: var(--surface); stroke-width: 2; paint-order: stroke; transition: fill 150ms var(--ease); }
+  .map-marker:hover .marker-shape > circle:not(.marker-selection-ring), .marker-shape.is-selected > circle:not(.marker-selection-ring) { fill: var(--route-accent); }
 .marker-selection-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .map-marker:focus-visible .marker-hit { fill: none; stroke: var(--accent); stroke-width: 2; }
 .cluster-disc { fill: var(--bg); stroke: var(--ink); stroke-width: 1.25; transition: stroke 150ms var(--ease); }
