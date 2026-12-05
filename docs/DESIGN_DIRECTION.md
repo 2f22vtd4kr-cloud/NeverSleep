@@ -49,3 +49,13 @@ This document is the binding visual requirement. The current interface is a ligh
 - Triangles, squares or diamonds for event markers.
 - Opaque mobile scrims or large bottom sheets that hide the globe during quick-look.
 - Generic AI-dashboard tropes, fake live metrics, decorative-only controls, continuously pulsing dots, overdone glass blur or gradients that obscure data.
+
+
+## Mobile navigation refinement (2026-12-05)
+
+- The global top bar is omitted on compact screens; the globe remains the primary entry surface.
+- The animated eye/wordmark home control remains fixed at the upper-left on the globe, full-screen activity view, and full event record.
+- The globe toolbar keeps Pause and Key and adds a compact black three-bar Activity control at the upper-right.
+- Activity opens as an edge-to-edge, full-viewport screen with search, filters, recent events, and a close control; it is not a narrow side drawer on phones.
+- Full event records occupy the full mobile viewport, with the close control at upper-right and content scrolling within the page.
+- The interface's former navy/blue ink and focus colors are neutral black; the established olive route and event-marker accent is unchanged.

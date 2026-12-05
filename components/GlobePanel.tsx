@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Pause, Play } from "lucide-react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { ChevronDown, Menu, Pause, Play } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
@@ -21,6 +21,9 @@ interface GlobePanelProps {
   events: ActivityEvent[];
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
+  onOpenFeed: () => void;
+  feedOpen: boolean;
+  toggleRef?: Ref<HTMLButtonElement>;
 }
 
 
@@ -49,7 +52,7 @@ function GlobeFallback({ events, selectedId, onSelect }: GlobePanelProps) {
  * Globe interaction boundary. Owns view state (centre, zoom, key disclosure, route replay); event selection is owned by the caller.
  * The renderer is lazy-loaded and isolated behind an error boundary.
  */
-export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
+export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
   const [routesPaused, setRoutesPaused] = useState(false);
@@ -113,6 +116,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
       {!reducedMotion && <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
         {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}</button>}
       <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
+      <button ref={toggleRef} className="globe-menu-toggle" onClick={onOpenFeed} aria-label="Open activity menu" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
     </div>
     <div className="globe-canvas" ref={canvasRef}>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>

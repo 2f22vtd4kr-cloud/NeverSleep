@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronDown, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronDown, X } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { entityMonogram, formatCategory } from "@/lib/event-format";
 
@@ -35,9 +35,8 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
   return <aside className={`detail-panel${modal ? " detail-quick-look" : ""}${fullPage ? " detail-page-panel" : ""}`} aria-labelledby="event-detail-title"
     {...(modal ? { role: "dialog", "aria-modal": true } : {})}>
     <div className="detail-heading">
-      <div>{fullPage && <Link className="record-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> Back to globe</Link>}
-        <div className="section-kicker">Event record <span aria-hidden="true">·</span> demo</div><h2>Details</h2></div>
-      {!fullPage && <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>}
+      <div><div className="section-kicker">Event record <span aria-hidden="true">·</span> demo</div><h2>Details</h2></div>
+      {fullPage ? <Link className="icon-control record-close" href="/" aria-label="Back to globe"><X size={20} aria-hidden="true" /></Link> : <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>}
     </div>
     <div className="detail-content">
       <div className="detail-type">{formatCategory(event.category)} <span>Illustrative fixture</span></div>

@@ -114,14 +114,14 @@ export default function Home() {
   }, [selected, feedOpen, closeDetails, closeFeed]);
 
   return <main className={`app-shell ${selected ? "has-detail" : ""}`}>
-    <TopBar onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} inert={backgroundInert} />
+    <TopBar />
     <div className="workspace">
       <ActivityFeed events={filteredEvents} totalCount={DEMO_EVENTS.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
         query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
         open={feedOpen} onClose={closeFeed} modal={feedModal} inert={compact ? !feedOpen || detailModal : false} />
       <section className="main-stage" inert={backgroundInert} aria-label="Global activity">
         <StageHeading />
-        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent} />
+        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent} onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} />
         <StageFooter />
       </section>
       {selected && <EventDetails event={selected} onClose={closeDetails} modal={detailModal} />}

@@ -497,3 +497,156 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Mobile full-screen navigation and monochrome interface refinement. */
+:root {
+  --ink: #000000;
+  --ink-soft: #292929;
+  --muted: #707070;
+  --line: rgba(0, 0, 0, 0.10);
+  --line-strong: rgba(0, 0, 0, 0.18);
+  --accent: #000000;
+  --glass-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --globe-land: #000000;
+  --globe-ocean: #000000;
+}
+
+.brand-home {
+  position: fixed;
+  z-index: 70;
+  top: 12px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  width: 100px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.brand-home .wordmark-visual { width: 100px; height: 40px; }
+.record-close { width: 44px; height: 44px; flex: 0 0 44px; text-decoration: none; }
+
+/* Keep the map itself prominent while letting the supporting heading flow below it. */
+@media (max-width: 760px) {
+  .app-shell { height: auto; min-height: 100dvh; }
+  .topbar { display: none; }
+  .brand-home { top: max(12px, env(safe-area-inset-top)); left: 24px; }
+  .workspace, .has-detail .workspace {
+    min-height: calc(100dvh - 8px);
+    display: block;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .main-stage { height: auto; min-height: calc(100dvh - 16px); gap: 12px; }
+  .globe-panel { flex: 0 0 60dvh; min-height: 60dvh; order: 1; border-radius: 24px; }
+  .stage-heading { order: 2; padding: 4px 8px 0; }
+  .stage-footnote { order: 3; }
+  .globe-toolbar { top: max(12px, env(safe-area-inset-top)); right: 12px; }
+  .globe-toolbar .icon-control, .key-control, .globe-menu-toggle {
+    height: 44px;
+    border-radius: 24px;
+  }
+  .globe-menu-toggle {
+    display: inline-flex;
+    width: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #fff;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+  }
+  .globe-menu-toggle:active { transform: scale(0.96); }
+  .globe-menu-toggle:focus-visible { outline-color: #000; outline-offset: 3px; }
+
+  /* Activity is a real full-screen view, not a narrow drawer anchored to the left. */
+  .feed-panel {
+    z-index: 80;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: max(84px, calc(env(safe-area-inset-top) + 72px)) 24px max(16px, env(safe-area-inset-bottom));
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: none;
+    transform: translateY(102%);
+    transition: transform 300ms var(--ease);
+  }
+  .feed-panel.feed-open { transform: translateY(0); }
+  .feed-panel .feed-heading {
+    align-items: center;
+    padding: 0 0 20px;
+  }
+  .feed-panel .feed-heading > div { display: none; }
+  .feed-panel .feed-count {
+    margin-right: auto;
+    padding: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .feed-panel .feed-close {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+    background: rgba(255,255,255,0.72);
+  }
+  .feed-tools { gap: 8px; padding-bottom: 8px; }
+  .search-field { height: 52px; border-radius: 18px; padding: 0 16px; }
+  .search-field input { font-size: 16px; }
+  .filter-toggle { height: 52px; padding: 0 16px; border-radius: 18px; font-size: 16px; }
+  .feed-subheading { padding: 18px 4px 12px; font-size: 14px; }
+  .event-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .event-items { gap: 8px; }
+  .event-row { min-height: 88px; padding: 14px 12px 14px 16px; border-radius: 20px; }
+  .event-heading strong { font-size: 16px; }
+  .event-description { font-size: 15px; }
+  .event-location { font-size: 14px; }
+  .event-amount { font-size: 15px; }
+  .feed-bottom { padding: 16px 4px; font-size: 14px; }
+  .feed-scrim { display: none; }
+
+  /* Full record is edge-to-edge and vertically centred in its own scrolling viewport. */
+  .event-record-route {
+    min-height: 100dvh;
+    height: 100dvh;
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow: hidden;
+    padding: 0;
+  }
+  .detail-page-panel {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    padding: max(112px, calc(env(safe-area-inset-top) + 96px)) 24px max(24px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .detail-page-panel .detail-heading {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 20px;
+    z-index: 2;
+    padding: 0;
+  }
+  .detail-page-panel .detail-heading > div { display: none; }
+  .detail-page-panel .detail-content { padding: 0 0 20px; }
+  .detail-page-panel .detail-content h3 { font-size: clamp(30px, 8vw, 40px); }
+  .detail-page-panel .detail-footnote { padding-bottom: 8px; }
+  .record-close { width: 44px; height: 44px; background: rgba(255,255,255,0.72); }
+
+  .detail-panel[role="dialog"] { /* The quick-look remains a compact, translucent overlay on the globe. */ }
+  .scrim { background: rgba(0, 0, 0, 0.12); }
+  .detail-scrim { background: rgba(0, 0, 0, 0.08); }
+}
