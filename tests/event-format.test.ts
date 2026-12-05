@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_EVENTS, type ActivityEvent } from "../lib/demo-data.ts";
 import {
-  CATEGORY_FILTER_OPTIONS, CATEGORY_META, EVENT_CATEGORIES, describeEmptyResults, entityMonogram, filterEvents, formatCategory, formatEventCount,
+  CATEGORY_FILTER_OPTIONS, CATEGORY_META, EVENT_CATEGORIES, countByCategory, describeEmptyResults, entityMonogram, filterEvents, formatCategory, formatEventCount,
   hasActiveFilters,
 } from "../lib/event-format.ts";
 
@@ -44,10 +44,17 @@ test("filterEvents combines category and query", () => {
   assert.deepEqual(filterEvents(DEMO_EVENTS, { category: "funding", query: "london" }), []);
 });
 
-test("formatEventCount zero-pads to two digits", () => {
-  assert.equal(formatEventCount(0), "00");
-  assert.equal(formatEventCount(7), "07");
-  assert.equal(formatEventCount(123), "123");
+test("formatEventCount states the count with a singular or plural noun", () => {
+  assert.equal(formatEventCount(0), "0 events");
+  assert.equal(formatEventCount(1), "1 event");
+  assert.equal(formatEventCount(7), "7 events");
+});
+
+test("countByCategory totals every filter option, including empty ones", () => {
+  assert.deepEqual(countByCategory(DEMO_EVENTS), { all: 7, funding: 3, acquisition: 1, deal: 2, launch: 1 });
+  assert.deepEqual(countByCategory([]), { all: 0, funding: 0, acquisition: 0, deal: 0, launch: 0 });
+  const london = filterEvents(DEMO_EVENTS, { category: "all", query: "london" });
+  assert.deepEqual(countByCategory(london), { all: 1, funding: 0, acquisition: 1, deal: 0, launch: 0 });
 });
 
 test("entityMonogram uses the first character", () => {

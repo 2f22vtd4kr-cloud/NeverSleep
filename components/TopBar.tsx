@@ -15,10 +15,12 @@ interface TopBarProps {
 
 export function TopBar({ onOpenFeed, feedOpen = false, toggleRef, inert = false }: TopBarProps) {
   return <header className="topbar" inert={inert}>
-    <Link className="wordmark" href="/"><span className="wordmark-symbol" aria-hidden="true">N</span><span>never sleep</span></Link>
-    <div className="topbar-context"><span className="demo-indicator" aria-hidden="true" />STATIC DEMO <span className="topbar-divider" aria-hidden="true">/</span> GLOBAL ECONOMIC ACTIVITY</div>
+    <Link className="wordmark" href="/">
+      <svg className="wordmark-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><circle cx="13" cy="7" r="3" className="wordmark-eye" /></svg>
+      <span>never sleep</span>
+    </Link>
+    <div className="topbar-context"><span className="demo-badge"><span className="demo-indicator" aria-hidden="true" />Static demo</span><span>Global economic activity</span></div>
     <button ref={toggleRef} className="mobile-feed-toggle" onClick={onOpenFeed} aria-expanded={feedOpen} aria-controls="activity-feed">
-      <Menu size={17} aria-hidden="true" /><span>Activity</span></button>
-    <div className="topbar-date">PROTOTYPE <span aria-hidden="true">·</span> 01</div>
+      <Menu size={16} aria-hidden="true" /><span>Activity</span></button>
   </header>;
 }

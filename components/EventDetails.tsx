@@ -14,7 +14,7 @@ interface DetailDisclosureProps {
 
 /** Native <details> disclosure for secondary event context. */
 function DetailDisclosure({ title, defaultOpen = false, bodyClassName, children }: DetailDisclosureProps) {
-  return <details className="disclosure" open={defaultOpen}><summary>{title} <ChevronDown size={14} aria-hidden="true" /></summary>
+  return <details className="disclosure" open={defaultOpen}><summary>{title} <ChevronDown size={16} aria-hidden="true" /></summary>
     <div className={bodyClassName ? `disclosure-body ${bodyClassName}` : "disclosure-body"}>{children}</div></details>;
 }
 
@@ -32,7 +32,7 @@ export function EventDetails({ event, onClose, modal = false }: EventDetailsProp
   useEffect(() => { if (modal) titleRef.current?.focus(); }, [modal, event.id]);
   return <aside className="detail-panel" aria-labelledby="event-detail-title"
     {...(modal ? { role: "dialog", "aria-modal": true } : {})}>
-    <div className="detail-heading"><div><div className="section-kicker">EVENT RECORD <span aria-hidden="true">·</span> DEMO</div><h2>Details</h2></div>
+    <div className="detail-heading"><div><div className="section-kicker">Event record <span aria-hidden="true">·</span> demo</div><h2>Details</h2></div>
       <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button></div>
     <div className="detail-content">
       <div className="detail-type">{formatCategory(event.category)} <span>Illustrative fixture</span></div>
@@ -47,7 +47,9 @@ export function EventDetails({ event, onClose, modal = false }: EventDetailsProp
       <DetailDisclosure title="Evidence and sources" defaultOpen>
         <p>This is static sample content. No external source was queried or verified for this event.</p><ul>{event.sourceNames.map((source) => <li key={source}>{source}</li>)}</ul></DetailDisclosure>
       <DetailDisclosure title="Capital path" bodyClassName="capital-path">
-        <span>{event.investor}<small>Illustrative capital source</small></span><ArrowDown size={14} aria-hidden="true" /><span>{event.company}<small>Illustrative recipient / counterparty</small></span></DetailDisclosure>
+        <span>{event.investor}<small>{event.capitalOrigin ? `${event.capitalOrigin.location} · illustrative capital source` : "Illustrative capital source"}</small></span>
+        <ArrowDown size={16} aria-hidden="true" />
+        <span>{event.company}<small>{event.location} · illustrative recipient / counterparty</small></span></DetailDisclosure>
       <DetailDisclosure title="Analysis note">
         <p>{event.insight}</p><small>Illustrative analysis, not a verified conclusion.</small></DetailDisclosure>
     </div>

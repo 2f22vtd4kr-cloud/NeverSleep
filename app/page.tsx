@@ -8,7 +8,7 @@ import { StageFooter } from "@/components/StageFooter";
 import { StageHeading } from "@/components/StageHeading";
 import { TopBar } from "@/components/TopBar";
 import { DEMO_EVENTS, type ActivityEvent } from "@/lib/demo-data";
-import { filterEvents, type CategoryFilter } from "@/lib/event-format";
+import { countByCategory, filterEvents, type CategoryFilter } from "@/lib/event-format";
 import { COMPACT_LAYOUT_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
 /** An element can take focus back only if it is still mounted and not inside an inert region. */
@@ -31,6 +31,7 @@ export default function Home() {
   const [feedOpen, setFeedOpen] = useState(false);
   const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, false);
   const filteredEvents = useMemo(() => filterEvents(DEMO_EVENTS, { category, query }), [category, query]);
+  const categoryCounts = useMemo(() => countByCategory(filterEvents(DEMO_EVENTS, { category: "all", query })), [query]);
 
   const feedToggleRef = useRef<HTMLButtonElement>(null);
   /** Element focused when the current selection was made; focus returns here when details close. */
@@ -115,7 +116,7 @@ export default function Home() {
   return <main className={`app-shell ${selected ? "has-detail" : ""}`}>
     <TopBar onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} inert={backgroundInert} />
     <div className="workspace">
-      <ActivityFeed events={filteredEvents} totalCount={DEMO_EVENTS.length} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+      <ActivityFeed events={filteredEvents} totalCount={DEMO_EVENTS.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
         query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
         open={feedOpen} onClose={closeFeed} modal={feedModal} inert={compact ? !feedOpen || detailModal : false} />
       <section className="main-stage" inert={backgroundInert} aria-label="Global activity">

@@ -2,6 +2,13 @@ export type EventCategory = "funding" | "acquisition" | "deal" | "launch";
 
 export type EvidenceStatus = "confirmed" | "reported" | "unverified";
 
+/** Where the capital in an event comes from. Drawn as the start of the event's route on the globe. */
+export interface CapitalOrigin {
+  location: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface ActivityEvent {
   id: string;
   category: EventCategory;
@@ -21,6 +28,8 @@ export interface ActivityEvent {
   sourceNames: string[];
   firstSeenAt: string;
   expiresAt: string;
+  /** Omitted when the source of capital or its location is unknown; the event then has no route. */
+  capitalOrigin?: CapitalOrigin;
 }
 
 /**
@@ -39,6 +48,7 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Horizon Ventures", confidence: 94, evidenceStatus: "reported",
     latitude: 37.7749, longitude: -122.4194, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 12_000).toISOString(), expiresAt: new Date(now + 48_000).toISOString(),
+    capitalOrigin: { location: "Toronto, Canada", latitude: 43.6532, longitude: -79.3832 },
   },
   {
     id: "demo-002", category: "acquisition", title: "Strategic acquisition completed",
@@ -49,6 +59,7 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Atlas Group", confidence: 88, evidenceStatus: "reported",
     latitude: 51.5072, longitude: -0.1276, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 28_000).toISOString(), expiresAt: new Date(now + 32_000).toISOString(),
+    capitalOrigin: { location: "New York, US", latitude: 40.7128, longitude: -74.006 },
   },
   {
     id: "demo-003", category: "deal", title: "Multi-year infrastructure contract",
@@ -59,6 +70,7 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Pacific Energy", confidence: 81, evidenceStatus: "unverified",
     latitude: 1.3521, longitude: 103.8198, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 41_000).toISOString(), expiresAt: new Date(now + 19_000).toISOString(),
+    capitalOrigin: { location: "Sydney, Australia", latitude: -33.8688, longitude: 151.2093 },
   },
   {
     id: "demo-004", category: "funding", title: "Seed round backs climate platform",
@@ -69,6 +81,7 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Greenline Capital", confidence: 91, evidenceStatus: "reported",
     latitude: 52.52, longitude: 13.405, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 53_000).toISOString(), expiresAt: new Date(now + 7_000).toISOString(),
+    capitalOrigin: { location: "Johannesburg, South Africa", latitude: -26.2041, longitude: 28.0473 },
   },
   {
     id: "demo-005", category: "launch", title: "New payments product enters market",
@@ -89,6 +102,7 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Nexa Systems", confidence: 76, evidenceStatus: "unverified",
     latitude: 35.6762, longitude: 139.6503, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 75_000).toISOString(), expiresAt: new Date(now - 15_000).toISOString(),
+    capitalOrigin: { location: "Bengaluru, India", latitude: 12.9716, longitude: 77.5946 },
   },
   {
     id: "demo-007", category: "funding", title: "Growth investment in health technology",
@@ -99,5 +113,6 @@ export const DEMO_EVENTS: ActivityEvent[] = [
     investor: "Crescent Ventures", confidence: 89, evidenceStatus: "reported",
     latitude: 25.2048, longitude: 55.2708, sourceNames: ["Demo source"],
     firstSeenAt: new Date(now - 120_000).toISOString(), expiresAt: new Date(now - 60_000).toISOString(),
+    capitalOrigin: { location: "Istanbul, Türkiye", latitude: 41.0082, longitude: 28.9784 },
   },
 ];

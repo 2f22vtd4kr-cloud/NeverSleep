@@ -1,43 +1,38 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { EarthTextureCanvas } from "./EarthTextureCanvas";
-import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
-import { feature, mesh } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
-import countriesTopology from "visionscarto-world-atlas/world/110m.json";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
-  ROTATION_STEP, ZOOM_STEP, clusterItems, dragDegreesPerPixel, globeRadius, rotateView, zoomView, type GlobeFrame, type GlobeView,
+  ROTATION_STEP, ZOOM_STEP, clusterItems, dragDegreesPerPixel, rotateView, zoomView, type GlobeFrame, type GlobeView,
 } from "@/lib/globe-geometry";
+import { DotGlobeCanvas } from "./DotGlobeCanvas";
 import { GlobeMarker } from "./GlobeMarker";
-
-/** Natural Earth-derived 1:110m topology with UN-style country boundaries (Crimea included in Ukraine). Parsed once per module load. */
-const topology = countriesTopology as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
-const LAND = feature(topology, topology.objects.land);
-const BORDERS = mesh(topology, topology.objects.countries, (a, b) => a !== b);
-const GRATICULE = geoGraticule10();
-const SPHERE = { type: "Sphere" } as const;
+import { GlobeRoutes } from "./GlobeRoutes";
 
 export interface GlobeRendererProps {
   events: ActivityEvent[];
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
   view: GlobeView;
-  /** Measured pixel size of the canvas; the SVG viewBox matches it so markers keep a constant screen size. */
+  /** Measured pixel size of the canvas and the globe's place in it; the SVG viewBox matches it so markers keep a constant screen size. */
   frame: GlobeFrame;
   onViewChange: (update: (view: GlobeView) => GlobeView) => void;
   /** Called when a cluster is activated: centre on it and zoom in. */
   onFocusPoint: (latitude: number, longitude: number, zoomFactor: number) => void;
   onReset: () => void;
+  /** Whether capital routes replay on their own. */
+  routesPlaying: boolean;
+  /** False under reduced motion. */
+  animate: boolean;
 }
 
 /**
- * Orthographic SVG globe with geographic land, borders, graticule, category markers, and screen-space clustering.
- * Renders only; view state is owned by `GlobePanel`. Loaded lazily so the map data stays out of the main bundle.
+ * Orthographic dot globe. A 2D canvas draws the land and ocean dots; an SVG layer of the same size carries the
+ * capital routes, category markers and screen-space clusters, and owns pointer and keyboard input.
+ * Renders only; view state is owned by `GlobePanel`. Loaded lazily so the land mask stays out of the main bundle.
  */
-export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset }: GlobeRendererProps) {
+export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const seenIds = useRef(new Set(events.map((event) => event.id)));
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
@@ -51,10 +46,6 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchDistance = useRef<number | null>(null);
 
-  const path = useMemo(() => geoPath(geoOrthographic()
-    .scale(globeRadius(view, frame)).translate([frame.width / 2, frame.height / 2])
-    .rotate([-view.longitude, -view.latitude]).clipAngle(90).precision(0.4)), [view, frame]);
-  const layers = useMemo(() => ({ sphere: path(SPHERE) ?? "", graticule: path(GRATICULE) ?? "", land: path(LAND) ?? "", borders: path(BORDERS) ?? "" }), [path]);
   // The selected marker is never aggregated and is drawn last so it sits above neighbours.
   const clusters = useMemo(() => clusterItems(events, view, { frame, standalone: new Set(selectedId ? [selectedId] : []) })
     .sort((a, b) => Number(a.items[0].id === selectedId) - Number(b.items[0].id === selectedId)), [events, view, frame, selectedId]);
@@ -113,15 +104,12 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); run(); }
   };
 
-  return <div className="globe-scene"><EarthTextureCanvas view={view} frame={frame} />
+  return <div className="globe-scene">
+    <DotGlobeCanvas view={view} frame={frame} />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label="Globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
-    <path d={layers.sphere} className="earth-disc" />
-    <path d={layers.graticule} className="graticule" />
-    <path d={layers.land} className="land-shape" />
-    <path d={layers.borders} className="country-border" />
-    <path d={layers.sphere} className="earth-outline" />
+    <GlobeRoutes events={events} selectedId={selectedId} view={view} frame={frame} playing={routesPlaying} animate={animate} />
     {clusters.map((cluster) => {
       if (cluster.items.length > 1) {
         const label = `${cluster.items.length} demo events near ${cluster.items.map((item) => item.location).join(", ")}. Zoom in`;
@@ -131,7 +119,7 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
           <title>{label}</title>
           <circle r="14" className="marker-hit" />
           <circle r="9.5" className="cluster-disc" />
-          <text className="cluster-count" dy="3.6">{cluster.items.length}</text>
+          <text className="cluster-count" dy="4">{cluster.items.length}</text>
         </g>;
       }
       const event = cluster.items[0];

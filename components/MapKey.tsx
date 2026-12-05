@@ -2,8 +2,9 @@ import { CATEGORY_META, EVENT_CATEGORIES } from "@/lib/event-format";
 
 export function MapKey({ visible }: { visible: boolean }) {
   return <div id="map-key" className="map-key" role="region" aria-label="Map marker key" hidden={!visible}>
-    {EVENT_CATEGORIES.map((category) => <div key={category}><i className={`key-dot ${category}`} aria-hidden="true" /> {CATEGORY_META[category].label}</div>)}
-    <div><i className="key-cluster" aria-hidden="true">2</i> Nearby events, grouped; select to zoom in</div>
-    <p>Markers show approximate locations of illustrative demo events. Land and borders: Natural Earth 1:110m.</p>
+    {EVENT_CATEGORIES.map((category) => <div key={category}><span className="key-glyph"><i className={`event-symbol symbol-${category}`} aria-hidden="true" /></span>{CATEGORY_META[category].label}</div>)}
+    <div><span className="key-glyph"><i className="key-cluster" aria-hidden="true">2</i></span>Nearby events, grouped; select to zoom in</div>
+    <div><span className="key-glyph"><i className="key-route" aria-hidden="true" /></span>Capital route, from source to recipient</div>
+    <p>Markers and routes show approximate locations of illustrative demo events. Land dots: Natural Earth 1:110m on a 1° grid.</p>
   </div>;
 }

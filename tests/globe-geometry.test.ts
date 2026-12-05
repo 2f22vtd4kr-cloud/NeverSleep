@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { geoOrthographic } from "d3-geo";
 import {
-  DEFAULT_FRAME, DEFAULT_VIEW, MAX_TILT, MAX_ZOOM, MIN_ZOOM, baseRadius, clusterItems, isInView, interpolateView, normalizeView, project,
-  rotateView, wrapLongitude, zoomView, type GlobeView,
+  DEFAULT_FRAME, DEFAULT_VIEW, MAX_TILT, MAX_ZOOM, MIN_ZOOM, baseRadius, clusterItems, composeFrame, frameCenter, isInView, interpolateView, normalizeView, project,
+  rotateView, toUnitVector, viewBasis, wrapLongitude, zoomView, type GlobeView,
 } from "../lib/globe-geometry.ts";
 
 const close = (actual: number, expected: number, epsilon = 1e-9) => assert.ok(Math.abs(actual - expected) < epsilon, `${actual} ≈ ${expected}`);
@@ -48,6 +48,52 @@ test("the globe fits the shorter side of a non-square frame and centres in it", 
   close(centre.y, 250);
   assert.equal(isInView({ id: "x", latitude: 10, longitude: 10 }, view(10, 10), frame), true);
   assert.equal(isInView({ id: "x", latitude: 10, longitude: 60 }, view(10, 10, 6), frame), false, "zoomed past the frame edge");
+});
+
+test("a composed frame moves the globe without changing the projection", () => {
+  const frame = { width: 1000, height: 800, centerX: 640, centerY: 420, radius: 300 };
+  assert.equal(baseRadius(frame), 300);
+  assert.deepEqual(frameCenter(frame), { x: 640, y: 420 });
+  const centre = project(10, 10, view(10, 10), frame);
+  close(centre.x, 640);
+  close(centre.y, 420);
+  close(project(0, 90, view(0, 0, 2), frame).x, 640 + 600);
+});
+
+test("wide stages keep the whole globe on the right, clear of the heading", () => {
+  for (const [width, height] of [[1100, 820], [740, 820], [1500, 900], [700, 520]]) {
+    const frame = composeFrame(width, height);
+    const center = frameCenter(frame);
+    const radius = baseRadius(frame);
+    assert.ok(center.x > width / 2, `${width}×${height}: globe sits right of centre`);
+    assert.ok(center.x + radius <= width && center.x - radius >= 0, `${width}×${height}: globe fits horizontally`);
+    assert.ok(center.y - radius >= 0 && center.y + radius <= height, `${width}×${height}: globe fits vertically`);
+  }
+});
+
+test("compact stages anchor the globe to the right and crop it at the edge", () => {
+  for (const [width, height] of [[374, 560], [304, 420], [600, 700]]) {
+    const frame = composeFrame(width, height);
+    const center = frameCenter(frame);
+    const radius = baseRadius(frame);
+    assert.ok(center.x + radius > width, `${width}×${height}: globe runs past the right edge`);
+    assert.ok(center.x < width && center.x - radius >= 0, `${width}×${height}: centre and left limb stay on screen`);
+    assert.ok(center.y - radius >= 0 && center.y + radius <= height, `${width}×${height}: globe fits vertically`);
+  }
+});
+
+test("the view basis projects surface points like project()", () => {
+  const frame = composeFrame(1100, 820);
+  for (const [lat, lon, v] of [[52.52, 13.405, view(-15, 20)], [-26.2, 28.05, view(40, -30, 2.5)], [37.77, -122.42, view(-100, 60, 1.4)]] as const) {
+    const basis = viewBasis(v);
+    const point = toUnitVector(lat, lon);
+    const dot = (axis: readonly [number, number, number]) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
+    const expected = project(lat, lon, v, frame);
+    const radius = baseRadius(frame) * v.zoom;
+    close(frameCenter(frame).x + radius * dot(basis.east), expected.x, 1e-9);
+    close(frameCenter(frame).y - radius * dot(basis.north), expected.y, 1e-9);
+    assert.equal(dot(basis.out) > 0, expected.visible);
+  }
 });
 
 test("views normalize longitude, tilt, and zoom", () => {

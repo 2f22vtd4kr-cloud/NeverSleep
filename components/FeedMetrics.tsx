@@ -6,7 +6,7 @@ import { formatEventCount } from "@/lib/event-format";
  */
 
 export function FeedCount({ count }: { count: number }) {
-  return <div className="feed-count" aria-hidden="true">{formatEventCount(count)} <span>EVENTS</span></div>;
+  return <div className="feed-count" aria-hidden="true">{formatEventCount(count)}</div>;
 }
 
 interface FeedSummaryProps {

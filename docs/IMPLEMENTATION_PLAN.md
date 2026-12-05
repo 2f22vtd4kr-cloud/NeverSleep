@@ -517,14 +517,9 @@ Record durable decisions here so new agents do not reopen settled questions with
 - **Model providers:** configurable adapters; no dependency on a particular free-tier quota or model remaining available.
 - **Globe:** renderer is isolated and replaceable; keep a fallback and prioritize performance.
 
-
 ## Frontend visual redesign — dotted globe (2026-12-05)
 
-- Status: partial — implementation committed to PR #17; preview deployment is still processing and browser/build validation remains outstanding.
-- Changed: `app/globals.css`, `app/layout.tsx`, `components/GlobeRenderer.tsx`, `components/GlobePanel.tsx`, `docs/DESIGN_DIRECTION.md`, `README.md`, and this architecture/roadmap documentation.
-- Replaced the dark solar-glass chrome with a light neutral system inspired by Bencho's restrained component styling.
-- Replaced remote day/night Earth textures and WebGL rendering with a Natural Earth-derived SVG dotted globe. Existing geographic event projection, marker clustering, selection, drag/pinch, keyboard controls and zoom are retained.
-- Added an illustrative South Africa → Germany great-circle route. It is not connected to any real investment record and must remain labelled as an example until route endpoints come from validated event data.
-- Removed solar-phase palette updates from the globe UI. Removed the now-unused `components/EarthTextureCanvas.tsx` renderer module.
-- Checks: not run locally in this tool session. Netlify deploy preview was created automatically and reported pending at handoff time. Desktop/mobile screenshot inspection and lint/typecheck/test/build checks are the next steps before merge.
-- Known limitation: the example route is a static design demonstration, not a transaction-backed route animation. The route currently animates its dash pattern; reduced-motion users see a static line.
+- Status: partial — the redesign is committed to PR #17; local tests, lint, typecheck and production build pass, and desktop/mobile browser review is complete. GitHub CI and the Netlify preview must pass before merge.
+- Changed: light neutral interface styling; replaced runtime Earth textures/WebGL with a Natural Earth-derived dotted globe; preserved event projection, clustering, selection, drag/pinch, keyboard controls and zoom; added the illustrative South Africa → Germany route and reduced-motion behavior; updated design, architecture and README guidance.
+- Route endpoints remain illustrative and are not tied to a real investment record. Fixtures remain clearly labelled as demo data.
+- Validation: `npm test` (109 passed, 1 skipped); `npm run lint` (0 errors, one existing unused-parameter warning); `npm run typecheck`; `npm run build`; browser inspection at 1280×800 and 390×844. Map render verified after lazy loading; no browser errors.

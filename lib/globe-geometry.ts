@@ -1,13 +1,18 @@
 /**
  * Pure, React-free view maths for the globe renderer (orthographic projection).
  * Units are CSS pixels: the renderer's SVG viewBox matches the measured size of its canvas (the "frame").
- * The renderer (`components/GlobeRenderer.tsx`) uses d3-geo for land paths; everything here is testable in Node.
+ * The renderer (`components/GlobeRenderer.tsx`) draws from these functions only; everything here is testable in Node.
  */
 
-/** Pixel size of the drawing surface. */
+/** Pixel size of the drawing surface, plus where the globe sits inside it. */
 export interface GlobeFrame {
   width: number;
   height: number;
+  /** Globe centre in frame pixels. Defaults to the middle of the frame. */
+  centerX?: number;
+  centerY?: number;
+  /** Globe radius at zoom 1. Defaults to fitting the shorter side of the frame. */
+  radius?: number;
 }
 
 /** Used before the canvas has been measured (and in tests). */
@@ -58,9 +63,55 @@ export function zoomView(view: GlobeView, factor: number): GlobeView {
   return normalizeView({ ...view, zoom: view.zoom * factor });
 }
 
-/** Globe radius at zoom 1: the globe fits the shorter side of the frame. */
+/** Globe radius at zoom 1: the composed radius if the frame has one, otherwise the globe fits the shorter side of the frame. */
 export function baseRadius(frame: GlobeFrame = DEFAULT_FRAME): number {
-  return Math.max(40, Math.min(frame.width, frame.height) / 2 - FRAME_MARGIN);
+  return frame.radius ?? Math.max(40, Math.min(frame.width, frame.height) / 2 - FRAME_MARGIN);
+}
+
+/** Pixel position of the globe centre inside the frame. */
+export function frameCenter(frame: GlobeFrame = DEFAULT_FRAME): { x: number; y: number } {
+  return { x: frame.centerX ?? frame.width / 2, y: frame.centerY ?? frame.height / 2 };
+}
+
+/** Below this stage width the globe is anchored to the upper right and runs past the right edge. */
+export const COMPACT_STAGE_WIDTH = 640;
+
+/**
+ * Places the globe inside a measured stage. Wide stages keep the whole globe visible on the right so the
+ * heading has clear space on the left; compact stages crop about a quarter of it at the right edge.
+ */
+export function composeFrame(width: number, height: number): GlobeFrame {
+  if (width < COMPACT_STAGE_WIDTH) {
+    const radius = Math.max(96, Math.min(width * 0.64, height * 0.46));
+    return { width, height, radius, centerX: width - radius * 0.52, centerY: height / 2 };
+  }
+  const radius = Math.max(120, Math.min(height * 0.43, width * 0.4));
+  return { width, height, radius, centerX: width - radius - Math.max(32, width * 0.06), centerY: height / 2 + 16 };
+}
+
+/** Unit vectors of the view: screen-right (east), screen-up (north) and towards the viewer, in Earth-fixed coordinates. */
+export interface ViewBasis {
+  east: readonly [number, number, number];
+  north: readonly [number, number, number];
+  out: readonly [number, number, number];
+}
+
+/** Earth-fixed unit vector of a geographic point: x through 0°E on the equator, y through 90°E, z through the north pole. */
+export function toUnitVector(latitude: number, longitude: number): [number, number, number] {
+  const lat = toRad(latitude);
+  const lon = toRad(longitude);
+  return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+}
+
+/** Basis for projecting unit vectors with dot products; agrees with `project` for points on the surface. */
+export function viewBasis(view: GlobeView): ViewBasis {
+  const lat = toRad(view.latitude);
+  const lon = toRad(view.longitude);
+  return {
+    east: [-Math.sin(lon), Math.cos(lon), 0],
+    north: [-Math.sin(lat) * Math.cos(lon), -Math.sin(lat) * Math.sin(lon), Math.cos(lat)],
+    out: [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)],
+  };
 }
 
 /** Radius of the globe in pixels for a view. */
@@ -86,10 +137,11 @@ export function project(latitude: number, longitude: number, view: GlobeView, fr
   const lat0 = toRad(view.latitude);
   const delta = toRad(longitude - view.longitude);
   const radius = globeRadius(view, frame);
+  const center = frameCenter(frame);
   const cosC = Math.sin(lat0) * Math.sin(lat) + Math.cos(lat0) * Math.cos(lat) * Math.cos(delta);
   return {
-    x: frame.width / 2 + radius * Math.cos(lat) * Math.sin(delta),
-    y: frame.height / 2 - radius * (Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(delta)),
+    x: center.x + radius * Math.cos(lat) * Math.sin(delta),
+    y: center.y - radius * (Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(delta)),
     visible: cosC > 0,
   };
 }

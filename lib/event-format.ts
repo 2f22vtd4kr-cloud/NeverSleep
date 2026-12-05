@@ -56,9 +56,16 @@ export function filterEvents(events: readonly ActivityEvent[], { category, query
   });
 }
 
-/** Zero-padded two-digit count for the feed heading, e.g. 7 → "07". */
+/** Count for the feed heading, e.g. 7 → "7 events", 1 → "1 event". */
 export function formatEventCount(count: number): string {
-  return count.toString().padStart(2, "0");
+  return `${count} ${count === 1 ? "event" : "events"}`;
+}
+
+/** Number of events per filter option, including the "all" total. Feeds the counts beside each event-type filter. */
+export function countByCategory(events: readonly ActivityEvent[]): Record<CategoryFilter, number> {
+  const counts: Record<CategoryFilter, number> = { all: events.length, funding: 0, acquisition: 0, deal: 0, launch: 0 };
+  for (const event of events) counts[event.category] += 1;
+  return counts;
 }
 
 /** First character of an entity name, used as a neutral monogram (no logos are fetched). */
