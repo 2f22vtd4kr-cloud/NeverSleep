@@ -469,7 +469,14 @@ Acceptance:
 - Worker health and last-success times are observable.
 
 Handoff:
-- Status: pending.
+- Status: pending; no Phase 13 adapter was implemented or enabled by this source-terms review.
+
+Source assessment continuation (2026-12-05):
+- Status: partial research complete; implementation remains blocked on commercial reuse permissions.
+- Changes: updated `docs/SOURCE_INVENTORY.md` with a primary-terms review of the existing TechCrunch, Crunchbase News, SiliconANGLE, PR Newswire, GlobeNewswire and Google News RSS candidates, plus a recommended source path. No runtime feeds, registry entries, enablement, or retention policy changed.
+- Decision: do not use any reviewed candidate as an automated commercial collector without explicit permission/licence; the recommended path is curated publisher-direct company/investor newsroom feeds, individually reviewed. The current `collectAll` registry gate continues to exclude unregistered feeds.
+- Validation: reviewed publisher terms using WebFetch/WebSearch; no tests run because only research documentation changed. GlobeNewswire's terms page was not retrievable and its licence remains unresolved; Google's generic Terms do not grant rights to linked publishers' material.
+- Exact next step: identify a first-party newsroom feed with clear commercial usage terms (or obtain written permission), then register it disabled with verified limits, attribution, and a concrete retention period before proposing enablement.
 
 ## Phase 14 — Entity resolution and follow-the-money graph
 

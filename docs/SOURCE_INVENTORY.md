@@ -1,6 +1,7 @@
 # Source inventory
 
-**Reviewed:** 2026-12-03  
+**Reviewed:** 2026-12-05
+
 **Scope:** source research and planning. This document does not authorize collection, copying, storage, or redistribution beyond the source terms. Current enablement is recorded in `docs/INGESTION_POLICY.md`: SEC EDGAR 8-K is the sole operator-approved feed; all other registry entries remain disabled.
 
 ## Selection principles
@@ -32,6 +33,33 @@ The registry in `lib/source-registry-data.ts` is a planning inventory. A source 
 4. **USAspending.gov** — add after its terms, rate budget and update semantics are confirmed; useful for U.S. government awards rather than private transactions.
 
 Use GLEIF as enrichment rather than an event source. Keep Companies House pending legal/privacy review. Keep GDELT as discovery-only until false-positive controls are implemented. Defer X until policy and spend controls are settled. Do not subscribe to licensed news feeds without a contract.
+
+## Assessment of existing commercial-news feed candidates (2026-12-05)
+
+This review checked publisher-published terms pages, not merely whether a public RSS URL responds. It is a conservative engineering screen, not legal advice. None of these sources is approved for commercial collection, model processing, storage, or display by this review. Their current `FEEDS` definitions are not registry-authorized (`sourceId` is absent, except for SEC); `collectAll` therefore cannot poll them. Keep that fail-closed behavior.
+
+| Existing feed | Terms/access finding | Decision for Never Sleep |
+|---|---|---|
+| **TechCrunch RSS** | TechCrunch's RSS terms allow displaying only feed-provided content with attribution and a link to the full article. They prohibit modifying feed content and advertising within the feed, and reserve the right to discontinue access. The terms do not grant a clear commercial aggregation, AI-processing, or metadata-retention licence. | **Hold; request written commercial permission** covering the intended workflow. Do not infer commercial rights from the existence of RSS. |
+| **Crunchbase News RSS** | The current Crunchbase terms prohibit crawling/scraping/spidering and automated extraction; they restrict copying/storing significant portions and require prior written consent for other use. The narrow allowance for insubstantial excerpts does not authorize an automated commercial news-ingestion pipeline. | **Do not poll** the feed or site. Only revisit with an explicit written licence and an authorized access method. |
+| **SiliconANGLE RSS** | SiliconANGLE's terms reserve its content rights and limit viewing/printing to personal use; they prohibit republishing, selling, copying, or redistributing material unless specifically designated for redistribution. No commercial RSS licence was found. | **Hold; no ingestion or display** absent specific written permission. Linking to an article is not a licence to copy its feed content. |
+| **PR Newswire RSS** | PR Newswire's published terms and widget/feed guidance require express prior written consent for commercial use. A formal content-feed licence may specify permitted display, storage, attribution, and redistribution. | **Do not use without a signed commercial licence.** PR Newswire's written-permission gate is explicit. |
+| **GlobeNewswire RSS** | GlobeNewswire exposes RSS/Atom feeds, but the public terms reviewed do not establish that feed availability grants this commercial product rights to retain, process with AI, or republish content. Public material also identifies unauthorized copying of distributed releases as a copyright concern. The exact commercial feed licence and permitted metadata/excerpt use remain unverified. | **Hold; ask GlobeNewswire for written feed terms/licensing** before polling. Do not treat RSS availability as authorization. |
+| **Google News RSS (funding/acquisitions)** | Google News RSS is not a publisher feed or a documented commercial news API. Google Terms require respect for third-party content rights and prohibit automated access that violates machine-readable instructions; the feed does not grant rights to the linked publishers' reporting. The reported feed copyright notice limits reuse to personal feed-reader use. | **Remove from the commercial collector path.** Use licensed news search or publisher-direct sources instead; never treat Google News as the publisher or corroborating evidence. |
+
+### Recommendation
+
+Do **not** enable any of the above feeds as the next commercial collector on the current evidence. The most practical permitted path is a **small, curated set of company and investor newsroom RSS/Atom feeds**, selected one publisher at a time. Before adding each one, verify the exact publisher feed and terms, confirm commercial access plus metadata/AI/storage/display permissions, document a conservative poll budget and attribution, and set a short concrete retention window. Keep the publisher's canonical article URL and provenance; do not retain article bodies. If a newsroom has no documented feed permission, request written permission or use an explicitly licensed business-news API. A licensed wire or aggregator feed is a viable alternative only after budget and contract approval.
+
+**Assessment date:** 2026-12-05. Terms and product offerings can change; re-check primary terms and obtain legal review where ambiguous before enabling a source. This assessment does not change the registry, feed allowlist, source enablement, or ingestion policy.
+
+### Publisher terms reviewed
+- [TechCrunch RSS Terms of Use](https://techcrunch.com/rss-terms-of-use/)
+- [Crunchbase Terms of Service](https://about.crunchbase.com/terms-of-service/)
+- [SiliconANGLE Terms of Use](https://siliconangle.com/terms-of-use/)
+- [PR Newswire Terms of Use](https://www.prnewswire.com/terms-of-use/)
+- [GlobeNewswire Terms and Conditions](https://www.globenewswire.com/terms-and-conditions/) — page could not be retrieved during this review; commercial feed rights remain unresolved.
+- [Google Terms of Service](https://policies.google.com/terms) — not a standalone Google News RSS licence; linked publishers retain their own rights.
 
 ## Primary references
 
