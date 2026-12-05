@@ -31,7 +31,7 @@ export function TopBar({ onOpenFeed, feedOpen = false, toggleRef, inert = false 
       <span className={`wordmark-visual ${showWordmark ? "is-wordmark" : "is-mark"}`} key={showWordmark ? "wordmark" : "mark"}>
         {showWordmark
           ? <Image className="wordmark-image" src="/neversleep-wordmark.svg" alt="" width={100} height={40} priority />
-          : <Image className="wordmark-image wordmark-image-mark" src="/neversleep-globe-mark.jpeg" alt="" width={40} height={40} priority />}
+          : <Image className="wordmark-image wordmark-image-mark" src="/neversleep-eye.png" alt="" width={40} height={40} priority />}
       </span>
       <span className="sr-only">Never Sleep</span>
     </Link>
