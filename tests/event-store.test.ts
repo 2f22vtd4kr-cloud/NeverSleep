@@ -10,7 +10,7 @@ function fakePool(reservationRows = [{ dedupe_key: "v1:funding:issuer-acme:2026-
   const statements: string[] = [];
   const client = {
     async query(sql: string): Promise<QueryResult> {
-      statements.push(sql.trim().split(/\s+/).slice(0, 3).join(" "));
+      statements.push(sql.trim().replace(/\s+/g, " "));
       if (sql.includes("INSERT INTO event_dedupe_keys")) return { rows: reservationRows, rowCount: reservationRows.length };
       if (sql.includes("UPDATE event_dedupe_keys")) return { rows: [{ event_id: "evt-existing" }], rowCount: 1 };
       return { rows: [], rowCount: 0 };
@@ -20,7 +20,7 @@ function fakePool(reservationRows = [{ dedupe_key: "v1:funding:issuer-acme:2026-
   const pool = {
     async connect() { return client; },
     async query(sql: string) {
-      statements.push(sql.trim().split(/\s+/).slice(0, 3).join(" "));
+      statements.push(sql.trim().replace(/\s+/g, " "));
       return { rows: [], rowCount: sql.includes("DELETE FROM active_events") ? 2 : 3 };
     },
   };
@@ -83,8 +83,17 @@ test("publisher rolls back on storage failure and does not claim publication", a
 test("cleanup uses bounded batches and independent expiry predicates", async () => {
   const fake = fakePool();
   const result = await cleanupExpiredEventData({ pool: fake.pool as never, now: () => API_TEST_NOW, batchSize: 25 });
-  assert.deepEqual(result, { activeEventsDeleted: 2, dedupeKeysDeleted: 3 });
-  assert.equal(fake.statements.filter((sql) => sql.startsWith("WITH expired AS")).length, 2);
+  assert.deepEqual(result, {
+    activeEventsDeleted: 2,
+    dedupeKeysDeleted: 3,
+    queuedEventsDeleted: 3,
+    seenItemsDeleted: 3,
+    runDetailsCleared: 3,
+  });
+  assert.equal(fake.statements.filter((sql) => sql.startsWith("WITH expired AS")).length, 5);
+  assert.ok(fake.statements.some((sql) => sql.includes("research_seen_items")));
+  assert.ok(fake.statements.some((sql) => sql.includes("research_queue")));
+  assert.ok(fake.statements.some((sql) => sql.includes("UPDATE research_runs")));
   await assert.rejects(() => cleanupExpiredEventData({ pool: fake.pool as never, batchSize: 0 }), RangeError);
 });
 
@@ -92,5 +101,5 @@ test("repository readiness checks both migrated tables", async () => {
   const fake = fakePool();
   const repository = new PostgresEventRepository(fake.pool as never);
   assert.equal(await repository.checkStatus(), "available");
-  assert.equal(fake.statements.filter((statement) => statement === "SELECT 1 FROM").length, 2);
+  assert.equal(fake.statements.filter((statement) => statement.startsWith("SELECT 1 FROM")).length, 2);
 });

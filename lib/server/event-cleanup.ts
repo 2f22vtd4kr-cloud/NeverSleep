@@ -3,6 +3,9 @@ import { getEventPool } from "./postgres-event-store.ts";
 export interface CleanupResult {
   activeEventsDeleted: number;
   dedupeKeysDeleted: number;
+  queuedEventsDeleted: number;
+  seenItemsDeleted: number;
+  runDetailsCleared: number;
 }
 
 /**
@@ -38,5 +41,40 @@ export async function cleanupExpiredEventData(options: {
      WHERE d.dedupe_key = e.dedupe_key`,
     [now, batchSize],
   );
-  return { activeEventsDeleted: active.rowCount ?? 0, dedupeKeysDeleted: dedupe.rowCount ?? 0 };
+  const retentionCutoff = new Date(now.getTime() - 60_000);
+  const queued = await pool.query(
+    `WITH expired AS (
+       SELECT dedupe_key FROM research_queue WHERE verified_at <= $1
+       ORDER BY verified_at LIMIT $2
+     )
+     DELETE FROM research_queue q USING expired e
+     WHERE q.dedupe_key = e.dedupe_key`,
+    [retentionCutoff, batchSize],
+  );
+  const seen = await pool.query(
+    `WITH expired AS (
+       SELECT url_hash FROM research_seen_items WHERE seen_at <= $1
+       ORDER BY seen_at LIMIT $2
+     )
+     DELETE FROM research_seen_items s USING expired e
+     WHERE s.url_hash = e.url_hash`,
+    [retentionCutoff, batchSize],
+  );
+  const runDetails = await pool.query(
+    `WITH expired AS (
+       SELECT id FROM research_runs
+       WHERE started_at <= $1 AND detail <> '{}'::jsonb
+       ORDER BY started_at LIMIT $2
+     )
+     UPDATE research_runs r SET detail = '{}'::jsonb
+     FROM expired e WHERE r.id = e.id`,
+    [retentionCutoff, batchSize],
+  );
+  return {
+    activeEventsDeleted: active.rowCount ?? 0,
+    dedupeKeysDeleted: dedupe.rowCount ?? 0,
+    queuedEventsDeleted: queued.rowCount ?? 0,
+    seenItemsDeleted: seen.rowCount ?? 0,
+    runDetailsCleared: runDetails.rowCount ?? 0,
+  };
 }
