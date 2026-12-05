@@ -16,6 +16,7 @@
   --line: rgba(31, 49, 63, 0.1);
   --line-strong: rgba(31, 49, 63, 0.18);
   --accent: #356d94;
+  --route-accent: #707850;
   --glass-highlight: rgba(255, 255, 255, 0.72);
   --glass-shadow: 0 18px 48px rgba(27, 44, 58, 0.12);
 
@@ -285,21 +286,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
  * the interface curve would spend the whole trip in its first third.
  */
 .routes { pointer-events: none; }
-.route-track { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 6; }
+.route-track { fill: none; stroke: var(--route-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 6; }
 .route-pulse {
-  fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+  fill: none; stroke: var(--route-accent); stroke-width: 2.5; stroke-linecap: round;
   stroke-dasharray: 0.3 1; stroke-dashoffset: 0.3;
   animation: route-travel 1500ms cubic-bezier(0.4, 0, 0.3, 1) 150ms both;
 }
-.route-origin { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.route-origin { fill: var(--surface); stroke: var(--route-accent); stroke-width: 1.5; }
 .route-label {
-  fill: var(--accent); stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke;
+  fill: var(--route-accent); stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke;
   font: 500 12px var(--sans);
 }
 .route-label.label-before { text-anchor: end; }
 .route-replay .route-track, .route-replay .route-origin { animation: route-presence 2200ms linear both; }
 .route-landing {
-  fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0;
+  fill: none; stroke: var(--route-accent); stroke-width: 1.5; opacity: 0;
   transform-box: fill-box; transform-origin: center;
   animation: route-landing 700ms var(--ease) 1400ms both;
 }
@@ -333,7 +334,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   border: 1.25px solid var(--ink); border-radius: 50%; background: var(--bg);
   color: var(--ink); font: 500 10px/1 var(--sans); font-style: normal;
 }
-.key-route { width: 20px; height: 0; border-top: 2px dotted var(--accent); }
+.key-route { width: 20px; height: 0; border-top: 2px dotted var(--route-accent); }
 .map-key p { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 .globe-fallback {
