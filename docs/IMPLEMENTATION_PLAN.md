@@ -540,7 +540,10 @@ Acceptance:
 - Retention and source policies are implemented, not merely documented.
 
 Handoff:
-- Status: pending.
+- Status: pending; this checkpoint is partial and does not complete Phase 16.
+- Security/QA checkpoint (2026-12-05): pinned the transitive PostCSS dependency to 8.5.34, clearing the high-severity advisory without a Next.js major upgrade. Added baseline `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, and `Permissions-Policy` response headers in `next.config.ts`. Adjusted the eye-mark image dimensions to preserve its intrinsic aspect ratio and remove the Next Image sizing warning.
+- Verification: `npm test` passed (120 passed, 1 skipped; the opt-in PostgreSQL integration test was not run against the connected Neon store), `npm run lint`, `npm run typecheck`, and `npm run build` passed. `npm audit --audit-level=high` found 0 vulnerabilities. Browser QA covered search/filter, desktop event selection, mobile drawer and quick-look, full record navigation/back at 1440×900 and 390×844; at 377×535 the page had no horizontal overflow and remained vertically scrollable through the final 65px imposed by its 600px minimum-height shell. `/api/health` returned ready and `/api/events` returned an empty live envelope. Security headers were observed on the homepage response.
+- Remaining Phase 16 work: rate limits and abuse controls, operational metrics/alerts, load tests, backups, source/privacy review, and deployment/rollback guidance. The PostgreSQL integration test remains opt-in and should be run only against an isolated test database.
 
 ---
 

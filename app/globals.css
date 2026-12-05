@@ -85,12 +85,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   position: relative; display: block; width: 100px; height: 40px; overflow: hidden;
 }
 .wordmark-image {
-  position: absolute; inset: 0;
-  display: block; width: 100%; height: 100%;
+  position: absolute; top: 0; left: 0;
+  display: block; width: 100%; height: auto; max-height: 100%;
   object-fit: contain; opacity: 0;
   transition: opacity 700ms var(--ease);
 }
-.wordmark-image-mark { top: 5.55px; left: 0; width: 28.9px; height: 28.9px; }
+.wordmark-image-mark { top: 5.55px; left: 0; width: 29px; height: 28px; }
 .wordmark-visual.is-mark .wordmark-image-mark,
 .wordmark-visual.is-wordmark .wordmark-image-wordmark { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
