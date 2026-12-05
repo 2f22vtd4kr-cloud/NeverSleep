@@ -50,19 +50,19 @@ npm run build
 
 ## Design direction
 
-The interface is an atmospheric frosted-glass instrument: layered translucent surfaces, a restrained solar-time gradient mesh, and a realistic textured Earth as the primary spatial canvas. Day, urban twilight and night palettes follow the longitude centred in the globe. The feed remains compact and event context appears only after selection. Avoid generic neon dashboards, decorative charts, fake metrics and card-heavy layouts.
+The interface is a quiet, precise geographic instrument: a lightweight dot-matrix Earth, cool-neutral glass surfaces, restrained depth shading, and a single muted-blue selection accent. The globe is the primary spatial surface; the compact activity feed and event details support it without obscuring the map. Mobile marker selection opens a translucent quick-look dialog over the globe, with a separate route for the full fixture record.
 
 See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI changes.
 
 ## Current interface
 
-- Lazy-loaded orthographic globe with a WebGL textured Earth and night-light overlay, plus an SVG geographic/marker layer using Natural Earth 1:110m borders (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
+- Lazy-loaded orthographic dot globe with a 2D depth-shaded dot Earth and an SVG overlay for geography, round event markers, routes and clusters (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
 - Compact activity feed with search and expandable event-type filters.
-- Event detail panel on desktop and bottom sheet on mobile.
-- Expandable evidence/source, capital path, and analysis sections.
-- Static demo fixtures are labelled throughout the interface.
+- Event detail panel on desktop, translucent quick-look dialog on mobile, and a full `/events/[id]` fixture record.
+- Expandable evidence/source, capital path, and analysis sections on the full record.
+- Static demo fixtures are labelled throughout the interface; the product does not currently connect to live sources.
 
-The renderer combines a lightweight WebGL sphere texture with the existing orthographic SVG projection. The texture provides day imagery, night city lights and a solar terminator; the SVG layer keeps marker positions and keyboard-operable controls aligned to the same geographic view. If WebGL or remote texture loading fails, the geographic SVG remains visible with its selectable text fallback. Earth imagery is currently loaded from the Three.js examples texture repository at runtime; a later asset pass should vendor and pin the source files for production resilience. All event markers still use labelled illustrative fixtures, not live data.
+The dot globe and SVG overlay share the same orthographic view. Far-side dots recede through neutral depth shading while front-facing dots remain crisp. The SVG keeps marker positions and keyboard-operable controls aligned to the map; a selectable text fallback preserves access to event locations if rendering fails. No remote Earth texture or solar-time palette is used.
 
 ## Event data contract
 

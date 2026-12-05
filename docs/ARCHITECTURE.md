@@ -26,19 +26,18 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
 - Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
-- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. The visual sphere is rendered in WebGL by `components/EarthTextureCanvas.tsx`; the existing d3-geo orthographic SVG remains the accessible geographic overlay for country borders, event markers and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
+- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. `components/DotGlobeCanvas.tsx` renders a neutral depth-shaded dot Earth; the d3-geo orthographic SVG remains the accessible geographic overlay for borders, round event markers, capital routes and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
-### Globe renderer v2 — textured glass Earth
+### Globe renderer — depth-shaded dot Earth
 
-- The globe combines a WebGL textured sphere and an SVG geographic interaction layer. The WebGL shader maps equirectangular day imagery and night city lights onto an orthographic sphere, computes a solar terminator from UTC, and adds a restrained atmospheric limb.
-- The day and night texture files currently load from the Three.js examples texture repository. They are runtime assets rather than committed local files; the app falls back to the existing SVG geography if WebGL or cross-origin image loading fails. Vendor and pin these assets before treating external texture delivery as production-critical.
-- The SVG layer retains the Visionscarto World Atlas 1:110m topology with UN-style boundaries, including Crimea within Ukraine. It renders country edges, graticule and keyboard-operable event markers/clusters over the textured sphere. The view math and marker projection remain in `lib/globe-geometry.ts`.
-- The shader's geographic rotation is aligned with the orthographic projection: centred longitude and latitude rotate the sphere texture and marker layer together. `GlobePanel` continues to own view state; no change to its public event props is required.
-- Solar palette is derived from UTC plus the longitude at the centre of the globe. `lib/solar-theme.ts` defines daylight, twilight and night phases; the root document's `data-sky` attribute drives ambient glass gradients. It does not depend on device timezone or user location.
-- The UI uses layered frosted glass with solar-tinted gradient mesh. Desktop keeps the globe dominant; mobile positions it in the upper-right area while keeping activity and detail surfaces accessible.
-- New records may receive a one-shot arrival animation; static demo fixtures are not presented as a live feed. All animation must respect reduced-motion preferences.
-- The renderer continues to consume the prototype `ActivityEvent` fixture type. No SSE or canonical API integration is implied by the visual redesign.
+- `DotGlobeCanvas` draws a lightweight, neutral dot Earth in 2D; the orthographic SVG layer retains geography, keyboard-operable round event markers, clusters, capital routes and event selection. Both layers share `GlobePanel` view state and the measured frame.
+- Dot alpha and size vary with hemisphere depth: the far limb recedes while front-facing dots remain crisp. No day/night texture, solar terminator, external image download, or solar-time palette is used.
+- The interface uses restrained translucent glass with quiet borders, highlights and soft neutral shadows. The globe remains the main visual; panels must preserve contrast and avoid obscuring its context.
+- Mobile event selection opens a modal quick-look dialog above a low-opacity scrim. The map stays visible behind the glass. The dialog contains basic context and links to `/events/[id]` for the full demo record.
+- Full record routes use the same `ActivityEvent` fixture and preserve the explicit demo/source caveats. Unknown event IDs return not found.
+- Arrival and route motion respect reduced-motion preferences. Static demo fixtures are not presented as a live feed.
+
 
 ## 3. Canonical event contract
 
@@ -135,12 +134,13 @@ Start with Server-Sent Events (SSE) for one-way event publication if requirement
 
 The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.md`. They are part of the product architecture because the globe, feed, and progressive-disclosure model define how users understand live economic activity.
 
-- The interface uses an atmospheric frosted-glass system, not the retired paper-style prototype.
-- The textured globe is a functional geographic visualization; all surrounding UI is subordinate to the data.
+- The interface uses the binding dot-globe and cool-neutral glass direction in `docs/DESIGN_DIRECTION.md`.
+- The depth-shaded dot globe is the functional geographic visualization; all surrounding UI is subordinate to the data.
 - Default view prioritizes the globe, concise activity stream and essential status. Deep detail opens on demand.
-- Keep source evidence, counterparties and capital paths accessible without permanently occupying the main canvas.
+- On mobile, marker selection opens a compact translucent quick-look over a softly dimmed, still-visible map; it shows basic context and links to `/events/[id]`.
+- Keep source evidence, counterparties and capital paths accessible on the full event record without permanently occupying the main canvas.
 - Do not show decorative charts, arbitrary metrics, simulated activity as live, or agent “magic” visualizations without real underlying state.
-- Keep gradients and glow controlled; glass must preserve contrast and never obscure data.
+- Keep glass restrained and legible; avoid solar-time palette switching, textured Earth imagery, gratuitous blur, and surfaces that obscure data.
 
 
 - Keep the globe renderer isolated and lazy-load it if bundle size warrants it.
@@ -155,7 +155,7 @@ The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.m
 ### 9.1 Accessibility, responsive state, and focus
 
 - `lib/use-media-query.ts` provides a shared `useSyncExternalStore`-based media-query hook with an explicit server snapshot to keep SSR and hydration deterministic. The compact-layout query is 760px and must remain aligned with the CSS breakpoint; reduced-motion preference is read through the same hook.
-- At compact widths, the activity feed drawer and selected-event bottom sheet are modal dialogs. While either is open, non-dialog page regions are marked `inert`; focus moves into the dialog, Tab and Shift+Tab wrap within its focusable controls, Escape and backdrop/close controls dismiss it, and focus returns to the invoking control or a safe fallback. The selected-event side panel remains non-modal on desktop.
+- At compact widths, the activity feed drawer and selected-event quick-look are modal dialogs. While either is open, non-dialog page regions are marked `inert`; focus moves into the dialog, Tab and Shift+Tab wrap within its focusable controls, Escape and backdrop/close controls dismiss it, and focus returns to the invoking control or a safe fallback. The selected-event side panel remains non-modal on desktop. The quick-look is translucent with a low-opacity scrim and retains map visibility.
 - Search Escape clears a non-empty query before the page-level Escape handler dismisses an overlay or desktop detail panel. Search/filter reset returns focus to the search field.
 - Keep the feed as a semantic list, expose selected states on event rows and category filters, use visible text and marker shapes as well as colour to communicate categories, and announce result-count/loading/empty-state changes with status regions.
 - Maintain WCAG AA text contrast and usable mobile touch targets. Any future changes to modal state must preserve the inert-background and focus-restoration contract.

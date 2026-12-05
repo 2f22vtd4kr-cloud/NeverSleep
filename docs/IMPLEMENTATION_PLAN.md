@@ -319,31 +319,29 @@ Handoff:
 - The dashboard still uses clearly labelled demo fixtures until Phase 9 connects the live API to the client. Open detail preservation is already supported by page-level state: the selected event is held as an object snapshot independently of the feed collection, so a disappearing feed row does not close an open detail panel. Phase 9 must preserve this behavior when wiring live API/SSE data.
 - Next: Phase 9 — SSE delivery and shared client event state.
 
-## Visual redesign — frosted glass and interactive Earth
+## Visual redesign — dot globe and frosted glass
 
-**Goal:** Replace the retired paper-style interface with the approved atmospheric glass direction and make the Earth a realistic, rotatable spatial surface.
+**Goal:** Make the globe a calm, depth-shaded spatial instrument and keep its event context progressively disclosed across desktop and mobile.
 
 Scope:
-- Replace paper surfaces and typography treatments with a responsive frosted-glass and solar-gradient system.
-- Render a textured day/night Earth beneath the existing SVG geography and event markers.
-- Keep the marker projection, clustering, drag/pinch rotation, zoom, keyboard controls, selection sync and fallback.
-- Derive the ambient palette from solar time at the longitude centred in the globe.
-- Recompose mobile with the globe in the upper-right quadrant.
-- Add restrained new-event arrival motion without representing static fixtures as live.
+- Use a restrained cool-neutral glass system with a dot-matrix Earth and round markers.
+- Preserve orthographic geography, clustering, drag/pinch rotation, zoom, keyboard controls, event selection sync and renderer fallback.
+- Keep the palette stable; do not load external day/night imagery or switch colours by solar time.
+- Compose mobile with the globe in the upper-right region and reachable feed controls.
+- Selecting a mobile marker opens a compact, translucent quick-look over a visible map; provide a route to the complete illustrative event record.
+- Keep fixture labels and evidence caveats clear; respect reduced motion and modal accessibility.
 
 Handoff:
-- Status: complete. CI run [#59](https://github.com/2f22vtd4kr-cloud/NeverSleep/actions/runs/47060574324) passed: 94 tests (93 passed, 1 opt-in real-Postgres test skipped), lint, typecheck, production build, Playwright interactions, axe accessibility checks, and desktop/mobile screenshot generation.
-- Added `components/EarthTextureCanvas.tsx`: WebGL textured sphere with day imagery, night city-light overlay and a UTC-derived terminator. Existing SVG geography/markers remain the interactive overlay.
-- Added `lib/solar-theme.ts` and tests for longitude-based solar time and day/twilight/night transitions. `GlobePanel` updates the root `data-sky` palette immediately when the globe rotates and every minute as UTC advances.
-- Replaced the paper palette with layered frosted glass, gradient-mesh ambient lighting, solar palettes and a mobile upper-right globe composition.
-- Updated `AGENTS.md`, `docs/DESIGN_DIRECTION.md`, `docs/ARCHITECTURE.md` and `README.md` so the repository no longer prohibits the requested visual language.
-- Texture source currently loads at runtime from the Three.js examples repository. It is not yet vendored locally; production hardening should pin/vendor these files and verify deployment CORS/cache behavior.
-- The dashboard still uses labelled static fixtures. The event arrival animation is ready for genuinely new records, but SSE/client delivery remains Phase 9.
-- No Tailwind, shadcn, Radix, Motion, Magic UI, Floating UI, cmdk, Sonner, Embla, dnd kit, Recharts or Storybook dependency was added: the existing custom CSS, Lucide, semantic React controls, CSS transitions and existing Playwright/axe CI cover the current needs. UI UX Pro Max guidance was consulted; Penpot and UnSlop are not installed in this environment.
-- Final visual QA inspected the CI screenshots at desktop and mobile widths. Corrected the SVG stacking context so all geographic boundaries and event markers render above the textured canvas; adjusted the mobile toolbar/footer to avoid overlap with the activity heading.
-- The final desktop screenshot shows the textured day/night globe, country/graticule overlay and all four in-view event markers; the mobile screenshot keeps the globe in the upper-right region with working touch controls and a clear title/feed hierarchy.
-- Browser QA and axe checks passed. Known limitation: the source texture images remain runtime-loaded from the pinned Three.js r180 examples repository; a later hardening pass should vendor the assets locally and test texture delivery under production CSP/network conditions.
-- Next: Phase 9 — SSE delivery and shared client event state. The visual layer is ready to receive real event updates, but the page still uses clearly labelled demo fixtures.
+- Status: complete.
+- `components/DotGlobeCanvas.tsx`, `components/GlobeRenderer.tsx`, `components/GlobePanel.tsx` and `components/GlobeMarker.tsx` provide the shared-view dot globe with round, selectable event markers.
+- `components/EventDetails.tsx`, `app/page.tsx` and `app/events/[id]/page.tsx` support desktop details, mobile modal quick-look, and the full event-record route.
+- Updated `docs/DESIGN_DIRECTION.md`, `docs/ARCHITECTURE.md` and `README.md` to define the current dot-globe direction and its interaction contract.
+- This continuation corrected the mobile full-record route sizing, which was constraining the card to its intrinsic content width, and reduced quick-look opacity/blur so the globe remains more visible through the glass.
+- Browser QA at 377×535 (dark media): selecting Meridian Labs opens the modal quick-look with the underlying globe visible; Escape dismisses it; the full-record link opens `/events/demo-002`, with fixture/source caveats present. Screenshots: `/tmp/agent-browser/pr17-quick-look.png`, `/tmp/agent-browser/pr17-event-record-final.png`, and `/tmp/agent-browser/pr17-desktop-globe-final.png`. Browser inspection also verified all four visible event markers render as one circle each with no triangle, square, or diamond geometry.
+- Validation: `npm run lint` passed with one pre-existing unused `_request` warning in `netlify/functions/cleanup-expired-events.mts`; `npm run typecheck` passed; `npm test` passed (109 passed, 1 opt-in database test skipped); `npm run build` passed after rerunning without the dev server writing to `.next` concurrently; `git diff --check` passed.
+- Browser QA: at 377×535, selecting a round map marker opened the compact quick-look, Escape dismissed it, the full-record link opened the correct event, and the full record now spans the available mobile width without horizontal overflow.
+- Known limitation: dashboard events are static, labelled demo fixtures; no source collectors or realtime client delivery are connected.
+- Next: Phase 9 — SSE delivery and shared client event state, preserving the selected-event snapshot when live rows expire.
 
 ## Phase 9 — Realtime client delivery
 
@@ -516,10 +514,3 @@ Record durable decisions here so new agents do not reopen settled questions with
 - **AI orchestration:** specialized, bounded workers behind stable contracts; not 5–10 unconstrained agents from day one.
 - **Model providers:** configurable adapters; no dependency on a particular free-tier quota or model remaining available.
 - **Globe:** renderer is isolated and replaceable; keep a fallback and prioritize performance.
-
-## Frontend visual redesign — dotted globe (2026-12-05)
-
-- Status: partial — the redesign is committed to PR #17; local tests, lint, typecheck and production build pass, and desktop/mobile browser review is complete. GitHub CI and the Netlify preview must pass before merge.
-- Changed: light neutral interface styling; replaced runtime Earth textures/WebGL with a Natural Earth-derived dotted globe; preserved event projection, clustering, selection, drag/pinch, keyboard controls and zoom; added the illustrative South Africa → Germany route and reduced-motion behavior; updated design, architecture and README guidance.
-- Route endpoints remain illustrative and are not tied to a real investment record. Fixtures remain clearly labelled as demo data.
-- Validation: `npm test` (109 passed, 1 skipped); `npm run lint` (0 errors, one existing unused-parameter warning); `npm run typecheck`; `npm run build`; browser inspection at 1280×800 and 390×844. Map render verified after lazy loading; no browser errors.

@@ -13,12 +13,12 @@ You are contributing to one continuous project, not starting a fresh implementat
 ## Non-negotiable design rules
 
 - Read `docs/DESIGN_DIRECTION.md` before touching UI. It is a product requirement.
-- Never Sleep now uses an atmospheric frosted-glass visual system: translucent layered surfaces, restrained gradient mesh, realistic textured Earth, and a solar-time colour palette. This intentionally supersedes the original paper-style direction.
-- The globe is the main spatial data surface, not a decorative hero illustration. Keep existing event markers, clustering, keyboard controls, selection sync, drag/pinch rotation, and zoom.
+- Never Sleep uses a lightweight dot-matrix globe with restrained cool glass surfaces and neutral depth shading. Do not load textured Earth imagery or shift the interface palette by solar time.
+- The globe is the main spatial data surface, not a decorative hero illustration. Keep event markers circular, with clustering, keyboard controls, selection sync, drag/pinch rotation, and zoom.
 - Glass must preserve legibility: use real surface contrast, blur, fine borders, restrained highlights, and depth gradients. Avoid excessive bloom, neon outlines, random blobs, ornamental orbit rings, gratuitous rounded cards, and generic crypto/SaaS dashboard tropes.
 - Desktop composition: globe is dominant; navigation and live activity remain compact; detail context appears on demand.
 - Mobile composition: globe sits in the upper-right quadrant and may occupy up to half the viewport; text and controls remain reachable without hiding event context. Do not squeeze the desktop layout.
-- Theme follows solar time at the longitude centred in the globe: daylight, warm civil twilight, and night. Use UTC and longitude; do not infer a user's timezone or location.
+- Keep the visual palette stable regardless of UTC, longitude, device timezone, or user location.
 - New-event motion must be brief, reduced-motion aware, and triggered only by actual newly received records. Static demo fixtures must remain clearly labelled and must not masquerade as live.
 - Every visible metric, control, marker, animation, and panel must have a real purpose and coherent behavior.
 - Before redesigning, audit the current screen and write a short design direction. If available, use UI UX Pro Max for design-system reasoning and unslop for the audit/pass structure. Do not blindly accept generated defaults.
