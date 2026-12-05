@@ -89,7 +89,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   object-fit: contain; opacity: 0;
   transition: opacity 700ms var(--ease);
 }
-.wordmark-image-mark { top: 3px; left: 0; width: 34px; height: 34px; }
+.wordmark-image-mark { top: 5.55px; left: 0; width: 28.9px; height: 28.9px; }
 .wordmark-visual.is-mark .wordmark-image-mark,
 .wordmark-visual.is-wordmark .wordmark-image-wordmark { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
