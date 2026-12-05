@@ -512,6 +512,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   --globe-ocean: #000000;
 }
 
+.globe-menu-toggle { display: none; }
+
 .brand-home {
   position: fixed;
   z-index: 70;
