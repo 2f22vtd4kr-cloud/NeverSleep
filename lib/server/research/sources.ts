@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
 import type { SourceType } from "../../event-schema.ts";
+import { SOURCE_REGISTRY } from "../../source-registry-data.ts";
+import { isSourceEnabled, parseSourceRegistry } from "../../source-registry.ts";
 
 /**
  * Live collectors. Only published machine-readable feeds and public APIs are used
@@ -20,10 +22,12 @@ export interface SourceItem {
   author: string | null;
 }
 
-interface FeedDefinition {
+export interface FeedDefinition {
   id: string;
   label: string;
   url: string;
+  /** Registry entry authorizing this exact source. Unregistered feeds are never polled. */
+  sourceId?: string;
   kind: "rss" | "atom" | "hn";
   /** Publisher used when the item itself does not name one. */
   publisher: string;
@@ -41,7 +45,7 @@ export const FEEDS: readonly FeedDefinition[] = [
   { id: "siliconangle", label: "SiliconANGLE", url: "https://siliconangle.com/feed/", kind: "rss", publisher: "SiliconANGLE", sourceType: "news_media", maxItems: 20 },
   { id: "prnewswire", label: "PR Newswire", url: "https://www.prnewswire.com/rss/news-releases-list.rss", kind: "rss", publisher: "PR Newswire", sourceType: "official_company", maxItems: 30 },
   { id: "globenewswire", label: "GlobeNewswire", url: "https://www.globenewswire.com/RssFeed/orgclass/1/feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies", kind: "rss", publisher: "GlobeNewswire", sourceType: "official_company", maxItems: 30 },
-  { id: "sec-8k", label: "SEC EDGAR 8-K", url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=60&output=atom", kind: "atom", publisher: "SEC EDGAR", sourceType: "regulatory_filing", maxItems: 60 },
+  { id: "sec-8k", label: "SEC EDGAR 8-K", url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=60&output=atom", sourceId: "sec-edgar-filings", kind: "atom", publisher: "SEC EDGAR", sourceType: "regulatory_filing", maxItems: 60 },
   { id: "google-news-funding", label: "Google News: funding", url: GOOGLE_NEWS('raises funding "Series"'), kind: "rss", publisher: "Google News", sourceType: "news_media", maxItems: 25 },
   { id: "google-news-acquisitions", label: "Google News: acquisitions", url: GOOGLE_NEWS("acquires OR acquisition company deal"), kind: "rss", publisher: "Google News", sourceType: "news_media", maxItems: 25 },
   { id: "hacker-news", label: "Hacker News", url: "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=40&query=raises%20OR%20acquires%20OR%20funding", kind: "hn", publisher: "Hacker News", sourceType: "social", maxItems: 40 },
@@ -182,8 +186,16 @@ export async function fetchFeed(feed: FeedDefinition, timeoutMs = 12_000): Promi
   }
 }
 
-export async function collectAll(feeds: readonly FeedDefinition[] = FEEDS): Promise<FeedResult[]> {
-  return Promise.all(feeds.map((feed) => fetchFeed(feed)));
+export async function collectAll(options: {
+  feeds?: readonly FeedDefinition[];
+  registry?: unknown;
+  fetcher?: (feed: FeedDefinition) => Promise<FeedResult>;
+} = {}): Promise<FeedResult[]> {
+  const registry = parseSourceRegistry(options.registry ?? SOURCE_REGISTRY);
+  if (!registry.ok) return [];
+  const authorizedFeeds = (options.feeds ?? FEEDS).filter((feed) => feed.sourceId && isSourceEnabled(registry, feed.sourceId));
+  const fetcher = options.fetcher ?? fetchFeed;
+  return Promise.all(authorizedFeeds.map((feed) => fetcher(feed)));
 }
 
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");

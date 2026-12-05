@@ -106,6 +106,7 @@ export async function runResearch(options: { pool?: EventStorePool; now?: () => 
 
   try {
     const feeds = await collectAll();
+    if (feeds.length === 0) throw new Error("No approved source feeds are enabled in the source registry");
     summary.sourcesPolled = feeds.length;
     summary.sourcesFailed = feeds.filter((feed) => !feed.ok).map((feed) => ({ feedId: feed.feedId, error: feed.error ?? "unknown" }));
     const all = feeds.flatMap((feed) => feed.items);

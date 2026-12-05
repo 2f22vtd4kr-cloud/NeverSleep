@@ -379,7 +379,12 @@ Acceptance:
 - Source attribution is visible in event details.
 
 Handoff:
-- Status: pending.
+- Status: blocked; Phase 10 acceptance is not met. No source has passed the documented operator-enablement gate, and the configured runtime inventory does not include `GROQ_API_KEY`.
+- Updated `lib/server/research/sources.ts` to associate feeds with source-registry IDs and poll only registry entries that validate and are explicitly enabled. `lib/server/research/run.ts` now marks a run failed if no approved feed is configured. Added `tests/research-source-gate.test.ts` for disabled, enabled, unregistered, and invalid-registry behavior.
+- Neon is connected. Both repository migrations (`0001_create-event-store.sql`, `0002_research-pipeline.sql`) are applied; `npm run db:migrate` reports up to date. Neon contains `active_events`, `event_dedupe_keys`, `research_queue`, `research_runs`, `research_seen_items`, and `schema_migrations`.
+- Validation: `npm test` passed (112 passed, one opt-in DB test skipped); `npm run lint` and `npm run typecheck` passed. The opt-in real Neon test passed with `RUN_POSTGRES_INTEGRATION=1`, proving concurrent publish deduplication and expiry filtering. A real runner invocation persisted a failed monitoring row with zero source requests and the explicit error `No approved source feeds are enabled in the source registry`; no demo research data or model output was used.
+- Credential check: Neon `DATABASE_URL` is available; `GROQ_API_KEY` is absent from the available project environment variables. The extractor currently uses the direct Groq provider and requires that key. Although Vercel AI Gateway is connected, this run did not route through it.
+- Exact next step: review each intended feed's terms and retention period, explicitly enable approved registry entries, provision the required Groq credential (or implement and validate a Gateway-backed provider), then rerun live collection and provenance checks. Do not mark Phase 10 complete until multiple permitted sources have produced verified results.
 
 ## Phase 11 — AI extraction and classification
 
