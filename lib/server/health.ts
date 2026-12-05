@@ -1,16 +1,13 @@
 import { API_VERSION, type EventStoreStatus, type HealthResponse, type ReadinessReason } from "../api-contract.ts";
 import { parseSourceRegistry, type RegistryParseResult } from "../source-registry.ts";
 import { SOURCE_REGISTRY } from "../source-registry-data.ts";
+import { FEEDS } from "./research/sources.ts";
 import { runApiHandler, type ApiHandlerDeps } from "./api-handler.ts";
 import { createEventRepository } from "./event-repository.ts";
 import { jsonResponse } from "./http.ts";
 
-/**
- * Collectors are not implemented until Phase 10. Until then source collection
- * is inactive even if a registry entry were enabled, and the system is never
- * ready to deliver live events.
- */
-export const COLLECTORS_IMPLEMENTED = false;
+const IMPLEMENTED_SOURCE_IDS = new Set(FEEDS.flatMap((feed) => feed.sourceId ? [feed.sourceId] : []));
+export const COLLECTORS_IMPLEMENTED = IMPLEMENTED_SOURCE_IDS.size > 0;
 
 export interface HealthDeps extends ApiHandlerDeps {
   registry?: unknown;
@@ -20,10 +17,12 @@ function sourceCollectionCheck(registry: RegistryParseResult): HealthResponse["c
   if (!registry.ok) {
     return { status: "registry_invalid", registeredSources: 0, enabledSources: 0, collectorsImplemented: COLLECTORS_IMPLEMENTED };
   }
+  const enabledSources = registry.entries.filter((entry) => entry.enabled);
+  const hasEnabledCollector = enabledSources.some((entry) => IMPLEMENTED_SOURCE_IDS.has(entry.id));
   return {
-    status: "inactive",
+    status: hasEnabledCollector ? "active" : "inactive",
     registeredSources: registry.entries.length,
-    enabledSources: registry.entries.filter((entry) => entry.enabled).length,
+    enabledSources: enabledSources.length,
     collectorsImplemented: COLLECTORS_IMPLEMENTED,
   };
 }
@@ -32,8 +31,9 @@ function sourceCollectionCheck(registry: RegistryParseResult): HealthResponse["c
  * GET /api/health — liveness and readiness.
  *
  * HTTP 200 means the application is live and correctly configured; `ready`
- * says whether it can deliver live events. HTTP 503 means configuration is
- * invalid. The body contains statuses and counts only — never configuration
+ * reflects store availability and an enabled implemented collector. It does not
+ * probe model credits or recurring research schedules. HTTP 503 means configuration
+ * is invalid. The body contains statuses and counts only — never configuration
  * values, credentials or driver details.
  */
 export function handleHealthRequest(request: Request, deps: HealthDeps = {}): Promise<Response> {
@@ -58,7 +58,7 @@ export function handleHealthRequest(request: Request, deps: HealthDeps = {}): Pr
     if (!registry.ok) log.error("health.source_registry_invalid", { issueCount: registry.issues.length });
     const sourceCollection = sourceCollectionCheck(registry);
     if (sourceCollection.status === "registry_invalid") reasons.push("source_registry_invalid");
-    else reasons.push("source_collection_inactive");
+    else if (sourceCollection.status === "inactive") reasons.push("source_collection_inactive");
 
     const ready = reasons.length === 0;
     const body: HealthResponse = {

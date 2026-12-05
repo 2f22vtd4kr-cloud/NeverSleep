@@ -41,7 +41,7 @@ export async function cleanupExpiredEventData(options: {
      WHERE d.dedupe_key = e.dedupe_key`,
     [now, batchSize],
   );
-  const retentionCutoff = new Date(now.getTime() - 60_000);
+  const metadataRetentionCutoff = new Date(now.getTime() - 7 * 86_400_000);
   const queued = await pool.query(
     `WITH expired AS (
        SELECT dedupe_key FROM research_queue WHERE verified_at <= $1
@@ -49,7 +49,7 @@ export async function cleanupExpiredEventData(options: {
      )
      DELETE FROM research_queue q USING expired e
      WHERE q.dedupe_key = e.dedupe_key`,
-    [retentionCutoff, batchSize],
+    [metadataRetentionCutoff, batchSize],
   );
   const seen = await pool.query(
     `WITH expired AS (
@@ -58,8 +58,9 @@ export async function cleanupExpiredEventData(options: {
      )
      DELETE FROM research_seen_items s USING expired e
      WHERE s.url_hash = e.url_hash`,
-    [retentionCutoff, batchSize],
+    [metadataRetentionCutoff, batchSize],
   );
+  const detailCutoff = new Date(now.getTime() - 60_000);
   const runDetails = await pool.query(
     `WITH expired AS (
        SELECT id FROM research_runs
@@ -68,7 +69,7 @@ export async function cleanupExpiredEventData(options: {
      )
      UPDATE research_runs r SET detail = '{}'::jsonb
      FROM expired e WHERE r.id = e.id`,
-    [retentionCutoff, batchSize],
+    [detailCutoff, batchSize],
   );
   return {
     activeEventsDeleted: active.rowCount ?? 0,

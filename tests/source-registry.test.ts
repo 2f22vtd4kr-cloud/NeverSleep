@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { isSourceEnabled, parseSourceRegistry, type SourceRegistryEntry } from "../lib/source-registry.ts";
 import { SOURCE_REGISTRY } from "../lib/source-registry-data.ts";
 
-const base = (): SourceRegistryEntry => ({ ...structuredClone(SOURCE_REGISTRY[0]), retention: { ...SOURCE_REGISTRY[0].retention, maxDays: 365 } });
+const base = (): SourceRegistryEntry => ({ ...structuredClone(SOURCE_REGISTRY[0]), enabled: false, retention: { ...SOURCE_REGISTRY[0].retention, maxDays: 365 } });
 
-test("seed registry is valid and every source is disabled in Phase 6", () => {
+test("seed registry is valid and only the approved SEC source is enabled", () => {
   const result = parseSourceRegistry(SOURCE_REGISTRY);
   assert.equal(result.ok, true);
-  assert.ok(SOURCE_REGISTRY.every((entry) => !entry.enabled));
+  assert.deepEqual(SOURCE_REGISTRY.filter((entry) => entry.enabled).map((entry) => entry.id), ["sec-edgar-filings"]);
+  assert.equal(SOURCE_REGISTRY[0].retention.maxDays, 7);
 });
 
 test("rejects duplicate ids", () => {

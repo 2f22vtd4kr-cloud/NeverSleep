@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SOURCE_REGISTRY } from "../lib/source-registry-data.ts";
-import { collectAll, type FeedDefinition, type FeedResult } from "../lib/server/research/sources.ts";
+import { collectAll, looksLikeBusinessEvent, type FeedDefinition, type FeedResult, type SourceItem } from "../lib/server/research/sources.ts";
+import { runResearch } from "../lib/server/research/run.ts";
 
 const secFeed: FeedDefinition = {
   id: "sec-8k",
@@ -22,15 +23,15 @@ const enabledSecRegistry = [{
 
 const emptyResult = (feed: FeedDefinition): FeedResult => ({ feedId: feed.id, ok: true, items: [], ms: 0 });
 
-test("default registry disables live collection and prevents feed requests", async () => {
+test("default registry enables only the approved SEC feed", async () => {
   let calls = 0;
   const results = await collectAll({
     feeds: [secFeed],
     fetcher: async (feed) => { calls += 1; return emptyResult(feed); },
   });
 
-  assert.deepEqual(results, []);
-  assert.equal(calls, 0);
+  assert.deepEqual(results.map((result) => result.feedId), ["sec-8k"]);
+  assert.equal(calls, 1);
 });
 
 test("only feeds linked to a validated, enabled registry entry are collected", async () => {
@@ -43,6 +44,89 @@ test("only feeds linked to a validated, enabled registry entry are collected", a
 
   assert.deepEqual(results.map((result) => result.feedId), ["sec-8k"]);
   assert.equal(calls, 1);
+});
+
+test("SEC 8-K signals are eligible for extraction", () => {
+  const item: SourceItem = {
+    url: "https://www.sec.gov/Archives/edgar/data/1/example.htm",
+    title: "8-K - Example Corporation (0000000001)",
+    description: "Item 1.01 Entry into a Material Definitive Agreement",
+    publishedAt: "2026-12-05T12:00:00.000Z",
+    publisher: "SEC EDGAR",
+    sourceType: "regulatory_filing",
+    feedId: "sec-8k",
+    author: null,
+  };
+  assert.equal(looksLikeBusinessEvent(item), true);
+});
+
+test("SEC-only research runs pass eligible filings to the extractor", async () => {
+  const queries: string[] = [];
+  const pool = {
+    async query(sql: string) {
+      queries.push(sql);
+      if (sql.includes("INSERT INTO research_runs")) return { rows: [{ id: "7" }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    },
+  };
+  const item: SourceItem = {
+    url: "https://www.sec.gov/Archives/edgar/data/1/example.htm",
+    title: "8-K - Example Corporation (0000000001)",
+    description: "Item 1.01 Entry into a Material Definitive Agreement",
+    publishedAt: "2026-12-05T12:00:00.000Z",
+    publisher: "SEC EDGAR",
+    sourceType: "regulatory_filing",
+    feedId: "sec-8k",
+    author: null,
+  };
+  let extractedFeedIds: string[] = [];
+  const summary = await runResearch({
+    pool: pool as never,
+    force: true,
+    now: () => new Date("2026-12-05T12:00:01.000Z"),
+    collect: async () => [{ feedId: "sec-8k", ok: true, items: [item], ms: 1 }],
+    extract: async (items) => {
+      extractedFeedIds = items.map((source) => source.feedId);
+      return { events: [], usage: { inputTokens: 1, outputTokens: 1 } };
+    },
+  });
+
+  assert.equal(summary?.status, "completed");
+  assert.equal(summary?.itemsNew, 1);
+  assert.deepEqual(extractedFeedIds, ["sec-8k"]);
+  assert.ok(queries.some((sql) => sql.includes("INSERT INTO research_seen_items")));
+});
+
+test("Gateway extraction failures mark a run failed and leave SEC items retryable", async () => {
+  const queries: string[] = [];
+  const pool = {
+    async query(sql: string) {
+      queries.push(sql);
+      if (sql.includes("INSERT INTO research_runs")) return { rows: [{ id: "8" }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    },
+  };
+  const item: SourceItem = {
+    url: "https://www.sec.gov/Archives/edgar/data/1/retry.htm",
+    title: "8-K - Example Corporation (0000000001)",
+    description: "Item 2.01 Completion of Acquisition or Disposition of Assets",
+    publishedAt: "2026-12-05T12:00:00.000Z",
+    publisher: "SEC EDGAR",
+    sourceType: "regulatory_filing",
+    feedId: "sec-8k",
+    author: null,
+  };
+  const summary = await runResearch({
+    pool: pool as never,
+    force: true,
+    now: () => new Date("2026-12-05T12:00:01.000Z"),
+    collect: async () => [{ feedId: "sec-8k", ok: true, items: [item], ms: 1 }],
+    extract: async () => { throw new Error("gateway unavailable"); },
+  });
+
+  assert.equal(summary?.status, "failed");
+  assert.equal(summary?.sourcesFailed[0]?.feedId, "llm-batch-0");
+  assert.equal(queries.some((sql) => sql.includes("INSERT INTO research_seen_items")), false);
 });
 
 test("an invalid source registry fails closed", async () => {

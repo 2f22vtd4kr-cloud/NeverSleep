@@ -1,7 +1,7 @@
 # Source inventory
 
 **Reviewed:** 2026-12-03  
-**Scope:** discovery and planning only. This document does not authorize collection, copying, storage, or redistribution beyond the source terms. Every registry entry remains disabled until its own enablement gate is satisfied.
+**Scope:** source research and planning. This document does not authorize collection, copying, storage, or redistribution beyond the source terms. Current enablement is recorded in `docs/INGESTION_POLICY.md`: SEC EDGAR 8-K is the sole operator-approved feed; all other registry entries remain disabled.
 
 ## Selection principles
 

@@ -13,7 +13,6 @@
     "db:migrate": "node --env-file-if-exists=.env.development.local scripts/migrate.mjs"
   },
   "dependencies": {
-    "@ai-sdk/groq": "^4.0.91",
     "ai": "^7.1.1",
     "fast-xml-parser": "^5.12.1",
     "lucide-react": "^0.468.0",

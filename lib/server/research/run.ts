@@ -3,7 +3,7 @@ import { getEventPool, type EventStorePool } from "../postgres-event-store.ts";
 import { publishCanonicalEvent } from "../publisher.ts";
 import { extractEvents, researchModelId } from "./extract.ts";
 import { fillCoordinates } from "./geocode.ts";
-import { collectAll, looksLikeBusinessEvent, sha256, type SourceItem } from "./sources.ts";
+import { collectAll, looksLikeBusinessEvent, sha256, type FeedResult, type SourceItem } from "./sources.ts";
 import { matchFiling, mergePayloads, verifyCandidate, type QueuePayload, type RejectReason } from "./verify.ts";
 
 /** Minimum time between research runs. */
@@ -91,7 +91,14 @@ async function upsertQueued(pool: EventStorePool, groupKey: string, payload: Que
   return "merged";
 }
 
-export async function runResearch(options: { pool?: EventStorePool; now?: () => Date; force?: boolean; log?: (message: string, data?: unknown) => void } = {}): Promise<RunSummary | null> {
+export async function runResearch(options: {
+  pool?: EventStorePool;
+  now?: () => Date;
+  force?: boolean;
+  log?: (message: string, data?: unknown) => void;
+  collect?: () => Promise<FeedResult[]>;
+  extract?: typeof extractEvents;
+} = {}): Promise<RunSummary | null> {
   const pool = options.pool ?? getEventPool();
   const clock = options.now ?? (() => new Date());
   const log = options.log ?? (() => {});
@@ -105,7 +112,7 @@ export async function runResearch(options: { pool?: EventStorePool; now?: () => 
   };
 
   try {
-    const feeds = await collectAll();
+    const feeds = await (options.collect ?? collectAll)();
     if (feeds.length === 0) throw new Error("No approved source feeds are enabled in the source registry");
     summary.sourcesPolled = feeds.length;
     summary.sourcesFailed = feeds.filter((feed) => !feed.ok).map((feed) => ({ feedId: feed.feedId, error: feed.error ?? "unknown" }));
@@ -114,7 +121,7 @@ export async function runResearch(options: { pool?: EventStorePool; now?: () => 
     log("research.collected", { items: all.length, failed: summary.sourcesFailed });
 
     const filings = all.filter((item) => item.feedId === "sec-8k");
-    const fresh = await unseen(pool, all.filter((item) => item.feedId !== "sec-8k"));
+    const fresh = await unseen(pool, all);
     summary.itemsNew = fresh.length;
     const signal = fresh.filter(looksLikeBusinessEvent);
     await markSeen(pool, fresh.filter((item) => !looksLikeBusinessEvent(item)), "filtered", started);
@@ -126,11 +133,12 @@ export async function runResearch(options: { pool?: EventStorePool; now?: () => 
       if (!batch.length) break;
       let extraction;
       try {
-        extraction = await extractEvents(batch);
+        extraction = await (options.extract ?? extractEvents)(batch);
       } catch (error) {
         // Leave the batch unseen so the next run retries it.
         log("research.extraction_failed", { batch: batchIndex, error: error instanceof Error ? error.message : String(error) });
         summary.sourcesFailed.push({ feedId: `llm-batch-${batchIndex}`, error: error instanceof Error ? error.message.slice(0, 200) : "unknown" });
+        summary.status = "failed";
         break;
       }
       summary.tokens.input += extraction.usage.inputTokens ?? 0;

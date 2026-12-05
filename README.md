@@ -6,7 +6,7 @@ Never Sleep is a visual intelligence platform for discovering business activity:
 
 The interface is centered on a geographic activity surface, a compact event feed, and event details revealed on demand. The long-term product vision includes bounded AI research workers monitoring permitted public sources, corroborating discoveries, and turning them into structured events.
 
-> **Current status:** the canonical event API and Neon Postgres event store are implemented, along with a bounded RSS/Atom collector, Groq structured extraction, source-grounding checks, and a research queue. Every source remains disabled pending policy approval and a concrete retention plan, so no live research is currently run; the dashboard continues to show clearly labelled static fixtures and does not consume the live API.
+> **Current status:** the canonical event API and Neon Postgres event store are implemented, along with a bounded RSS/Atom collector, source-grounding checks, and a research queue. SEC EDGAR 8-K is the only operator-approved source; it retains metadata only for at most seven days and never stores full filings. Extraction routes through Vercel AI Gateway to Groq (`openai/gpt-oss-120b`), but the latest live call was blocked because Gateway credits are not enabled. Collection is manually triggered; no recurring research schedule is configured. The dashboard continues to show clearly labelled static fixtures and does not consume the live API.
 
 ## Product principles
 

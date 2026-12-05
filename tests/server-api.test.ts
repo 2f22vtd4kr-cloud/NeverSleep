@@ -114,10 +114,11 @@ test("GET /api/health reports liveness separately from readiness and exposes no 
     assert.equal(parsed.data.live, true);
     assert.equal(parsed.data.ready, false);
     assert.equal(parsed.data.status, "not_ready");
-    assert.deepEqual(parsed.data.notReadyReasons, ["event_store_not_configured", "source_collection_inactive"]);
+    assert.deepEqual(parsed.data.notReadyReasons, ["event_store_not_configured"]);
+    assert.equal(parsed.data.checks.sourceCollection.status, "active");
     assert.equal(parsed.data.checks.sourceCollection.registeredSources, 8);
-    assert.equal(parsed.data.checks.sourceCollection.enabledSources, 0);
-    assert.equal(parsed.data.checks.sourceCollection.collectorsImplemented, false);
+    assert.equal(parsed.data.checks.sourceCollection.enabledSources, 1);
+    assert.equal(parsed.data.checks.sourceCollection.collectorsImplemented, true);
   }
   const serialized = JSON.stringify(body);
   assert.ok(!serialized.includes("DATABASE_URL") && !serialized.includes("private-db"));

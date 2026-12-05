@@ -1,5 +1,4 @@
-import { createGroq } from "@ai-sdk/groq";
-import { generateText, Output } from "ai";
+import { gateway, generateText, Output } from "ai";
 import { z } from "zod";
 import type { SourceItem } from "./sources.ts";
 
@@ -71,19 +70,16 @@ export interface ExtractionResult {
   usage: { inputTokens: number | undefined; outputTokens: number | undefined };
 }
 
-export async function extractEvents(items: readonly SourceItem[], options: { modelId?: string; apiKey?: string } = {}): Promise<ExtractionResult> {
+export async function extractEvents(items: readonly SourceItem[], options: { modelId?: string } = {}): Promise<ExtractionResult> {
   if (!items.length) return { events: [], usage: { inputTokens: 0, outputTokens: 0 } };
-  const apiKey = options.apiKey ?? process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error("GROQ_API_KEY is not set");
-  const groq = createGroq({ apiKey });
   const result = await generateText({
-    model: groq(options.modelId ?? researchModelId()),
+    model: gateway(options.modelId ?? researchModelId()),
     system: SYSTEM,
     prompt: `Items:\n${renderItems(items)}`,
     output: Output.object({ schema: extractionSchema }),
     temperature: 0,
     maxRetries: 3,
-    providerOptions: { groq: { reasoningEffort: "low", structuredOutputs: true } },
+    providerOptions: { gateway: { only: ["groq"] } },
     abortSignal: AbortSignal.timeout(90_000),
   });
   return {

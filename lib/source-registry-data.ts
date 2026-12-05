@@ -3,9 +3,9 @@ import type { SourceRegistryEntry } from "./source-registry.ts";
 /**
  * Phase 6 source registry seed. Research notes and citations: docs/SOURCE_INVENTORY.md.
  *
- * Every entry is disabled. No adapter exists yet (Phase 10+). `termsReviewedAt` is set
- * only where the terms/fair-access page itself was read on that date; a rate limit is
- * `verified` only where the number was read from the operator's own documentation.
+ * Only SEC EDGAR 8-K is enabled following operator approval; all other entries remain
+ * disabled. `termsReviewedAt` is set only where the terms/fair-access page itself was
+ * read on that date; a rate limit is `verified` only from operator documentation.
  */
 export const SOURCE_REGISTRY: readonly SourceRegistryEntry[] = [
   {
@@ -25,12 +25,12 @@ export const SOURCE_REGISTRY: readonly SourceRegistryEntry[] = [
     },
     cost: "Free public access. A fee-based Public Dissemination Service exists but is not needed initially.",
     attribution: { required: true, format: "Source: SEC EDGAR — {formType} filed by {filer}, {publishedAt}" },
-    retention: { rawStorage: "metadata_only", maxDays: null, notes: "Public U.S. government records; store accession number, form type, URL and timestamps, not full filings." },
+    retention: { rawStorage: "metadata_only", maxDays: 7, notes: "Seven-day maximum for per-item metadata; store accession number, form type, URL and timestamps, not full filings." },
     expectedFreshness: "Latest-filings feed is near real time during filing hours; daily indexes are rebuilt nightly from about 22:00 ET.",
     reliabilityNotes: "Primary source for SEC-filed facts. Form types (e.g. 8-K, Form D, SC 13D, S-4) need classification; amendments and routine filings are frequent false positives. U.S.-centric.",
     status: "recommended_initial",
     termsReviewedAt: "2026-12-03",
-    enabled: false,
+    enabled: true,
   },
   {
     id: "companies-house-streaming",

@@ -401,6 +401,14 @@ Retention follow-up (2026-12-05):
 - Checks: pending in this handoff; report exact results after execution.
 - Limitation/next step: set `CRON_SECRET` in Vercel project environments and deploy, then verify an authenticated scheduled/manual invocation against Neon and confirm cleanup metrics before enabling any sources. Source approval and real multi-source research validation are still outstanding.
 
+Continuation (2026-12-05, operator-approved SEC-only setup):
+- Status: partial. SEC EDGAR 8-K is enabled, Neon is migrated, and `/api/health` reports HTTP 200/ready with an available store and one active collector. The live extractor remains blocked by Gateway billing setup.
+- Changes: enabled only `sec-edgar-filings` with metadata-only retention capped at seven days; SEC 8-K items now enter extraction as primary-source candidates; extraction failures mark runs failed and leave items retryable. Cleanup retains queue and seen-item metadata for up to seven days. Health reports `active` only when an enabled source has an implemented feed.
+- Neon: applied `0001_create-event-store.sql` and `0002_research-pipeline.sql` through the Neon MCP, one statement per call, and recorded both in `schema_migrations`. The tables are `active_events`, `event_dedupe_keys`, `research_queue`, `research_runs`, `research_seen_items`, and `schema_migrations`. `npm run db:migrate` reports up to date.
+- Live run: `scripts/research-once.ts --force` fetched 40 SEC items. Vercel AI Gateway returned a billing prerequisite (“add a credit card”); the run produced zero tokens, candidates, verified events, or publications. The previous run implementation labeled that attempt completed despite the extractor failure; the current code records future failures correctly.
+- Validation: `npm run typecheck` and `npm run lint` pass; `npm test` passes 120 tests with one opt-in database test skipped; `npm run build` passes. Browser check of `http://localhost:3001/api/health` confirmed `ready: true`, store `available`, and one enabled collector. Readiness does not test AI Gateway credits or a recurring research schedule.
+- Limitations: no recurring research schedule is configured; the dashboard remains fixture-backed and does not consume `/api/events`; no live event was published. Exact next step: enable Vercel AI Gateway credits, then rerun one bounded SEC research pass and verify extraction, event validation, and publication before calling Phase 10 complete.
+
 ## Phase 11 — AI extraction and classification
 
 **Goal:** Convert source items into structured candidate events.
@@ -419,7 +427,9 @@ Acceptance:
 - Model/provider can be swapped without changing UI contracts.
 
 Handoff:
-- Status: pending.
+- Status: partial. `lib/server/research/extract.ts` now uses the AI SDK Gateway model interface and restricts provider routing to `groq`; the selected current catalog model is `openai/gpt-oss-120b`. The direct `@ai-sdk/groq` package and `GROQ_API_KEY` setup were removed from the app path.
+- The manual SEC run reached Vercel AI Gateway but inference was denied until billing is configured. No generated output or event was accepted; after credits are available, repeat the bounded run and verify structured output and downstream grounding.
+- Remaining Phase 11 work: complete an actual successful extraction, add/verify deterministic provider-outage fallback and provider abstraction, and capture prompt/schema/model usage metadata for a successful run.
 
 ## Phase 12 — Evidence and confidence evaluation
 

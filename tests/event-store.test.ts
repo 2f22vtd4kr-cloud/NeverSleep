@@ -97,6 +97,27 @@ test("cleanup uses bounded batches and independent expiry predicates", async () 
   await assert.rejects(() => cleanupExpiredEventData({ pool: fake.pool as never, batchSize: 0 }), RangeError);
 });
 
+test("cleanup retains source metadata for seven days while run details expire quickly", async () => {
+  const calls: Array<{ sql: string; values: unknown[] }> = [];
+  const pool = {
+    async query(sql: string, values: unknown[] = []) {
+      calls.push({ sql, values });
+      return { rows: [], rowCount: 0 };
+    },
+  };
+  await cleanupExpiredEventData({ pool: pool as never, now: () => API_TEST_NOW });
+
+  const cutoff = API_TEST_NOW.getTime() - 7 * 86_400_000;
+  for (const table of ["research_queue", "research_seen_items"]) {
+    const call = calls.find(({ sql }) => sql.includes(`DELETE FROM ${table}`));
+    assert.ok(call);
+    assert.equal((call.values[0] as Date).getTime(), cutoff);
+  }
+  const runDetails = calls.find(({ sql }) => sql.includes("UPDATE research_runs"));
+  assert.ok(runDetails);
+  assert.equal((runDetails.values[0] as Date).getTime(), API_TEST_NOW.getTime() - 60_000);
+});
+
 test("repository readiness checks both migrated tables", async () => {
   const fake = fakePool();
   const repository = new PostgresEventRepository(fake.pool as never);

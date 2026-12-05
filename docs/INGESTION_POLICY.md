@@ -6,6 +6,10 @@
 
 This policy is a product and engineering gate, not legal advice. Publicly reachable information is not automatically free to scrape, store, transform, display or redistribute.
 
+## Current approved source boundary (2026-12-05)
+
+The operator approved SEC EDGAR 8-K as the sole enabled feed. The registry records `metadata_only` storage with a seven-day maximum for per-item metadata; full filing bodies and attachments are not stored. All other registry sources remain disabled. The approval does not enable recurring collection or imply multi-source corroboration.
+
 ## 1. Source approval and enablement
 
 - The source registry in `lib/source-registry-data.ts` is the authoritative inventory. Every source starts with `enabled: false`.

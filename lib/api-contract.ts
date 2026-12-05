@@ -56,17 +56,18 @@ export const READINESS_REASONS = [
 export type ReadinessReason = (typeof READINESS_REASONS)[number];
 
 /**
- * - inactive: the registry is valid but no collector is running (Phase 7: no collectors exist).
+ * - active: at least one enabled registry source has an implemented collector.
+ * - inactive: the registry is valid but no enabled source has an implemented collector.
  * - registry_invalid: the source registry failed validation, so every source fails closed.
  */
-export const SOURCE_COLLECTION_STATUSES = ["inactive", "registry_invalid"] as const;
+export const SOURCE_COLLECTION_STATUSES = ["active", "inactive", "registry_invalid"] as const;
 
 export const healthResponseSchema = z.strictObject({
   apiVersion: z.literal(API_VERSION),
   checkedAt: z.iso.datetime(),
   /** The application process is running and answering requests. */
   live: z.literal(true),
-  /** The system can deliver live events end to end. */
+  /** The store and an enabled collector are configured; model inference and schedule status are not probed. */
   ready: z.boolean(),
   status: z.enum(["ready", "not_ready"]),
   notReadyReasons: z.array(z.enum(READINESS_REASONS)),
