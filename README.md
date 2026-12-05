@@ -56,7 +56,7 @@ See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI change
 
 ## Current interface
 
-- Lazy-loaded orthographic globe with a WebGL textured Earth and night-light overlay, plus an SVG geographic/marker layer using Natural Earth 1:110m borders (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
+- Lazy-loaded orthographic dotted globe generated from Natural Earth 1:110m geography, plus an SVG event-marker layer. Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
 - Compact activity feed with search and expandable event-type filters.
 - Event detail panel on desktop and bottom sheet on mobile.
 - Expandable evidence/source, capital path, and analysis sections.

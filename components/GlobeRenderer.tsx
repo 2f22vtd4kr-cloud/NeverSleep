@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { geoContains, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
+import { EarthTextureCanvas } from "./EarthTextureCanvas";
+import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countriesTopology from "visionscarto-world-atlas/world/110m.json";
@@ -12,71 +13,53 @@ import {
 } from "@/lib/globe-geometry";
 import { GlobeMarker } from "./GlobeMarker";
 
+/** Natural Earth-derived 1:110m topology with UN-style country boundaries (Crimea included in Ukraine). Parsed once per module load. */
 const topology = countriesTopology as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 const LAND = feature(topology, topology.objects.land);
 const BORDERS = mesh(topology, topology.objects.countries, (a, b) => a !== b);
 const GRATICULE = geoGraticule10();
 const SPHERE = { type: "Sphere" } as const;
 
-// A restrained dotted cartography: points are generated once and projected with the same
-// orthographic view as event markers. No image downloads, WebGL context, or solar shader.
-const DOTS = (() => {
-  const ocean: [number, number][] = [];
-  const land: [number, number][] = [];
-  for (let latitude = -88; latitude <= 88; latitude += 3.5) {
-    for (let longitude = -180; longitude < 180; longitude += 3.5) {
-      (geoContains(LAND, [longitude, latitude]) ? land : ocean).push([longitude, latitude]);
-    }
-  }
-  return { ocean, land };
-})();
-
-// An explicitly illustrative cross-border route, not a claim about a real transaction.
-const ROUTE = (() => {
-  const interpolate = geoInterpolate([24, -29], [13.405, 52.52]);
-  const coordinates: [number, number][] = Array.from({ length: 65 }, (_, index) => interpolate(index / 64) as [number, number]);
-  return { type: "LineString", coordinates } as const;
-})();
-
 export interface GlobeRendererProps {
   events: ActivityEvent[];
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
   view: GlobeView;
+  /** Measured pixel size of the canvas; the SVG viewBox matches it so markers keep a constant screen size. */
   frame: GlobeFrame;
   onViewChange: (update: (view: GlobeView) => GlobeView) => void;
+  /** Called when a cluster is activated: centre on it and zoom in. */
   onFocusPoint: (latitude: number, longitude: number, zoomFactor: number) => void;
   onReset: () => void;
 }
 
+/**
+ * Orthographic SVG globe with geographic land, borders, graticule, category markers, and screen-space clustering.
+ * Renders only; view state is owned by `GlobePanel`. Loaded lazily so the map data stays out of the main bundle.
+ */
 export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const seenIds = useRef(new Set(events.map((event) => event.id)));
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
+
   useEffect(() => {
     const current = new Set(events.map((event) => event.id));
     const added = [...current].filter((id) => !seenIds.current.has(id));
     current.forEach((id) => seenIds.current.add(id));
     if (added.length) setArrivingIds(new Set(added));
   }, [events]);
-
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchDistance = useRef<number | null>(null);
-  const projection = useMemo(() => geoOrthographic()
+
+  const path = useMemo(() => geoPath(geoOrthographic()
     .scale(globeRadius(view, frame)).translate([frame.width / 2, frame.height / 2])
-    .rotate([-view.longitude, -view.latitude]).clipAngle(90), [view, frame]);
-  const path = useMemo(() => geoPath(projection), [projection]);
-  const layers = useMemo(() => ({
-    sphere: path(SPHERE) ?? "",
-    graticule: path(GRATICULE) ?? "",
-    borders: path(BORDERS) ?? "",
-    oceanDots: path.pointRadius(0.82)({ type: "MultiPoint", coordinates: DOTS.ocean }) ?? "",
-    landDots: path.pointRadius(1.12)({ type: "MultiPoint", coordinates: DOTS.land }) ?? "",
-    route: path(ROUTE) ?? "",
-  }), [path]);
+    .rotate([-view.longitude, -view.latitude]).clipAngle(90).precision(0.4)), [view, frame]);
+  const layers = useMemo(() => ({ sphere: path(SPHERE) ?? "", graticule: path(GRATICULE) ?? "", land: path(LAND) ?? "", borders: path(BORDERS) ?? "" }), [path]);
+  // The selected marker is never aggregated and is drawn last so it sits above neighbours.
   const clusters = useMemo(() => clusterItems(events, view, { frame, standalone: new Set(selectedId ? [selectedId] : []) })
     .sort((a, b) => Number(a.items[0].id === selectedId) - Number(b.items[0].id === selectedId)), [events, view, frame, selectedId]);
 
+  // Wheel zoom needs a non-passive listener so the page does not scroll while zooming the map.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -98,7 +81,7 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinchDistance.current) onViewChange((current) => zoomView(current, distance / pinchDistance.current!));
+      if (pinchDistance.current) { const factor = distance / pinchDistance.current; onViewChange((current) => zoomView(current, factor)); }
       pinchDistance.current = distance;
       return;
     }
@@ -108,6 +91,7 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (dx || dy) onViewChange((current) => rotateView(current, -dx * scale, dy * scale));
   };
   const endPointer = (event: PointerEvent<SVGSVGElement>) => { pointers.current.delete(event.pointerId); pinchDistance.current = null; };
+
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     if (event.target !== event.currentTarget) return;
     const step = event.shiftKey ? ROTATION_STEP * 2 : ROTATION_STEP / 2;
@@ -124,49 +108,42 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     const action = actions[event.key];
     if (action) { event.preventDefault(); action(); }
   };
+
   const activate = (keyEvent: KeyboardEvent, run: () => void) => {
     if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); run(); }
   };
 
-  const southAfrica = projection([24, -29]);
-  const germany = projection([13.405, 52.52]);
-
-  return <div className="globe-scene">
+  return <div className="globe-scene"><EarthTextureCanvas view={view} frame={frame} />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
-      aria-label="Interactive dotted globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
-      <path d={layers.sphere} className="earth-disc" />
-      <path d={layers.oceanDots} className="globe-ocean-dots" />
-      <path d={layers.landDots} className="globe-land-dots" />
-      <path d={layers.graticule} className="graticule" />
-      <path d={layers.borders} className="country-border" />
-      {southAfrica && germany && <g className="investment-route" aria-label="Illustrative investment route from South Africa to Germany">
-        <path d={layers.route} className="route-line" />
-        <circle cx={southAfrica[0]} cy={southAfrica[1]} r="3.1" className="route-origin" />
-        <circle cx={germany[0]} cy={germany[1]} r="3.1" className="route-destination" />
-      </g>}
-      <path d={layers.sphere} className="earth-outline" />
-      {clusters.map((cluster) => {
-        if (cluster.items.length > 1) {
-          const label = `${cluster.items.length} demo events near ${cluster.items.map((item) => item.location).join(", ")}. Zoom in`;
-          const focus = () => onFocusPoint(cluster.latitude, cluster.longitude, ZOOM_STEP * ZOOM_STEP);
-          return <g key={cluster.key} className="map-marker map-cluster" role="button" tabIndex={0} aria-label={label}
-            onClick={focus} onKeyDown={(keyEvent) => activate(keyEvent, focus)} transform={`translate(${cluster.x} ${cluster.y})`}>
-            <title>{label}</title><circle r="14" className="marker-hit" /><circle r="9.5" className="cluster-disc" />
-            <text className="cluster-count" dy="3.6">{cluster.items.length}</text>
-          </g>;
-        }
-        const event = cluster.items[0];
-        const selected = event.id === selectedId;
-        const label = `${event.company}, ${formatCategory(event.category)}, ${event.location}${selected ? " (selected)" : ""}`;
-        return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
-          onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))}
-          onAnimationEnd={() => setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; })}
-          transform={`translate(${cluster.x} ${cluster.y})`}>
-          <title>{`${event.company} · ${event.location}`}</title><circle r="13" className="marker-hit" />
-          <GlobeMarker category={event.category} selected={selected} />
+    aria-label="Globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
+    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
+    <path d={layers.sphere} className="earth-disc" />
+    <path d={layers.graticule} className="graticule" />
+    <path d={layers.land} className="land-shape" />
+    <path d={layers.borders} className="country-border" />
+    <path d={layers.sphere} className="earth-outline" />
+    {clusters.map((cluster) => {
+      if (cluster.items.length > 1) {
+        const label = `${cluster.items.length} demo events near ${cluster.items.map((item) => item.location).join(", ")}. Zoom in`;
+        const focus = () => onFocusPoint(cluster.latitude, cluster.longitude, ZOOM_STEP * ZOOM_STEP);
+        return <g key={cluster.key} className="map-marker map-cluster" role="button" tabIndex={0} aria-label={label}
+          onClick={focus} onKeyDown={(keyEvent) => activate(keyEvent, focus)} transform={`translate(${cluster.x} ${cluster.y})`}>
+          <title>{label}</title>
+          <circle r="14" className="marker-hit" />
+          <circle r="9.5" className="cluster-disc" />
+          <text className="cluster-count" dy="3.6">{cluster.items.length}</text>
         </g>;
-      })}
+      }
+      const event = cluster.items[0];
+      const selected = event.id === selectedId;
+      const label = `${event.company}, ${formatCategory(event.category)}, ${event.location}${selected ? " (selected)" : ""}`;
+      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
+        onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} onAnimationEnd={() => setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; })} transform={`translate(${cluster.x} ${cluster.y})`}>
+        <title>{`${event.company} · ${event.location}`}</title>
+        <circle r="13" className="marker-hit" />
+        <GlobeMarker category={event.category} selected={selected} />
+      </g>;
+    })}
     </svg>
   </div>;
 }

@@ -29,15 +29,12 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. The visual sphere is rendered in WebGL by `components/EarthTextureCanvas.tsx`; the existing d3-geo orthographic SVG remains the accessible geographic overlay for country borders, event markers and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
-### Globe renderer v2 — textured glass Earth
+### Globe renderer v3 — monochrome dotted Earth
 
-- The globe combines a WebGL textured sphere and an SVG geographic interaction layer. The WebGL shader maps equirectangular day imagery and night city lights onto an orthographic sphere, computes a solar terminator from UTC, and adds a restrained atmospheric limb.
-- The day and night texture files currently load from the Three.js examples texture repository. They are runtime assets rather than committed local files; the app falls back to the existing SVG geography if WebGL or cross-origin image loading fails. Vendor and pin these assets before treating external texture delivery as production-critical.
-- The SVG layer retains the Visionscarto World Atlas 1:110m topology with UN-style boundaries, including Crimea within Ukraine. It renders country edges, graticule and keyboard-operable event markers/clusters over the textured sphere. The view math and marker projection remain in `lib/globe-geometry.ts`.
-- The shader's geographic rotation is aligned with the orthographic projection: centred longitude and latitude rotate the sphere texture and marker layer together. `GlobePanel` continues to own view state; no change to its public event props is required.
-- Solar palette is derived from UTC plus the longitude at the centre of the globe. `lib/solar-theme.ts` defines daylight, twilight and night phases; the root document's `data-sky` attribute drives ambient glass gradients. It does not depend on device timezone or user location.
-- The UI uses layered frosted glass with solar-tinted gradient mesh. Desktop keeps the globe dominant; mobile positions it in the upper-right area while keeping activity and detail surfaces accessible.
-- New records may receive a one-shot arrival animation; static demo fixtures are not presented as a live feed. All animation must respect reduced-motion preferences.
+- The globe is rendered as SVG point geometry generated from the bundled Natural Earth 1:110m land topology. Dark points define land; pale points define the ocean/sphere. No external texture images or WebGL context are loaded.
+- The event marker layer, country geography, clustering, projection, rotation, zoom, keyboard controls and selection synchronization share the same orthographic view.
+- Cross-border connection paths are geographic great-circle arcs. The current South Africa → Germany path is an explicitly illustrative visual example only; real transaction routes must be driven by validated event entity coordinates.
+- The frontend uses a stable light monochrome palette and does not change colours based on solar time or longitude.
 - The renderer continues to consume the prototype `ActivityEvent` fixture type. No SSE or canonical API integration is implied by the visual redesign.
 
 ## 3. Canonical event contract

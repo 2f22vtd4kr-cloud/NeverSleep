@@ -11,6 +11,7 @@ import {
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MapKey } from "./MapKey";
+import { getSolarPhase } from "@/lib/solar-theme";
 
 const GlobeRenderer = dynamic(() => import("./GlobeRenderer"), { ssr: false, loading: () => <p className="globe-status" role="status">Loading map…</p> });
 
@@ -104,10 +105,17 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
 
   const visibleCount = events.filter((event) => isInView(event, view, size)).length;
 
+  // The ambient palette follows the solar time at the longitude centred in the globe.
+  useEffect(() => {
+    const updateSky = () => { document.documentElement.dataset.sky = getSolarPhase(viewRef.current.longitude); };
+    updateSky();
+    const interval = window.setInterval(updateSky, 60_000);
+    return () => window.clearInterval(interval);
+  }, [view.longitude]);
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-toolbar">
-      <div className="globe-toolbar-label"><Compass size={14} aria-hidden="true" /><span>Global view</span><span className="toolbar-separator" aria-hidden="true">/</span><span className="muted">Dot projection · Natural Earth</span></div>
+      <div className="globe-toolbar-label"><Compass size={14} aria-hidden="true" /><span>Global view</span><span className="toolbar-separator" aria-hidden="true">/</span><span className="muted">Orthographic · UN-style borders</span></div>
       <div className="globe-actions">
         <button className="text-control" onClick={() => changeView((current) => rotateView(current, -ROTATION_STEP, 0))} aria-label="Rotate globe west"><span aria-hidden="true">←</span> <span>West</span></button>
         <button className="text-control" onClick={() => changeView((current) => rotateView(current, ROTATION_STEP, 0))} aria-label="Rotate globe east"><span>East</span> <span aria-hidden="true">→</span></button>
@@ -128,7 +136,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
     </div>
     <div className="globe-footer">
       <span>{visibleCount} of {events.length} demo events in view</span>
-      <span>Zoom {view.zoom.toFixed(1)}× · illustrative route</span>
+      <span>Zoom {view.zoom.toFixed(1)}× · fixture coordinates</span>
     </div>
   </section>;
 }
