@@ -1,6 +1,11 @@
+"use client";
+
+import { useEffect, useState, type Ref } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import type { Ref } from "react";
 import { Menu } from "lucide-react";
+
+const BRAND_MARK_INTERVAL_MS = 5 * 60_000;
 
 interface TopBarProps {
   /** Opens the activity feed drawer (the toggle is only shown on narrow viewports). */
@@ -14,10 +19,21 @@ interface TopBarProps {
 }
 
 export function TopBar({ onOpenFeed, feedOpen = false, toggleRef, inert = false }: TopBarProps) {
+  const [showWordmark, setShowWordmark] = useState(false);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setShowWordmark((current) => !current), BRAND_MARK_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, []);
+
   return <header className="topbar" inert={inert}>
-    <Link className="wordmark" href="/">
-      <svg className="wordmark-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><circle cx="13" cy="7" r="3" className="wordmark-eye" /></svg>
-      <span>never sleep</span>
+    <Link className="wordmark" href="/" aria-label="Never Sleep home">
+      <span className={`wordmark-visual ${showWordmark ? "is-wordmark" : "is-mark"}`} key={showWordmark ? "wordmark" : "mark"}>
+        {showWordmark
+          ? <Image className="wordmark-image" src="/neversleep-wordmark.svg" alt="" width={100} height={40} priority />
+          : <Image className="wordmark-image wordmark-image-mark" src="/neversleep-globe-mark.jpeg" alt="" width={40} height={40} priority />}
+      </span>
+      <span className="sr-only">Never Sleep</span>
     </Link>
     <div className="topbar-context"><span className="demo-badge"><span className="demo-indicator" aria-hidden="true" />Static demo</span><span>Global economic activity</span></div>
     <button ref={toggleRef} className="mobile-feed-toggle" onClick={onOpenFeed} aria-expanded={feedOpen} aria-controls="activity-feed">

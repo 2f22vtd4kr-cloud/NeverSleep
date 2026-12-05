@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Minus, Pause, Play, Plus, RotateCcw } from "lucide-react";
+import { ChevronDown, Pause, Play } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
-  DEFAULT_FRAME, DEFAULT_VIEW, MAX_ZOOM, MIN_ZOOM, ROTATION_STEP, ZOOM_STEP, composeFrame, interpolateView, isInView, normalizeView, rotateView, zoomView,
+  DEFAULT_FRAME, DEFAULT_VIEW, composeFrame, interpolateView, isInView, normalizeView,
   type GlobeView,
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -112,15 +112,6 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
       {/* Nothing replays under reduced motion, so there is nothing to pause. */}
       {!reducedMotion && <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
         {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}</button>}
-      <div className="control-group rotate-controls">
-        <button className="icon-control" onClick={() => changeView((current) => rotateView(current, -ROTATION_STEP, 0))} aria-label="Rotate globe west"><ArrowLeft size={16} aria-hidden="true" /></button>
-        <button className="icon-control" onClick={() => changeView((current) => rotateView(current, ROTATION_STEP, 0))} aria-label="Rotate globe east"><ArrowRight size={16} aria-hidden="true" /></button>
-      </div>
-      <div className="control-group">
-        <button className="icon-control" onClick={() => changeView((current) => zoomView(current, 1 / ZOOM_STEP))} disabled={view.zoom <= MIN_ZOOM} aria-label="Zoom out"><Minus size={16} aria-hidden="true" /></button>
-        <button className="icon-control" onClick={() => changeView((current) => zoomView(current, ZOOM_STEP))} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom in"><Plus size={16} aria-hidden="true" /></button>
-        <button className="icon-control" onClick={reset} aria-label="Reset globe view"><RotateCcw size={16} aria-hidden="true" /></button>
-      </div>
       <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
     </div>
     <div className="globe-canvas" ref={canvasRef}>
@@ -129,7 +120,7 @@ export function GlobePanel({ events, selectedId, onSelect }: GlobePanelProps) {
           routesPlaying={routesPlaying} animate={!reducedMotion} />
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No demo events match the current search or filter.</p>}
-      <p id="globe-help" className="globe-instruction">Drag to rotate · scroll or pinch to zoom</p>
+      <p id="globe-help" className="globe-instruction">Drag to rotate · click a marker to inspect</p>
       <MapKey visible={showKey} />
     </div>
     <div className="globe-footer">
