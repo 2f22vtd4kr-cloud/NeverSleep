@@ -36,7 +36,7 @@ class RendererBoundary extends Component<{ fallback: ReactNode; children: ReactN
 }
 
 /** Text fallback when the map cannot render: the same events, still selectable, with their fixture coordinates. */
-function GlobeFallback({ events, selectedId, onSelect }: GlobePanelProps) {
+function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "events" | "selectedId" | "onSelect">) {
   return <div className="globe-fallback" role="region" aria-label="Map unavailable — event locations">
     <p>The map could not be displayed. Event locations are listed instead.</p>
     <ul>{events.map((event) => <li key={event.id}>
