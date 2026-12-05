@@ -28,10 +28,9 @@ export function TopBar({ onOpenFeed, feedOpen = false, toggleRef, inert = false 
 
   return <header className="topbar" inert={inert}>
     <Link className="wordmark" href="/" aria-label="Never Sleep home">
-      <span className={`wordmark-visual ${showWordmark ? "is-wordmark" : "is-mark"}`} key={showWordmark ? "wordmark" : "mark"}>
-        {showWordmark
-          ? <Image className="wordmark-image" src="/neversleep-wordmark.svg" alt="" width={100} height={40} priority />
-          : <Image className="wordmark-image wordmark-image-mark" src="/neversleep-brand-mark.png" alt="" width={40} height={40} priority />}
+      <span className={`wordmark-visual ${showWordmark ? "is-wordmark" : "is-mark"}`}>
+        <Image className="wordmark-image wordmark-image-mark" src="/neversleep-brand-mark.png" alt="" width={40} height={40} priority aria-hidden="true" />
+        <Image className="wordmark-image wordmark-image-wordmark" src="/neversleep-wordmark.svg" alt="" width={100} height={40} priority aria-hidden="true" />
       </span>
       <span className="sr-only">Never Sleep</span>
     </Link>
