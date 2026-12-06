@@ -80,7 +80,7 @@ export function IntelligenceObservatory() {
         value: "Not yet measured",
         note: "Verified ages are not collected in the event schema",
         icon: Users,
-        detail: data?.founderAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
+        detail: data?.youngestPersonAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
       },
     ];
   }, [data]);
