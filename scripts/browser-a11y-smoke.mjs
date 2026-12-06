@@ -50,6 +50,7 @@ try {
     "the Observatory background must be inert while its dialog is open");
   await noHorizontalOverflow(desktop, "desktop Observatory dialog");
   await audit(desktop, "desktop Observatory dialog");
+  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: true });
   await desktop.keyboard.press("Escape");
   await insightDialog.waitFor({ state: "detached" });
   await desktop.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
@@ -108,6 +109,7 @@ try {
     "mobile Observatory dialogs must isolate the background");
   await noHorizontalOverflow(mobile, "mobile Observatory dialog");
   await audit(mobile, "mobile Observatory dialog");
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: true });
   await mobile.keyboard.press("Escape");
   await mobileInsightDialog.waitFor({ state: "detached" });
   await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
@@ -129,6 +131,7 @@ try {
   const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
   await touchNeighbours.first().waitFor({ state: "attached" });
   assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: true });
   await touchSession.detach();
 
   const feedToggle = mobile.locator(".mobile-feed-toggle");
