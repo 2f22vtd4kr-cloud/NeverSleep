@@ -64,11 +64,33 @@ try {
   const dragSurface = desktop.locator(".insight-card h3").first();
   const dragBox = await dragSurface.boundingBox();
   assert.ok(dragBox, "Observatory drag surface must be measurable");
-  await desktop.mouse.move(dragBox.x + dragBox.width / 2, dragBox.y + dragBox.height / 2);
+  const dragPoint = { x: dragBox.x + dragBox.width / 2, y: dragBox.y + dragBox.height / 2 };
+  const dragDiagnostics = await desktop.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    const shell = target?.closest(".insight-card-shell");
+    const interactive = shell ? [...shell.querySelectorAll("button, a, input, summary, [data-no-drag]")].some((node) => {
+      const rect = node.getBoundingClientRect();
+      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }) : null;
+    window.__observatoryPointerTrace = [];
+    for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+      window.addEventListener(type, (event) => window.__observatoryPointerTrace.push({
+        type, pointerType: event.pointerType, pointerId: event.pointerId,
+      }), true);
+    }
+    return { reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      target: target?.tagName, shellId: shell?.getAttribute("data-widget-id"), interactive };
+  }, dragPoint);
+  console.log("Observatory drag diagnostics", JSON.stringify(dragDiagnostics));
+  await desktop.mouse.move(dragPoint.x, dragPoint.y);
   await desktop.mouse.down();
-  await desktop.mouse.move(dragBox.x + dragBox.width / 2 + 36, dragBox.y + dragBox.height / 2 + 12, { steps: 5 });
+  await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
   await desktop.mouse.up();
+  await desktop.waitForTimeout(50);
   const neighbours = desktop.locator(".insight-card-shell.is-impulsed");
+  const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
+  console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
+  console.log("Observatory impulse count", await neighbours.count());
   await neighbours.first().waitFor({ state: "attached" });
   assert.equal(await neighbours.count(), 3, "a deliberate glass release should impulse the three neighbouring widgets");
 
