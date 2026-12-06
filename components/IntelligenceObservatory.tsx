@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
 import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
 import { ActivityPulseChart } from "@/components/ActivityPulseChart";
+import { MetricVisual } from "@/components/MetricVisual";
 import type { IntelligenceStats } from "@/lib/intelligence-stats";
 
 const fetcher = async (url: string): Promise<IntelligenceStats> => {
@@ -213,6 +214,7 @@ export function IntelligenceObservatory() {
           <ObservatoryGlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
+          <MetricVisual kind={widget.id} share={data?.hottestTheme?.sharePercent ?? 0} hasDeal={!!data?.largestDeal} hasOutlier={!!data?.unusualSignal} />
           <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
           <p className="insight-note">{isLoading ? "Checking the accepted event stream…" : error ? data ? "Refresh failed · showing last available data" : "Could not load live intelligence data" : widget.note}</p>
           <button className="insight-open" type="button" onClick={() => openExpanded(widget.id)} aria-label={`Open ${widget.title} details`}><span>Explore signal</span><ArrowUpRight size={16} /></button>
