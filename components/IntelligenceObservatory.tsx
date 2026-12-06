@@ -35,6 +35,7 @@ export function IntelligenceObservatory() {
   const [impulse, setImpulse] = useState<{ x: number; y: number; key: number; source: WidgetId } | null>(null);
   const drag = useRef<DragState | null>(null);
   const impulseTimer = useRef<number | null>(null);
+  const impulseFrame = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Listen at window capture level from mount time. The Liquid Glass canvas can
@@ -80,7 +81,12 @@ export function IntelligenceObservatory() {
       if (!reducedMotion.current) {
         setImpulse({ x: state.vx * 20, y: state.vy * 20, key: Date.now(), source: state.id });
         if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current);
-        impulseTimer.current = window.setTimeout(() => setImpulse(null), 700);
+        if (impulseFrame.current !== null) cancelAnimationFrame(impulseFrame.current);
+        // Start the lifetime only after React has had a paint to show the neighbour response.
+        impulseFrame.current = requestAnimationFrame(() => {
+          impulseFrame.current = null;
+          impulseTimer.current = window.setTimeout(() => setImpulse(null), 1000);
+        });
       }
     };
     window.addEventListener("pointerdown", onDown, true);
@@ -97,7 +103,7 @@ export function IntelligenceObservatory() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useRef(false);
 
-  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); }, []);
+  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); if (impulseFrame.current !== null) cancelAnimationFrame(impulseFrame.current); }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
