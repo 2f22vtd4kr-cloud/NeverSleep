@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { describeEmptyResults, hasActiveFilters, type CategoryFilter } from "@/lib/event-format";
 import { EventRow } from "./EventRow";
@@ -41,7 +42,9 @@ export function ActivityFeed({ events, totalCount, categoryCounts, selectedId, o
     {...(modal ? { role: "dialog", "aria-modal": true, "aria-labelledby": "activity-feed-title" } : { "aria-labelledby": "activity-feed-title" })}>
     <div className="feed-heading"><div><div className="section-kicker">The live window <span aria-hidden="true">·</span> demo</div><h2 id="activity-feed-title">Activity</h2></div>
       <FeedCount count={events.length} />
-      <button ref={closeRef} className="icon-control feed-close" onClick={onClose} aria-label="Close activity feed"><X size={16} aria-hidden="true" /></button></div>
+      <GlassButton asChild size="md" tint={0.4}>
+        <button ref={closeRef} className="icon-control feed-close" onClick={onClose} aria-label="Close activity feed"><X size={16} aria-hidden="true" /></button>
+      </GlassButton></div>
     <FilterControls query={query} onQueryChange={onQueryChange} category={category} onCategoryChange={onCategoryChange} counts={categoryCounts} />
     <div className="feed-subheading" aria-hidden="true"><span>Recent activity</span><span>Static fixtures</span></div>
     <div className="event-list">

@@ -1,14 +1,14 @@
 # Never Sleep — visual and interaction direction
 
-This document is the binding visual requirement. The current interface is a lightweight dot-matrix globe with calm, pale glass surfaces; do not reintroduce the heavier textured Earth or solar-cycle theme.
+This document is the binding visual requirement. The interface is a lightweight dot-matrix globe inside a nearly neutral-white glass window; the pale smoky-blue atmosphere sits on the outer plane, with a watercolor-blue iris echoed in the map routes. Do not reintroduce a textured Earth or solar-cycle theme.
 
 ## Direction
 
 - **Product:** A geographic instrument for scanning illustrative global business activity.
 - **Character:** Quiet, precise, tactile.
-- **World:** A cool glass observatory above a pointillist Earth.
-- **Moments:** The finely depth-shaded dot globe and its investor-to-company route animation.
-- **Signature:** A single round event dot, selected by a restrained blue focus halo.
+- **World:** A cool, blue-smoke glass observatory above a pointillist Earth.
+- **Moments:** The finely depth-shaded dot globe, its aqueous blue capital routes, and the hand-painted blue iris in the home mark.
+- **Signature:** A single round blue event dot with a restrained focus halo.
 
 ## Composition
 
@@ -21,10 +21,10 @@ This document is the binding visual requirement. The current interface is a ligh
 
 ## Surface, color, and type
 
-- Use a restrained cool-neutral palette: pale atmospheric background, graphite text, translucent white glass and one muted blue accent.
-- Use glass as a material, not decoration: translucent surfaces, backdrop blur, fine borders, quiet highlights and soft neutral depth shadows. Keep the text surface opaque enough to maintain contrast.
+- Use a restrained finance palette: pale smoky-sky blue only on the outer background, graphite text, translucent neutral-white glass over the globe, and one clear watercolor-blue accent shared by the iris, event dots, and routes.
+- Use glass as a material: deeper backdrop blur, cool translucent layers, fine bright borders, restrained specular highlights, and soft cool depth shadows. Keep text-bearing surfaces opaque enough for WCAG AA contrast.
 - The globe may use neutral depth gradients: far-side dots recede, while front-facing dots remain crisp and unobstructed.
-- Keep the globe as the one rich visual. Avoid gratuitous gradient meshes, neon, glows, decorative orbits, blobs, and excessive nested cards.
+- Keep the globe as the one rich visual. Let glass depth come from layered blur, cool surface tint, fine highlights, and a subtle pointer-tracked reflection on the map plane. Avoid neon, decorative orbits, generic glow blobs, and excessive nested cards.
 - Use the existing sans-serif interface typography and Lucide controls. Keep text readable, labels direct and numerical details tabular.
 - Event categories use a consistent round marker shape. Category names, not geometric shapes, communicate event type. Functional interface icons remain meaningful line icons.
 
@@ -58,4 +58,11 @@ This document is the binding visual requirement. The current interface is a ligh
 - The globe toolbar keeps Pause and Key and adds a compact black three-bar Activity control at the upper-right.
 - Activity opens as an edge-to-edge, full-viewport screen with search, filters, recent events, and a close control; it is not a narrow side drawer on phones.
 - Full event records occupy the full mobile viewport, with the close control at upper-right and content scrolling within the page.
-- The interface's former navy/blue ink and focus colors are neutral black; the established olive route and event-marker accent is unchanged.
+- Historical 2026-12-05 direction: neutral-black focus ink and olive routes. The blue-glass refinement below supersedes the route/marker colour while retaining the globe composition.
+
+## Blue atmosphere and Liquid Glass refinement (2026-12-06)
+
+- Keep the smoky-sky blue on the outer app background only. The central globe window and pointillist Earth remain neutral-white so the geography stays crisp.
+- Preserve the eye mark's paper grain and black dollar pupil; shift its watercolor iris to blue. Use the same restrained blue for round event markers, capital routes and selection.
+- Use Liquid Glass UI (MIT, https://github.com/bilalgursen/liquid-glass) for responsive toolbar/filter actions and small over-map surfaces. `GlassButton` supplies press/hover/drag motion; `GlassCard` is limited to the map key and mobile quick-look. Keep the sidebar and full-detail inspector as readable panels rather than wrapping the page in glass cards.
+- The map's pointer-following specular reflection is a restrained material cue, not an extra map visualization. Respect reduced motion; Liquid Glass UI provides its own reduced-motion/WebGL fallback.

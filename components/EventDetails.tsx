@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown, X } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { entityMonogram, formatCategory } from "@/lib/event-format";
 
 interface DetailDisclosureProps {
@@ -32,17 +34,23 @@ interface EventDetailsProps {
 export function EventDetails({ event, onClose, modal = false, fullPage = false }: EventDetailsProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (modal) titleRef.current?.focus(); }, [modal, event.id]);
-  return <aside className={`detail-panel${modal ? " detail-quick-look" : ""}${fullPage ? " detail-page-panel" : ""}`} aria-labelledby="event-detail-title"
-    {...(modal ? { role: "dialog", "aria-modal": true } : {})}>
+  const panelClassName = `detail-panel${modal ? " detail-quick-look" : ""}${fullPage ? " detail-page-panel" : ""}`;
+  const panelContent = <>
     <div className="detail-heading">
       <div><div className="section-kicker">Event record <span aria-hidden="true">·</span> demo</div><h2>Details</h2></div>
-      {fullPage ? <Link className="icon-control record-close" href="/" aria-label="Back to globe"><X size={20} aria-hidden="true" /></Link> : <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>}
+      {fullPage ? <GlassButton asChild size="md" pull={false} tint={0.42}>
+        <Link className="icon-control record-close" href="/" aria-label="Back to globe"><X size={20} aria-hidden="true" /></Link>
+      </GlassButton> : <GlassButton asChild size="md" pull={false} tint={0.42}>
+        <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>
+      </GlassButton>}
     </div>
     <div className="detail-content">
       <div className="detail-type">{formatCategory(event.category)} <span>Illustrative fixture</span></div>
       <h3 id="event-detail-title" ref={titleRef} tabIndex={-1}>{event.title}</h3><p className="detail-summary">{event.summary}</p>
       <div className="entity-line"><span className="entity-monogram" aria-hidden="true">{entityMonogram(event.company)}</span><span><strong>{event.company}</strong><small>{event.location}</small></span></div>
-      {modal && <Link className="quick-look-link" href={`/events/${event.id}`}>Open full event record <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+      {modal && <GlassButton asChild size="lg" material="clear" pull={false} tint={0.46}>
+        <Link className="quick-look-link" href={`/events/${event.id}`}>Open full event record <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </GlassButton>}
       <div className="amount-block"><span>Reported value</span><strong>{event.value}</strong></div>
       <div className="detail-facts">
         <div><span>Market</span><strong>{event.market}</strong></div><div><span>Evidence status</span><strong>{event.evidenceStatus}</strong></div>
@@ -59,5 +67,8 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
         <p>{event.insight}</p><small>Illustrative analysis, not a verified conclusion.</small></DetailDisclosure>
     </div>
     <div className="detail-footnote">Demo fixtures only. Not live deal data or investment advice.</div>
-  </aside>;
+  </>;
+
+  if (modal) return <GlassCard className={panelClassName} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" blur={6} tint={0.54}>{panelContent}</GlassCard>;
+  return <aside className={panelClassName} aria-labelledby="event-detail-title">{panelContent}</aside>;
 }
