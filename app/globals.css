@@ -990,7 +990,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell[data-time-mode="night"] {
   color-scheme: dark;
   --bg: #111b25; --surface: rgba(27,40,52,.72); --surface-strong: rgba(40,55,68,.9);
-  --ink: #edf3f7; --ink-soft: #c5d0d8; --muted: #91a1ad; --line: rgba(218,231,241,.13);
+  --ink: #edf3f7; --ink-soft: #c5d0d8; --muted: #b8c5ce; --line: rgba(218,231,241,.13);
   --line-strong: rgba(218,231,241,.22); --accent: #9fc5e3; --event-funding: #79a8cb;
   --event-acquisition: #8bb9d5; --event-deal: #a3c8dc; --event-launch: #bad7e4;
   --globe-disc: #1a2834; --globe-land: #c0c8ce; --globe-land-side: #87939c;
@@ -1191,4 +1191,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 @media (prefers-reduced-motion: reduce) {
   .atmosphere-layer { transition: none !important; }
+}
+
+/* Mobile contrast correction: keep heading text legible over the translucent
+   glass card in both light and night palettes; keep secondary labels above
+   WCAG AA contrast without changing their hierarchy. */
+@media (max-width: 760px) {
+  .stage-heading h1 {
+    color: var(--ink) !important;
+    -webkit-text-fill-color: var(--ink) !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    text-shadow: none !important;
+  }
+  .stage-heading p { color: var(--ink-soft) !important; }
 }
