@@ -102,7 +102,7 @@ try {
   assert.equal(await filterPanel.isVisible(), true, "filter options should open");
   await filter.click();
 
-  const firstEvent = desktop.locator(".event-row").first();
+  const firstEvent = desktop.locator(".event-row:visible").first();
   await firstEvent.click();
   await desktop.locator(".detail-panel").waitFor();
   await desktop.keyboard.press("Escape");
