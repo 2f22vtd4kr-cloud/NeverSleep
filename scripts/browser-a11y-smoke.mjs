@@ -61,6 +61,11 @@ try {
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor();
+  const closedFeed = mobile.locator("#activity-feed");
+  assert.equal(await closedFeed.evaluate((node) => getComputedStyle(node).visibility), "hidden",
+    "the closed full-screen activity view must be visually hidden");
+  assert.equal(await closedFeed.evaluate((node) => node.inert), true,
+    "the closed activity view must be inert");
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
   await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: true });
@@ -70,6 +75,8 @@ try {
   await feedToggle.click();
   const feedDialog = mobile.locator("#activity-feed[role='dialog'][aria-modal='true']");
   await feedDialog.waitFor();
+  assert.equal(await feedDialog.evaluate((node) => getComputedStyle(node).visibility), "visible",
+    "opening the activity view must reveal the full-screen panel");
   assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
     "opening the mobile feed should move focus into the drawer");
   await mobile.locator(".feed-close").focus();
