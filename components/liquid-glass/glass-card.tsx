@@ -27,10 +27,6 @@ export type GlassCardProps = {
   blur?: number
   /** Repaint the backdrop every frame, for content that moves behind the card. It then draws while on screen. */
   live?: boolean
-  /** Swell on hover and press (default false for cards). */
-  swell?: boolean
-  /** Pull and spring back under pointer drag (default false for cards). */
-  pull?: boolean
   /** Limit the captured backdrop to a containing surface. */
   backdrop?: string
   /** Exclude moving or text-heavy elements from the captured backdrop. */
@@ -86,7 +82,7 @@ const fallback: Record<GlassMaterial, string> = {
   tinted: '',
 }
 
-export function GlassCard({ children, material = 'clear', tint, blur = BLUR, live = false, swell = false, pull = false, backdrop, except, optics, className = '', style, ...rest }: GlassCardProps) {
+export function GlassCard({ children, material = 'clear', tint, blur = BLUR, live = false, backdrop, except, optics, className = '', style, ...rest }: GlassCardProps) {
   // Rounded unless you bring your own corners: any `rounded-*` class replaces the default
   // (the stylesheet's order, not the class order, would otherwise decide which one wins).
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
@@ -116,7 +112,7 @@ export function GlassCard({ children, material = 'clear', tint, blur = BLUR, liv
   return (
     <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} backdrop={backdrop} except={except} swell={swell} pull={pull} optics={glass} />
+      <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} backdrop={backdrop} except={except} swell={false} optics={glass} />
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />
       {children}
