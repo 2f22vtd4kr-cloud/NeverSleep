@@ -51,21 +51,25 @@ function insightEvent(event: CanonicalEvent, verifiedAt: string): InsightEvent {
 /** Pure projection over the bounded seven-day research queue; only verified pipeline records count. */
 export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Omit<IntelligenceStats, "storeStatus"> {
   const startsAt = new Date(now.getTime() - INTELLIGENCE_WINDOW_MS);
-  const valid = rows.flatMap((row) => {
-    const verifiedAt = iso(row.verified_at);
-    const timestamp = Date.parse(verifiedAt);
-    if (!Number.isFinite(timestamp) || timestamp < startsAt.getTime() || timestamp > now.getTime()) return [];
+  const unique = new Map<string, { event: CanonicalEvent; verifiedAt: string }>();
+  for (const row of rows) {
+    const timestamp = row.verified_at instanceof Date ? row.verified_at.getTime() : Date.parse(row.verified_at);
+    if (!Number.isFinite(timestamp) || timestamp < startsAt.getTime() || timestamp > now.getTime()) continue;
     const event = asQueueEvent(row.payload);
-    return event ? [{ event, verifiedAt }] : [];
-  });
-
-  valid.sort((a, b) => Date.parse(b.verifiedAt) - Date.parse(a.verifiedAt));
+    if (!event) continue;
+    const verifiedAt = new Date(timestamp).toISOString();
+    const previous = unique.get(event.id);
+    if (!previous || Date.parse(verifiedAt) > Date.parse(previous.verifiedAt)) unique.set(event.id, { event, verifiedAt });
+  }
+  const valid = [...unique.values()].sort((a, b) => Date.parse(b.verifiedAt) - Date.parse(a.verifiedAt));
   const themes = new Map<CanonicalEventType, number>();
   for (const item of valid) themes.set(item.event.eventType, (themes.get(item.event.eventType) ?? 0) + 1);
   const hottest = [...themes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const hottestTheme = hottest ? {
     eventType: hottest[0], label: THEME_LABELS[hottest[0]], count: hottest[1],
     sharePercent: Math.round((hottest[1] / valid.length) * 100),
+    events: valid.filter(({ event }) => event.eventType === hottest[0]).slice(0, 12)
+      .map(({ event, verifiedAt }) => insightEvent(event, verifiedAt)),
   } : null;
 
   // Never compare raw amounts across currencies. Prefer USD when present; otherwise
