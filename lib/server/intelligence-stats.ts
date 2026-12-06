@@ -28,6 +28,7 @@ function asQueueEvent(payload: unknown): CanonicalEvent | null {
   if (!value || typeof value !== "object" || !("event" in value)) return null;
   const parsed = parseCanonicalEvent(value.event);
   if (!parsed.success || parsed.event.origin !== "pipeline") return null;
+  if (parsed.event.evidenceStatus === "unverified") return null;
   if (parsed.event.sources.some((source) => source.sourceType === "fixture")) return null;
   return parsed.event;
 }
