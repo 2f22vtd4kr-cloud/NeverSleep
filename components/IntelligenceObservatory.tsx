@@ -62,11 +62,11 @@ export function IntelligenceObservatory() {
         detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : "This signal appears when accepted research events are available in the last 24 hours. The current research queue is empty or unavailable.",
       },
       {
-        id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest comparable deal",
+        id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
         value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "Not reported",
         note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : "No comparable deal value accepted in 24h",
         icon: DollarSign,
-        detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
+        detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated funding, acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
