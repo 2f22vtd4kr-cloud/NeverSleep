@@ -690,6 +690,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .detail-page-panel .detail-footnote { padding-bottom: 8px; }
   .record-close { width: 44px; height: 44px; background: rgba(255,255,255,0.72); }
 
+  /* Keep the record canvas flush with the actual mobile viewport; do not inherit the centred desktop card width. */
+  .event-record-route {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .detail-page-panel {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+  .detail-page-panel .detail-content { margin: 0; }
+
   .detail-panel[role="dialog"] { /* The quick-look remains a compact, translucent overlay on the globe. */ }
   .scrim { background: rgba(0, 0, 0, 0.12); }
   .detail-scrim { background: rgba(0, 0, 0, 0.08); }
