@@ -91,6 +91,17 @@ export function IntelligenceObservatory() {
     if (!expanded) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const inerted: { element: HTMLElement; wasInert: boolean }[] = [];
+    let active: HTMLElement | null = closeRef.current?.closest<HTMLElement>(".insight-modal") ?? null;
+    while (active && active !== document.body && active.parentElement) {
+      for (const sibling of Array.from(active.parentElement.children)) {
+        if (sibling instanceof HTMLElement && sibling !== active) {
+          inerted.push({ element: sibling, wasInert: sibling.inert });
+          sibling.inert = true;
+        }
+      }
+      active = active.parentElement;
+    }
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { closeExpanded(); return; }
@@ -106,6 +117,7 @@ export function IntelligenceObservatory() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      for (const item of inerted) item.element.inert = item.wasInert;
       document.body.style.overflow = previousOverflow;
     };
   }, [expanded, closeExpanded]);
