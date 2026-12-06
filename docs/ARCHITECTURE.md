@@ -25,68 +25,9 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
 - Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
-- Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
-- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. `components/DotGlobeCanvas.tsx` renders a neutral depth-shaded dot Earth; the d3-geo orthographic SVG remains the accessible geographic overlay for borders, round event markers, capital routes and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
-- The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
-
-### Globe renderer — depth-shaded dot Earth
-
-- `DotGlobeCanvas` draws a lightweight, neutral dot Earth in 2D; the orthographic SVG layer retains geography, keyboard-operable round event markers, clusters, capital routes and event selection. Both layers share `GlobePanel` view state and the measured frame.
-- Dot alpha and size vary with hemisphere depth: the far limb recedes while front-facing dots remain crisp. No day/night texture, solar terminator, external image download, or solar-time palette is used.
-- The interface uses restrained translucent glass with quiet borders, highlights and soft neutral shadows. The globe remains the main visual; panels must preserve contrast and avoid obscuring its context.
-- Mobile event selection opens a modal quick-look dialog above a low-opacity scrim. The map stays visible behind the glass. The dialog contains basic context and links to `/events/[id]` for the full demo record.
-- Full record routes use the same `ActivityEvent` fixture and preserve the explicit demo/source caveats. Unknown event IDs return not found.
-- Arrival and route motion respect reduced-motion preferences. Static demo fixtures are not presented as a live feed.
-
-
-## 3. Canonical event contract
-
-The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The production contract should evolve into a versioned schema with at least:
-
-- `id`: stable event identifier.
-- `schemaVersion`: contract version.
-- `eventType`: funding, acquisition, commercial_deal, partnership, launch, public_market, or other supported taxonomy.
-- `title`, `summary`: concise display text.
-- `entities[]`: canonical entities with roles (issuer, investor, buyer, seller, partner, customer).
-- `amount`: nullable numeric value, ISO currency, amount type (disclosed, estimated, undisclosed).
-- `location`: nullable country/region/city and optional coordinates with provenance.
-- `occurredAt`, `detectedAt`, `publishedAt`: distinct timestamps.
-- `evidenceStatus`: unverified, reported, corroborated, or confirmed; define criteria before use.
-- `confidence`: calibrated score plus explanation; never a substitute for evidence status.
-- `sources[]`: canonical URL, publisher/account, publication time, retrieved time, source type, relevant excerpt/hash where legally permitted.
-- `claims[]`: individually attributable claims and supporting/contradicting evidence.
-- `firstSeenAt`, `expiresAt`: live-window timestamps.
-- `dedupeKey`: normalized key for grouping reports about one event.
-
-The versioned production contract is now implemented as **schema version 1** in `lib/event-schema.ts` using Zod 4. The prototype contract remains `ActivityEvent` in `lib/demo-data.ts`; `lib/event-adapter.ts` is the explicit conversion boundary. Existing UI components continue to consume `ActivityEvent` unchanged, and the page still renders static demo fixtures until a later API phase deliberately wires in canonical events.
-
-Schema v1 details:
-
-- Event taxonomy: funding, acquisition, commercial deal, partnership, launch, public market, and other. `PRIMARY_ROLES` defines which entity role identifies the event's principal company; the adapter uses this mapping.
-- Entity records carry a nullable resolved `entityId`, display name, and semantic role (issuer, investor, buyer, seller, target, partner, customer, supplier, subject).
-- Amount is either `null` (unknown) or a typed object: disclosed, estimated (with estimate source), or undisclosed. Currency is checked against the runtime ICU currency registry via `Intl.supportedValuesOf("currency")`.
-- Location is nullable. Known geography can have nullable country/region/city/market and nullable coordinates with precision and provenance.
-- `occurredAt`, `publishedAt`, and `detectedAt` are separate. `firstSeenAt` and `expiresAt` define a positive live window no longer than `LIVE_WINDOW_MS` (60 seconds).
-- Evidence status is unverified, reported, corroborated, or confirmed. Schema v1 enforces structural minimums: at least one source for unverified; a non-social source for reported; two distinct publishers for corroborated; and a primary source type for confirmed. These checks do not prove source independence or claim truth. Phase 12 owns substantive evidence evaluation.
-- Confidence is a 0–1 score with rationale, separate from evidence status. Sources and claims retain attribution and supporting/contradicting source IDs. Fixture-only source, coordinate, and analysis provenance cannot be mixed into pipeline events.
-- Every nullable/unknown field must be present as explicit `null`; objects are strict and reject unexpected keys. `parseCanonicalEvent` and `parseCanonicalEventJson` return structured issues with field paths, including malformed JSON, rather than throwing.
-
-`deriveDedupeKey` builds a deterministic v1 key from event type, sorted role/name pairs, and the UTC occurrence date (or `undated`). Validation requires the supplied key to equal the derived key. Names are Unicode-normalized and case/diacritic-folded, but this is not entity resolution: aliases and fuzzy matching are deferred to Phases 8 and 14.
-
-The adapter maps supported canonical types to the existing UI categories. It skips records with no coordinates or unsupported UI event types instead of inventing map positions/categories; unknown amount, counterparty, market, and analysis values receive explicit labels. It maps `corroborated` down to the UI's `reported` status rather than overstating evidence. The adapter is intentionally not wired into the page in Phase 3.
-
-## 4. Agent architecture
-
-Use role-specialized workers, not a swarm of unconstrained agents.
-
-Suggested logical roles:
-- **Source monitors:** one adapter per source family (official company/investor newsrooms, regulatory/filings sources, reputable business media, permitted public X accounts/RSS).
-- **Classifier/extractor:** maps raw signals to candidate events and structured claims.
-- **Entity resolver:** resolves aliases, company identities, people, locations, and counterparties.
-- **Evidence evaluator:** checks whether independent sources support the same claims and records contradictions.
-- **Publisher:** validates the event schema and sends accepted records to the event bus.
-
-A lightweight orchestration service schedules workers, applies budgets/rate limits, retries transient failures, and records health. Models are replaceable behind a provider interface. Groq free-tier model availability, rate limits, context limits, and terms can change; never hard-code an assumption that a particular 20B model or free quota will remain available. Make model/provider selection configurable.
+- Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, 
+…[1 chars truncated — re-run with head/grep/tail for full output]…
+s/rate limits, retries transient failures, and records health. Models are replaceable behind a provider interface. Groq free-tier model availability, rate limits, context limits, and terms can change; never hard-code an assumption that a particular 20B model or free quota will remain available. Make model/provider selection configurable.
 
 ## 5. Data flow and infrastructure
 
@@ -213,3 +154,14 @@ The source registry does not change the canonical event contract. Individual can
 - The dashboard still uses labelled demo fixtures. It does not yet consume `/api/events`; realtime client delivery is also pending. Never describe the fixtures as live research.
 - `GET /api/research-status` is a read-only operator endpoint protected by a separate `RESEARCH_MONITOR_SECRET` bearer token. It returns at most five recent run counters, flags a running record older than ten minutes, and aggregates queue statuses. It does not expose source details or error text, execute a run, verify cleanup, prove scheduler activity, or test model billing. Missing secrets fail closed. If `RESEARCH_MONITOR_SECRET` and `CRON_SECRET` match, both monitoring and cleanup fail closed; rotate the secrets to distinct values and restore a working cleanup schedule before ingesting data.
 - Verification entry points: `tests/event-store.test.ts` covers atomicity and expiry with injected clients; `tests/postgres-db.integration.test.ts` is opt-in with `RUN_POSTGRES_INTEGRATION=1` and checks concurrent deduplication and expiry against Neon.
+
+
+## 13. Intelligence Observatory
+
+- The homepage's Intelligence Observatory is a secondary insight layer beneath the globe. It must never compete with the geographic surface or imply an investment recommendation.
+- `GET /api/intelligence-stats` reads only the existing `research_queue` records whose `verified_at` falls within the last 24 hours and whose nested canonical event validates as `origin: "pipeline"` with no fixture sources. It does not fall back to `DEMO_EVENTS` or the 60-second `active_events` table.
+- The current schema measures event categories, not industry/sector topics. The hottest signal is therefore labelled as the most active event category.
+- Largest deal compares acquisition and commercial-deal amounts only. It prefers USD records; if none exist, it compares amounts only when every eligible record shares one currency. It does not invent FX rates. Estimated amounts remain labelled estimated.
+- The outlier signal is a deterministic rarity cue (least frequent event category), shown only with at least four verified events and two categories. It is not an AI-generated subjective score.
+- Founder age is not collected in schema v1 and must display as unavailable. Never infer age from names, photos, profiles, or model guesswork. Any future age field requires a permitted source, claim-level attribution, and privacy review.
+- The client refreshes at a bounded 60-second interval, avoids background polling, and uses the existing Liquid Glass `GlassCard` implementation. Pointer dragging is presentation-only; it must not change metric values or trigger expensive live document snapshots. Reduced-motion users do not receive release/impulse animation. Expanded insight details remain on the homepage and support Escape, focus containment, and focus restoration.
