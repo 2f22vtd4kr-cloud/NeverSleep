@@ -86,11 +86,9 @@ try {
   await desktop.mouse.down();
   await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
   await desktop.mouse.up();
-  const neighbours = desktop.locator(".insight-card-shell.is-impulsed");
   await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
   const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
   console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
-  assert.equal(await neighbours.count(), 3, "a deliberate glass release should impulse the three neighbouring widgets");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -177,9 +175,7 @@ try {
     type: "touchMove", touchPoints: [{ id: 1, x: touchX + 34, y: touchY + 6, radiusX: 4, radiusY: 4, force: 1 }],
   });
   await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
   await mobile.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
-  assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
   await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
   await touchSession.detach();
 
