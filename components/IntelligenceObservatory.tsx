@@ -265,7 +265,7 @@ export function IntelligenceObservatory() {
     </div>
     <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
     {selected && <div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
-      <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory-grid" blur={8} tint={0.72} optics={{ shadow: 0, refraction: 0.48, dispersion: 0, light: 0.45 }}>
+      <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory-grid" blur={8} tint={0.72} optics={{ shadow: 0, refraction: 0.48, dispersion: 0, light: 0.45, dark: { tintColor: "#f8fbff", tint: 0.72, borderColor: "#ffffff", borderAlpha: 0.82, outlineColor: "#1d2b3a", outlineAlpha: 0.06 } }}>
         <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
         <div className="insight-modal-symbol">{(() => { const Icon = selected.icon; return <Icon size={22} />; })()}</div>
         <h3 id="insight-modal-title">{selected.title}</h3>
