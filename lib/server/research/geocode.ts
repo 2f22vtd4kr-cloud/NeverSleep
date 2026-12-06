@@ -1,9 +1,10 @@
 import type { ExtractedEvent } from "./extract.ts";
 
 /**
- * Fills missing headquarters coordinates from the model's stated city/country using
- * the Open-Meteo geocoding API (GeoNames data, no key). The place name still comes
- * from the model, so provenance stays "geocoded" and the location claim stays model-attributed.
+ * Resolves headquarters coordinates from the model's stated city/country using
+ * the Open-Meteo geocoding API (GeoNames data, no key). Model-supplied coordinates
+ * are never trusted; if lookup fails, coordinates stay unknown. The place name still
+ * comes from the model, so the location claim stays model-attributed.
  */
 
 interface GeoResult { latitude: number; longitude: number; country_code?: string; feature_code?: string; admin1?: string }
@@ -31,7 +32,6 @@ const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
 
 export async function fillCoordinates(candidate: ExtractedEvent): Promise<ExtractedEvent> {
   const hq = candidate.headquarters;
-  if (hq.latitude !== null && hq.longitude !== null) return candidate;
   const code = hq.countryCode && /^[A-Za-z]{2}$/.test(hq.countryCode) ? hq.countryCode.toUpperCase() : null;
   let found: GeoResult | null = null;
   let cityKnown = false;
@@ -47,7 +47,9 @@ export async function fillCoordinates(candidate: ExtractedEvent): Promise<Extrac
       found = results;
     }
   }
-  if (!found) return candidate;
+  if (!found) {
+    return { ...candidate, headquarters: { ...hq, latitude: null, longitude: null } };
+  }
   return {
     ...candidate,
     headquarters: {

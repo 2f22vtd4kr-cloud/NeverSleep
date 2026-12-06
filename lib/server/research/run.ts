@@ -116,6 +116,9 @@ export async function runResearch(options: {
     if (feeds.length === 0) throw new Error("No approved source feeds are enabled in the source registry");
     summary.sourcesPolled = feeds.length;
     summary.sourcesFailed = feeds.filter((feed) => !feed.ok).map((feed) => ({ feedId: feed.feedId, error: feed.error ?? "unknown" }));
+    if (feeds.every((feed) => !feed.ok)) {
+      throw new Error("All approved source feeds failed");
+    }
     const all = feeds.flatMap((feed) => feed.items);
     summary.itemsFetched = all.length;
     log("research.collected", { items: all.length, failed: summary.sourcesFailed });

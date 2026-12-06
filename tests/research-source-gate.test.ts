@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { SOURCE_REGISTRY } from "../lib/source-registry-data.ts";
 import { collectAll, looksLikeBusinessEvent, type FeedDefinition, type FeedResult, type SourceItem } from "../lib/server/research/sources.ts";
 import { runResearch } from "../lib/server/research/run.ts";
+import { fillCoordinates } from "../lib/server/research/geocode.ts";
 
 const secFeed: FeedDefinition = {
   id: "sec-8k",
@@ -139,4 +140,46 @@ test("an invalid source registry fails closed", async () => {
 
   assert.deepEqual(results, []);
   assert.equal(calls, 0);
+});
+
+test("a research run fails when every approved source feed fails", async () => {
+  const pool = {
+    async query(sql: string) {
+      if (sql.includes("INSERT INTO research_runs")) return { rows: [{ id: "9" }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    },
+  };
+  const summary = await runResearch({
+    pool: pool as never,
+    force: true,
+    now: () => new Date("2026-12-05T12:00:01.000Z"),
+    collect: async () => [{ feedId: "sec-8k", ok: false, items: [], error: "HTTP 503", ms: 1 }],
+  });
+
+  assert.equal(summary?.status, "failed");
+  assert.equal(summary?.sourcesFailed.length, 1);
+  assert.equal(summary?.error, "All approved source feeds failed");
+});
+
+test("model coordinates are replaced by geocoder results or cleared on lookup failure", async () => {
+  const candidate: Parameters<typeof fillCoordinates>[0] = {
+    itemIndexes: [0], eventType: "funding", title: "Example raises funding", summary: "Example raised funding.",
+    entities: [{ name: "Example", role: "issuer" }], amountKind: "unknown", amountValue: null, amountCurrency: null,
+    headquarters: { city: "Audit Test City", region: null, countryCode: "US", market: null, latitude: 12, longitude: 34 },
+    analysis: "Test", confidence: 0.8,
+  };
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => Response.json({ results: [{ latitude: 37.7749, longitude: -122.4194, country_code: "US" }] })) as typeof fetch;
+    const resolved = await fillCoordinates(candidate);
+    assert.equal(resolved.headquarters.latitude, 37.7749);
+    assert.equal(resolved.headquarters.longitude, -122.4194);
+
+    globalThis.fetch = (async () => Response.json({})) as typeof fetch;
+    const unresolved = await fillCoordinates({ ...candidate, headquarters: { ...candidate.headquarters, city: "No Such Audit City" } });
+    assert.equal(unresolved.headquarters.latitude, null);
+    assert.equal(unresolved.headquarters.longitude, null);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
