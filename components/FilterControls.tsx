@@ -2,6 +2,7 @@
 
 import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ChevronDown, Filter, Search, X } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { CATEGORY_FILTER_OPTIONS, CATEGORY_META, type CategoryFilter } from "@/lib/event-format";
 
 /** Stable id so callers can return focus to the search field (e.g. after resetting filters). */
@@ -30,11 +31,16 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
       <div className="search-field"><Search size={16} aria-hidden="true" />
         <input id={SEARCH_INPUT_ID} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} onKeyDown={onSearchKeyDown}
           placeholder="Search activity" aria-label="Search demo activity" autoComplete="off" spellCheck={false} />
-        {query && <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}</div>
-      <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
-        <Filter size={16} aria-hidden="true" /> Filter
-        {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
-        <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
+        {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
+          <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
+        </GlassButton>}</div>
+      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42} className="glass-control">
+        <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
+          <Filter size={16} aria-hidden="true" /> Filter
+          {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
+          <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" />
+        </button>
+      </GlassButton>
     </div>
     <div id={optionsId} className="filter-options" role="group" aria-label="Filter by event type" hidden={!optionsOpen}>{CATEGORY_FILTER_OPTIONS.map((item) =>
       <button key={item.value} className={category === item.value ? "active" : ""} onClick={() => onCategoryChange(item.value)} aria-pressed={category === item.value}>

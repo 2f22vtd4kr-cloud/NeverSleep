@@ -50,7 +50,7 @@ npm run build
 
 ## Design direction
 
-The interface is a quiet, precise geographic instrument: a lightweight dot-matrix Earth, cool-neutral glass surfaces, restrained depth shading, and a single muted-blue selection accent. The globe is the primary spatial surface; the compact activity feed and event details support it without obscuring the map. Mobile marker selection opens a translucent quick-look dialog over the globe, with a separate route for the full fixture record.
+The interface is a quiet, precise geographic instrument: a lightweight dot-matrix Earth inside a neutral-white glass window, with pale smoky-blue atmosphere outside the map pane. A watercolor-blue iris is echoed by map markers and routes. The globe remains primary; the compact activity feed and event details support it without obscuring the map. Mobile marker selection opens a refractive quick-look over the globe, with a separate route for the full fixture record.
 
 See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI changes.
 
