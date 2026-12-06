@@ -60,10 +60,10 @@ export function IntelligenceObservatory() {
         value: theme ? theme.label : "Awaiting verified activity",
         note: theme ? `${theme.count} verified ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : "No verified events in this window",
         icon: Flame, accent: true,
-        detail: theme ? `${theme.label} is the most frequently observed event category in the verified 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : "This signal appears when verified research events are available in the last 24 hours. The current research queue is empty or unavailable.",
+        detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : "This signal appears when accepted research events are available in the last 24 hours. The current research queue is empty or unavailable.",
       },
       {
-        id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest disclosed deal",
+        id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest comparable deal",
         value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "Not reported",
         note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : "No comparable deal value verified in 24h",
         icon: DollarSign,
@@ -74,7 +74,7 @@ export function IntelligenceObservatory() {
         value: unusual ? unusual.title : "No outlier detected",
         note: unusual ? unusual.label : "Needs more verified events to compare",
         icon: Compass,
-        detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent verified event category in the current window. No category can be called unusual until there is enough evidence to compare.",
+        detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
       },
       {
         id: "founder", eyebrow: "PEOPLE & FOUNDERS", title: "Youngest verified founder",
@@ -168,7 +168,7 @@ export function IntelligenceObservatory() {
     <div className="observatory-heading">
       <div><div className="observatory-kicker"><span className="observatory-live-dot" /> INTELLIGENCE OBSERVATORY</div>
         <h2 id="observatory-title">Signals worth a closer look<span className="observatory-period">24H</span></h2>
-        <p>Four focused indicators from the verified event stream.</p>
+        <p>Four focused indicators from the accepted event stream.</p>
       </div>
       <div className="observatory-status"><span>{countLabel}</span><button type="button" onClick={() => void mutate()} aria-label="Refresh intelligence statistics" title="Refresh"><Clock3 size={15} /></button></div>
     </div>
@@ -202,9 +202,11 @@ export function IntelligenceObservatory() {
         <h3 id="insight-modal-title">{selected.title}</h3>
         <div className="insight-modal-value">{selected.value}</div>
         <p>{selected.detail}</p>
+        {selected.id === "deal" && data?.largestDeal && <div className="insight-evidence">Evidence status: {data.largestDeal.evidenceStatus}</div>}
+        {selected.id === "unusual" && data?.unusualSignal && <div className="insight-evidence">Evidence status: {data.unusualSignal.evidenceStatus}</div>}
         {selected.id === "deal" && data?.largestDeal?.source && <a className="insight-source" href={data.largestDeal.source.url} target="_blank" rel="noreferrer">Source: {data.largestDeal.source.publisher}<ExternalLink size={14} /></a>}
         {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
-        <div className="insight-modal-foot"><span><Info size={14} /> Verified records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
+        <div className="insight-modal-foot"><span><Info size={14} /> Accepted pipeline records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
       </GlassCard>
     </div>}
   </section>;
