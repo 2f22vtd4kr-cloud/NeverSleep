@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
-import { GlassCard } from "@/components/liquid-glass/glass-card";
+import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
 import type { IntelligenceStats } from "@/lib/intelligence-stats";
 
 const fetcher = async (url: string): Promise<IntelligenceStats> => {
@@ -186,20 +186,20 @@ export function IntelligenceObservatory() {
             "--impulse-rotation": `${Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) * Math.min(0.5, Math.abs(impulse.x) * 0.015)}deg`,
           } as React.CSSProperties : undefined}
           onPointerDown={(event) => beginDrag(widget.id, event)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
-          <GlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
+          <ObservatoryGlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
           <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
           <p className="insight-note">{error ? "Could not refresh · showing last available data" : widget.note}</p>
           <button className="insight-open" type="button" onClick={() => openExpanded(widget.id)} aria-label={`Open ${widget.title} details`}><span>Explore signal</span><ArrowUpRight size={16} /></button>
           {impulse && !reducedMotion.current && <span key={impulse.key} className="insight-impulse" aria-hidden="true" style={{ "--impulse-x": `${impulse.x}px`, "--impulse-y": `${impulse.y}px` } as React.CSSProperties} />}
-          </GlassCard>
+          </ObservatoryGlassCard>
         </div>;
       })}
     </div>
     <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
     {selected && <div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
-      <GlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory" blur={8} tint={0.84} optics={{ shadow: 0, refraction: 0.4, dispersion: 0, light: 0.45 }}>
+      <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory" blur={8} tint={0.84} optics={{ shadow: 0, refraction: 0.4, dispersion: 0, light: 0.45 }}>
         <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
         <div className="insight-modal-symbol">{(() => { const Icon = selected.icon; return <Icon size={22} />; })()}</div>
         <h3 id="insight-modal-title">{selected.title}</h3>
@@ -226,7 +226,7 @@ export function IntelligenceObservatory() {
         {selected.id === "deal" && data?.largestDeal?.source && <a className="insight-source" href={data.largestDeal.source.url} target="_blank" rel="noreferrer">Source: {data.largestDeal.source.publisher}<ExternalLink size={14} /></a>}
         {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
         <div className="insight-modal-foot"><span><Info size={14} /> Accepted pipeline records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
-      </GlassCard>
+      </ObservatoryGlassCard>
     </div>}
   </section>;
 }
