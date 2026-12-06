@@ -65,3 +65,20 @@ test("rarity insight waits for a meaningful comparison sample", () => {
   assert.equal(stats.unusualSignal?.eventType, "acquisition");
   assert.equal(buildIntelligenceStats([{ verified_at: now.toISOString(), payload: payload(records[0]) }], now).unusualSignal, null);
 });
+
+
+test("underlying category events retain attribution and duplicate queue rows count once", () => {
+  const now = new Date("2026-12-02T12:00:30.000Z");
+  const event = pipelineRecord({ id: "evt-stats-dedupe", eventType: "funding" });
+  const stats = buildIntelligenceStats([
+    { verified_at: "2026-12-02T11:58:00.000Z", payload: payload(event) },
+    { verified_at: "2026-12-02T11:59:00.000Z", payload: payload(event) },
+    { verified_at: "not-a-date", payload: payload(pipelineRecord({ id: "evt-invalid-time" })) },
+  ], now);
+  assert.equal(stats.verifiedEventCount, 1);
+  assert.equal(stats.hottestTheme?.events.length, 1);
+  assert.equal(stats.hottestTheme?.events[0].id, "evt-stats-dedupe");
+  assert.ok(Array.isArray(stats.hottestTheme?.events[0].companies));
+  assert.equal(stats.hottestTheme?.events[0].publishedAt, event.publishedAt);
+  assert.equal(stats.lastVerifiedAt, "2026-12-02T11:59:00.000Z");
+});
