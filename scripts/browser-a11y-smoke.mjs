@@ -38,6 +38,11 @@ try {
   await noHorizontalOverflow(desktop, "desktop default");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
+  for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await desktop.setViewportSize({ width, height });
+    await noHorizontalOverflow(desktop, `desktop ${width}x${height}`);
+  }
+  await desktop.setViewportSize({ width: 1440, height: 900 });
 
   // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
   const insightButton = desktop.getByRole("button", { name: "Open Most active event category details" });
@@ -50,7 +55,7 @@ try {
     "the Observatory background must be inert while its dialog is open");
   await noHorizontalOverflow(desktop, "desktop Observatory dialog");
   await audit(desktop, "desktop Observatory dialog");
-  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: true });
+  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
   await desktop.keyboard.press("Escape");
   await insightDialog.waitFor({ state: "detached" });
   await desktop.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
@@ -96,7 +101,14 @@ try {
     "the closed activity view must be inert");
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
-  await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: false });
+  for (const width of [320, 360, 375, 393, 430]) {
+    await mobile.setViewportSize({ width, height: 844 });
+    await noHorizontalOverflow(mobile, `mobile ${width}x844`);
+  }
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
   // Touch users can open, inspect and dismiss the Observatory without navigating away.
   const mobileInsightButton = mobile.getByRole("button", { name: "Open Most active event category details" });
@@ -109,7 +121,7 @@ try {
     "mobile Observatory dialogs must isolate the background");
   await noHorizontalOverflow(mobile, "mobile Observatory dialog");
   await audit(mobile, "mobile Observatory dialog");
-  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
   await mobile.keyboard.press("Escape");
   await mobileInsightDialog.waitFor({ state: "detached" });
   await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
@@ -131,7 +143,7 @@ try {
   const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
   await touchNeighbours.first().waitFor({ state: "attached" });
   assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
-  await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
   await touchSession.detach();
 
   const feedToggle = mobile.locator(".mobile-feed-toggle");
@@ -173,7 +185,7 @@ try {
   assert.equal(await detailClose.evaluate((node) => document.activeElement === node), true,
     "Tab from the last mobile detail control must wrap to the first control");
   await audit(mobile, "mobile detail dialog");
-  await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: false });
   await mobile.keyboard.press("Escape");
   assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
     "closing details opened from the feed should restore focus to the mobile feed toggle");
