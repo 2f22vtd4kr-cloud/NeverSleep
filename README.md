@@ -6,7 +6,7 @@ Never Sleep is a visual intelligence platform for discovering business activity:
 
 The interface is centered on a geographic activity surface, a compact event feed, and event details revealed on demand. The long-term product vision includes bounded AI research workers monitoring permitted public sources, corroborating discoveries, and turning them into structured events.
 
-> **Current status:** the canonical event API and Neon Postgres event store are implemented, along with a bounded RSS/Atom collector, source-grounding checks, and a research queue. SEC EDGAR 8-K is the only operator-approved source; it retains metadata only for at most seven days and never stores full filings. The SEC feed's filing categories alone do not establish the facts of a deal and cannot verify an event. Extraction defaults to `openai/gpt-6.1-terra` via Vercel AI Gateway; this is a separate model call, not the current v0 chat session. A bounded extraction attempt was blocked by Gateway's billing prerequisite. The currently connected Neon database has no application tables; migration and retention setup remain outstanding. Collection is manually triggered; no recurring research schedule is configured. The dashboard continues to show clearly labelled static fixtures and does not consume the live API.
+> **Current status:** the canonical event API and Neon Postgres event store are implemented, along with a bounded RSS/Atom collector, source-grounding checks, and a research queue. SEC EDGAR 8-K is the only operator-approved source; it retains metadata only for at most seven days and never stores full filings. The SEC feed's filing categories alone do not establish the facts of a deal and cannot verify an event. Extraction defaults to `openai/gpt-6.1-terra` via Vercel AI Gateway; this is a separate model call, not the current v0 chat session. A bounded extraction attempt was blocked by Gateway's billing prerequisite. The connected Neon database has the application tables, but cleanup is not yet operational: the current every-minute cron is incompatible with the project's Vercel Hobby plan, and its secret is not configured. Collection is manually triggered; no recurring research schedule is configured. The dashboard continues to show clearly labelled static fixtures and does not consume the live API.
 
 ## Product principles
 
@@ -42,7 +42,8 @@ npm run build
 - `tests/` — unit tests for `lib/` modules.
 - `docs/ARCHITECTURE.md` — stable system boundaries and contracts.
 - `docs/SOURCE_INVENTORY.md` and `docs/INGESTION_POLICY.md` — researched source candidates and the rules that must be satisfied before any source is enabled.
-- `GET /api/events` and `GET /api/health` — read-only, canonical-schema API and liveness/readiness endpoints. Both are uncached and use Neon Postgres via the server-only `DATABASE_URL`; event delivery remains empty/not-ready while no approved sources are enabled.
+- `GET /api/events` and `GET /api/health` — uncached canonical-event API and basic liveness/readiness endpoints using server-only `DATABASE_URL`. Readiness does not verify model billing, cleanup execution, evidence quality, or a research schedule.
+- `GET /api/research-status` — read-only aggregate run and queue monitoring, protected by a separate server-only `RESEARCH_MONITOR_SECRET` bearer token; returns 503 when that secret is absent. This endpoint does not run research or send alerts.
 - Globe geography uses Visionscarto World Atlas (Natural Earth-derived, BSD-3-Clause), with UN-style boundaries including Crimea within Ukraine.
 - `docs/DESIGN_DIRECTION.md` — mandatory visual and interaction direction.
 - `docs/IMPLEMENTATION_PLAN.md` — sequential implementation roadmap.
