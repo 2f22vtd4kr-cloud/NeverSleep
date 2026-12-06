@@ -5,6 +5,8 @@ export type InsightEvent = {
   id: string;
   title: string;
   summary: string;
+  companies: string[];
+  publishedAt: string | null;
   eventType: CanonicalEventType;
   evidenceStatus: "reported" | "corroborated" | "confirmed" | "unverified";
   verifiedAt: string;
@@ -17,7 +19,7 @@ export interface IntelligenceStats {
   storeStatus: "available" | "not_configured" | "unavailable";
   verifiedEventCount: number;
   lastVerifiedAt: string | null;
-  hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number } | null;
+  hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number; events: InsightEvent[] } | null;
   largestDeal: (InsightEvent & { amount: number; currency: string; amountKind: "disclosed" | "estimated" }) | null;
   unusualSignal: (InsightEvent & { label: string }) | null;
   founderAge: { status: "not_collected"; explanation: string };
