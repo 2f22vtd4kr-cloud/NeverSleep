@@ -591,6 +591,8 @@ Handoff:
 - Remaining findings/limits: public read routes have no rate limiting or abuse controls; no successful AI extraction was possible to verify in this pass (the existing Phase 11 handoff notes Gateway billing blocked inference); the UI still displays labelled fixtures rather than the live API. These are not claimed as resolved. Next step: design a serverless-safe shared rate limiter and operational alerting/load coverage for Phase 16, then repeat an end-to-end research run once Gateway inference is available. Keep Phase 16 partial until its acceptance criteria are met.
 - UI follow-up (2026-12-06): assigned four coordinated blue tones to category markers in the globe, feed, filters and map key while preserving round marker shapes. Removed shadows from globe controls, the mobile Activity control, selected feed rows, and the quick-look action; selected feed rows now use a subtle outline. Lint, typecheck, tests, and browser preview verification passed.
 
+- Operations follow-up (2026-12-06): replaced the unsupported one-minute Vercel Cron configuration with a 15-minute Vercel Schedule path target (`GET`), preserving Vercel's `CRON_SECRET` bearer header and supporting Hobby's minimum interval. Hobby schedule delivery can jitter by up to 15 minutes; cleanup remains best-effort. The new schedule requires deployment and a successful execution record before it is considered operational. `RESEARCH_MONITOR_SECRET` and `CRON_SECRET` must be distinct; handlers fail closed when either is missing or both match. AI Gateway billing and a permitted substantive research source remain unresolved; the dashboard remains fixture-backed.
+
 ---
 
 ## Cross-phase decision log
