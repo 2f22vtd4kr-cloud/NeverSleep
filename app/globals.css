@@ -97,7 +97,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   object-fit: contain; opacity: 0;
   transition: opacity 700ms var(--ease);
 }
-.wordmark-image-mark { top: 5px; left: 0; width: 28px; height: 28px; object-fit: contain; object-position: center; clip-path: inset(0 0 5% 0); }
+.wordmark-image-mark { top: 5px; left: 0; width: 28px; height: 28px; object-fit: contain; object-position: center; clip-path: polygon(0 0, 100% 0, 100% 91%, 72% 91%, 72% 100%, 0 100%); }
 .wordmark-visual.is-mark .wordmark-image-mark,
 .wordmark-visual.is-wordmark .wordmark-image-wordmark { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
