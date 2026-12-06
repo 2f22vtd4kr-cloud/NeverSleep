@@ -11,11 +11,13 @@ test("intelligence statistics count only verified pipeline events inside the las
   const acquisition = pipelineRecord({ id: "evt-stats-acquisition", eventType: "acquisition", entities: [{ entityId: null, name: "Buyer Co", role: "buyer" }, { entityId: null, name: "Target Co", role: "target" }] });
   const outside = pipelineRecord({ id: "evt-stats-old", detectedAt: "2026-11-30T00:00:00.000Z" });
   const fixture = { ...pipelineRecord({ id: "evt-stats-fixture" }), origin: "demo_fixture" };
+  const unverified = { ...pipelineRecord({ id: "evt-stats-unverified" }), evidenceStatus: "unverified" };
   const stats = buildIntelligenceStats([
     { verified_at: "2026-12-02T11:59:00.000Z", payload: payload(funding) },
     { verified_at: "2026-12-02T11:58:00.000Z", payload: payload(acquisition) },
     { verified_at: "2026-11-30T11:59:00.000Z", payload: payload(outside) },
     { verified_at: "2026-12-02T11:57:00.000Z", payload: payload(fixture) },
+    { verified_at: "2026-12-02T11:56:00.000Z", payload: payload(unverified) },
   ], now);
   assert.equal(stats.verifiedEventCount, 2);
   assert.equal(stats.hottestTheme?.count, 1);
