@@ -441,7 +441,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 @media (max-width: 1160px) {
   .workspace, .has-detail .workspace { grid-template-columns: 288px minmax(0, 1fr); }
-  .detail-panel {
+  .detail-panel:not(.detail-page-panel) {
     position: fixed; z-index: 30; top: calc(var(--topbar-height) + 8px); right: 20px; bottom: 20px;
     width: min(348px, 44vw); padding: 12px 12px 0;
     border-radius: var(--radius-panel); box-shadow: var(--shadow-floating), 0 0 0 1px var(--line);
@@ -481,6 +481,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
   }
   .detail-page-panel {
+    position: relative;
+    top: auto; right: auto; bottom: auto; left: auto;
     width: 100%;
     height: calc(100svh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));
     min-height: 0;
