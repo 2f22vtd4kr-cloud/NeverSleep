@@ -12,8 +12,8 @@ interface EventRowProps {
 export function EventRow({ event, selected, onSelect }: EventRowProps) {
   return <button className={`event-row ${selected ? "selected" : ""}`} onClick={() => onSelect(event)} aria-pressed={selected} data-event-id={event.id}>
     <span className={`event-symbol symbol-${event.category}`} aria-hidden="true" />
-    <span className="event-main"><span className="event-heading"><strong>{event.company}</strong><time>{event.timeAgo}</time></span>
+    <span className="event-main"><span className="event-heading"><strong>{event.company}</strong></span>
       <span className="event-description">{event.title}</span><span className="event-location">{event.location}<span aria-hidden="true">·</span>{formatCategory(event.category)}</span></span>
-    <span className="event-amount">{event.value}</span><ChevronRight size={15} className="row-chevron" aria-hidden="true" />
+    <span className="event-meta"><time>{event.timeAgo}</time><strong className="event-amount">{event.value}</strong></span><ChevronRight size={15} className="row-chevron" aria-hidden="true" />
   </button>;
 }
