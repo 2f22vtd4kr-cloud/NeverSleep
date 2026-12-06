@@ -627,3 +627,14 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Current taxonomy supports event-category ranking, not industry-sector topic ranking. Founder age remains unavailable because the canonical event schema does not capture it. Outlier ranking is a deterministic rarity cue with minimum sample thresholds.
 - Widgets open in an on-page dialog; cards support bounded pointer drag and a reduced-motion-aware release/neighbor impulse cue. Client refresh is limited to once per minute and pauses when hidden.
 - Local verification: TypeScript, ESLint, all 134 tests (133 passed, 1 opt-in database integration skipped), and production build pass. Playwright checked 320, 360, 375, 390, 393, 430, 1024, 1280, 1440 and 1920 px widths with no horizontal overflow or browser errors; modal open/Escape/focus restoration passed. Drag release propagated to all three neighbouring cards. Full GitHub CI and deployed-environment verification remain pending.
+
+
+### Intelligence Observatory engineering follow-up (2026-12-06)
+
+- Status: partial; implementation is still under CI and has not been merged or production-verified.
+- Audit confirmed the API route's root-relative import, parseCanonicalEvent result contract, exported EventStorePool / getEventPool, loadServerConfig, and the research-queue columns/status values against the existing code and migration.
+- Backend hardening: invalid verification timestamps are ignored; duplicate canonical event IDs are counted once; each hottest-category result now carries up to 12 underlying accepted events with company names, publication dates, evidence status and source attribution.
+- Interaction correction: GlassCard now exposes opt-in swell and pull props while preserving passive behavior by default. Observatory cards opt into the upstream Liquid Glass engine's native rubber-band pull and spring release. The separate neighbour impulse remains bounded and reduced-motion aware.
+- Expanded details: category records are now listed with original source links; deal and unusual-signal views show available parties, publication date and evidence status. The dialog now locks background body scrolling and restores the previous overflow style when closed.
+- Tests added for duplicate queue records and malformed verification timestamps.
+- Pending verification: current head CI, browser interaction/axe results and uploaded screenshots; production database content; live deployment and actual mobile Safari/desktop inspection. Do not mark the feature complete until these are evidenced.
