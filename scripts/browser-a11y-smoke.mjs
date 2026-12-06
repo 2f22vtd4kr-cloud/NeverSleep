@@ -39,6 +39,33 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
 
+  // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
+  const insightButton = desktop.getByRole("button", { name: "Open Most active event category details" });
+  await insightButton.click();
+  const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
+  await insightDialog.waitFor();
+  assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "opening an Observatory dialog must lock background scrolling");
+  assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "the Observatory background must be inert while its dialog is open");
+  await noHorizontalOverflow(desktop, "desktop Observatory dialog");
+  await audit(desktop, "desktop Observatory dialog");
+  await desktop.keyboard.press("Escape");
+  await insightDialog.waitFor({ state: "detached" });
+  await desktop.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
+
+  // Drag only the non-interactive glass surface; the native glass pull releases an impulse to its neighbours.
+  const dragSurface = desktop.locator(".insight-card h3").first();
+  const dragBox = await dragSurface.boundingBox();
+  assert.ok(dragBox, "Observatory drag surface must be measurable");
+  await desktop.mouse.move(dragBox.x + dragBox.width / 2, dragBox.y + dragBox.height / 2);
+  await desktop.mouse.down();
+  await desktop.mouse.move(dragBox.x + dragBox.width / 2 + 36, dragBox.y + dragBox.height / 2 + 12, { steps: 5 });
+  await desktop.mouse.up();
+  const neighbours = desktop.locator(".insight-card-shell.is-impulsed");
+  await neighbours.first().waitFor({ state: "attached" });
+  assert.equal(await neighbours.count(), 3, "a deliberate glass release should impulse the three neighbouring widgets");
+
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
   assert.ok(controlledId, "filter disclosure must identify its controlled panel");
@@ -69,6 +96,21 @@ try {
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
   await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: true });
+
+  // Touch users can open, inspect and dismiss the Observatory without navigating away.
+  const mobileInsightButton = mobile.getByRole("button", { name: "Open Most active event category details" });
+  await mobileInsightButton.tap();
+  const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
+  await mobileInsightDialog.waitFor();
+  assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "mobile Observatory dialogs must lock background scrolling");
+  assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "mobile Observatory dialogs must isolate the background");
+  await noHorizontalOverflow(mobile, "mobile Observatory dialog");
+  await audit(mobile, "mobile Observatory dialog");
+  await mobile.keyboard.press("Escape");
+  await mobileInsightDialog.waitFor({ state: "detached" });
+  await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
 
   const feedToggle = mobile.locator(".mobile-feed-toggle");
   assert.equal(await feedToggle.isVisible(), true, "mobile feed toggle should be visible");
