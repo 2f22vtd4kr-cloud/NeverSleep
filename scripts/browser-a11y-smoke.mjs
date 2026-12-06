@@ -113,7 +113,7 @@ try {
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
-  await mobile.locator(".event-row").first().waitFor();
+  await mobile.locator(".event-row").first().waitFor({ state: "attached" });
   const closedFeed = mobile.locator("#activity-feed");
   assert.equal(await closedFeed.evaluate((node) => getComputedStyle(node).visibility), "hidden",
     "the closed full-screen activity view must be visually hidden");
