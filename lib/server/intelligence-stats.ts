@@ -45,7 +45,7 @@ function iso(value: Date | string): string {
 }
 
 function insightEvent(event: CanonicalEvent, verifiedAt: string): InsightEvent {
-  return { id: event.id, title: event.title, summary: event.summary, eventType: event.eventType, evidenceStatus: event.evidenceStatus, verifiedAt, source: sourceFor(event) };
+  return { id: event.id, title: event.title, summary: event.summary, companies: [...new Set(event.entities.map((entity) => entity.name))], publishedAt: event.publishedAt, eventType: event.eventType, evidenceStatus: event.evidenceStatus, verifiedAt, source: sourceFor(event) };
 }
 
 /** Pure projection over the bounded seven-day research queue; only verified pipeline records count. */
