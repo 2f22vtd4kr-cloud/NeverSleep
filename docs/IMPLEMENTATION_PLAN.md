@@ -624,7 +624,7 @@ Record durable decisions here so new agents do not reopen settled questions with
 
 - Added a data-backed insight layer below the globe, using the existing Liquid Glass `GlassCard` primitive.
 - Added `GET /api/intelligence-stats`, deriving 24-hour counts and comparable deal values from accepted pipeline events in `research_queue`; demo fixtures and active-event TTL records are excluded.
-- Current taxonomy supports event-category ranking, not industry-sector topic ranking. Founder age remains unavailable because the canonical event schema does not capture it. Outlier ranking is a deterministic rarity cue with minimum sample thresholds.
+- Current taxonomy supports event-category ranking, not industry-sector topic ranking. Person age remains unavailable because the canonical event schema does not capture it. Outlier ranking is a deterministic rarity cue with minimum sample thresholds.
 - Widgets open in an on-page dialog; cards support bounded pointer drag and a reduced-motion-aware release/neighbor impulse cue. Client refresh is limited to once per minute and pauses when hidden.
 - Local verification: TypeScript, ESLint, all 134 tests (133 passed, 1 opt-in database integration skipped), and production build pass. Playwright checked 320, 360, 375, 390, 393, 430, 1024, 1280, 1440 and 1920 px widths with no horizontal overflow or browser errors; modal open/Escape/focus restoration passed. Drag release propagated to all three neighbouring cards. Full GitHub CI and deployed-environment verification remain pending.
 
