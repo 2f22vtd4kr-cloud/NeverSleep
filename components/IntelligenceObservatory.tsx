@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState,  } from "react";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
 import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
@@ -35,7 +35,6 @@ export function IntelligenceObservatory() {
   const [impulse, setImpulse] = useState<{ x: number; y: number; key: number; source: WidgetId } | null>(null);
   const drag = useRef<DragState | null>(null);
   const impulseTimer = useRef<number | null>(null);
-  const nativeDragCleanup = useRef<(() => void) | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Listen at window capture level from mount time. The Liquid Glass canvas can
@@ -43,11 +42,21 @@ export function IntelligenceObservatory() {
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const shell = target.closest<HTMLElement>(".insight-card-shell");
-      const id = shell?.dataset.widgetId as WidgetId | undefined;
-      if (!id || target.closest("button, a, input, summary, [data-no-drag]")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const shells = [...document.querySelectorAll<HTMLElement>(".insight-card-shell")];
+      const shell = target?.closest<HTMLElement>(".insight-card-shell") ?? shells.find((node) => {
+        const rect = node.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+      });
+      if (!shell) return;
+      const interactive = [...shell.querySelectorAll<HTMLElement>("button, a, input, summary, [data-no-drag]")].some((node) => {
+        const rect = node.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+      });
+      const id = shell.dataset.widgetId as WidgetId | undefined;
+      if (!id || interactive) return;
       drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
     };
     const onMove = (event: PointerEvent) => {
@@ -88,7 +97,7 @@ export function IntelligenceObservatory() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useRef(false);
 
-  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); nativeDragCleanup.current?.(); }, []);
+  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -171,65 +180,6 @@ export function IntelligenceObservatory() {
       document.body.style.overflow = previousOverflow;
     };
   }, [expanded, closeExpanded]);
-
-  const beginDrag = (id: WidgetId, event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, summary, [data-no-drag]")) return;
-    drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
-    // Track through window capture too: the Liquid Glass canvas can become the pointer target.
-    nativeDragCleanup.current?.();
-    const onNativeMove = (nativeEvent: PointerEvent) => moveDrag(nativeEvent as unknown as ReactPointerEvent<HTMLElement>);
-    const onNativeEnd = (nativeEvent: PointerEvent) => {
-      endDrag(nativeEvent as unknown as ReactPointerEvent<HTMLElement>);
-      nativeDragCleanup.current?.();
-      nativeDragCleanup.current = null;
-    };
-    window.addEventListener("pointermove", onNativeMove, true);
-    window.addEventListener("pointerup", onNativeEnd, true);
-    window.addEventListener("pointercancel", onNativeEnd, true);
-    nativeDragCleanup.current = () => {
-      window.removeEventListener("pointermove", onNativeMove, true);
-      window.removeEventListener("pointerup", onNativeEnd, true);
-      window.removeEventListener("pointercancel", onNativeEnd, true);
-    };
-    // The GlassLayer inside this card captures the pointer and owns the actual refraction,
-    // rubber-band pull and spring release. This handler only measures release velocity
-    // for the restrained neighbouring-card response.
-  };
-  const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    const state = drag.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    const dx = event.clientX - state.startX;
-    const dy = event.clientY - state.startY;
-    if (Math.abs(dx) + Math.abs(dy) > 7) state.moved = true;
-    if (!state.moved) return;
-    event.preventDefault();
-    const now = performance.now();
-    const dt = Math.max(1, now - state.lastAt);
-    state.vx = (event.clientX - state.lastX) / dt;
-    state.vy = (event.clientY - state.lastY) / dt;
-    state.lastX = event.clientX; state.lastY = event.clientY; state.lastAt = now;
-    setDragging(state.id);
-    // High-frequency pointer motion stays in refs; the upstream Liquid Glass engine
-    // renders the held surface without React state updates on every move.
-  };
-  const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    const state = drag.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    drag.current = null;
-    setDragging(null);
-    // The active glass itself springs home through the shared Liquid Glass engine.
-    if (state.moved) {
-      event.preventDefault();
-      if (!reducedMotion.current) {
-        const key = Date.now();
-        setImpulse({ x: state.vx * 20, y: state.vy * 20, key, source: state.id });
-        if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current);
-        impulseTimer.current = window.setTimeout(() => setImpulse(null), 700);
-      }
-    }
-  };
 
   const selected = widgets.find((widget) => widget.id === expanded);
   const countLabel = data?.storeStatus === "available" ? `${data.verifiedEventCount} accepted events` : data?.storeStatus === "unavailable" ? "Live data unavailable" : "Awaiting live data";
