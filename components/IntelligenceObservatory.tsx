@@ -90,6 +90,8 @@ export function IntelligenceObservatory() {
   const closeExpanded = useCallback(() => { setExpanded(null); requestAnimationFrame(() => returnFocus.current?.focus()); }, []);
   useEffect(() => {
     if (!expanded) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { closeExpanded(); return; }
@@ -103,7 +105,10 @@ export function IntelligenceObservatory() {
       else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [expanded, closeExpanded]);
 
   const beginDrag = (id: WidgetId, event: ReactPointerEvent<HTMLElement>) => {
@@ -113,10 +118,10 @@ export function IntelligenceObservatory() {
     const element = event.currentTarget;
     const rect = element.getBoundingClientRect();
     drag.current = { id, pointerId: event.pointerId, x: 0, y: 0, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
-    const glassHost = target.closest<HTMLElement>("[data-glass-host]") ?? element;
-    glassHost.setPointerCapture?.(event.pointerId);
-    element.style.setProperty("--drag-origin-x", `${event.clientX - rect.left}px`);
-    element.style.setProperty("--drag-origin-y", `${event.clientY - rect.top}px`);
+    // The GlassLayer inside this card captures the pointer and owns the actual refraction,
+    // rubber-band pull and spring release. This handler only measures release velocity
+    // for the restrained neighbouring-card response.
+    void rect;
   };
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const state = drag.current;
@@ -132,25 +137,15 @@ export function IntelligenceObservatory() {
     state.lastX = event.clientX; state.lastY = event.clientY; state.lastAt = now;
     state.x = Math.max(-44, Math.min(44, dx)); state.y = Math.max(-32, Math.min(32, dy));
     setDragging(state.id);
-    const node = cardRefs.current.get(state.id);
-    node?.style.setProperty("--drag-x", `${state.x}px`);
-    node?.style.setProperty("--drag-y", `${state.y}px`);
+    // High-frequency pointer motion stays in refs; the upstream Liquid Glass engine
+    // renders the held surface without React state updates on every move.
   };
   const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const state = drag.current;
     if (!state || state.pointerId !== event.pointerId) return;
     drag.current = null;
     setDragging(null);
-    const node = cardRefs.current.get(state.id);
-    if (node) {
-      node.style.setProperty("--release-x", `${Math.max(-26, Math.min(26, state.vx * 105))}px`);
-      node.style.setProperty("--release-y", `${Math.max(-22, Math.min(22, state.vy * 105))}px`);
-      node.style.setProperty("--release-rotation", `${Math.max(-1.2, Math.min(1.2, state.vx * 5))}deg`);
-      node.style.setProperty("--drag-x", "0px");
-      node.style.setProperty("--drag-y", "0px");
-      node.classList.add("is-releasing");
-      window.setTimeout(() => node.classList.remove("is-releasing"), 620);
-    }
+    // The active glass itself springs home through the shared Liquid Glass engine.
     if (state.moved) {
       event.preventDefault();
       if (!reducedMotion.current) {
@@ -183,7 +178,7 @@ export function IntelligenceObservatory() {
             "--impulse-rotation": `${Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) * Math.min(0.5, Math.abs(impulse.x) * 0.015)}deg`,
           } as React.CSSProperties : undefined}
           onPointerDown={(event) => beginDrag(widget.id, event)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
-          <GlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
+          <GlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
           <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
@@ -195,15 +190,31 @@ export function IntelligenceObservatory() {
       })}
     </div>
     <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
-    {selected && <div className="insight-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
+    {selected && <div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
       <GlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory" blur={8} tint={0.84} optics={{ shadow: 0, refraction: 0.4, dispersion: 0, light: 0.45 }}>
         <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
         <div className="insight-modal-symbol">{(() => { const Icon = selected.icon; return <Icon size={22} />; })()}</div>
         <h3 id="insight-modal-title">{selected.title}</h3>
         <div className="insight-modal-value">{selected.value}</div>
         <p>{selected.detail}</p>
-        {selected.id === "deal" && data?.largestDeal && <div className="insight-evidence">Evidence status: {data.largestDeal.evidenceStatus}</div>}
-        {selected.id === "unusual" && data?.unusualSignal && <div className="insight-evidence">Evidence status: {data.unusualSignal.evidenceStatus}</div>}
+        {selected.id === "theme" && data?.hottestTheme && <div className="insight-event-list">
+          <h4>Accepted events in this category</h4>
+          {data.hottestTheme.events.map((event) => <article key={event.id} className="insight-event">
+            <strong>{event.title}</strong>
+            <span>{event.companies.join(" · ")}</span>
+            <small>{event.publishedAt ? new Date(event.publishedAt).toLocaleDateString() : "Publication date not supplied"} · {event.evidenceStatus}</small>
+            {event.source && <a href={event.source.url} target="_blank" rel="noreferrer">Source: {event.source.publisher} <ExternalLink size={12} /></a>}
+          </article>)}
+        </div>}
+        {selected.id === "deal" && data?.largestDeal && <div className="insight-evidence">
+          <span>Evidence status: {data.largestDeal.evidenceStatus}</span>
+          <span>Parties: {data.largestDeal.companies.join(" · ") || "Not specified"}</span>
+          <span>Announced: {data.largestDeal.publishedAt ? new Date(data.largestDeal.publishedAt).toLocaleDateString() : "Date not supplied"}</span>
+        </div>}
+        {selected.id === "unusual" && data?.unusualSignal && <div className="insight-evidence">
+          <span>Evidence status: {data.unusualSignal.evidenceStatus}</span>
+          <span>Observed: {data.unusualSignal.publishedAt ? new Date(data.unusualSignal.publishedAt).toLocaleDateString() : "Date not supplied"}</span>
+        </div>}
         {selected.id === "deal" && data?.largestDeal?.source && <a className="insight-source" href={data.largestDeal.source.url} target="_blank" rel="noreferrer">Source: {data.largestDeal.source.publisher}<ExternalLink size={14} /></a>}
         {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
         <div className="insight-modal-foot"><span><Info size={14} /> Accepted pipeline records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
