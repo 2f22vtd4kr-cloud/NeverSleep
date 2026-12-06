@@ -40,10 +40,6 @@ function sourceFor(event: CanonicalEvent): SourceAttribution {
   return source?.url ? { publisher: source.publisher, url: source.url } : null;
 }
 
-function iso(value: Date | string): string {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
 function insightEvent(event: CanonicalEvent, verifiedAt: string): InsightEvent {
   return { id: event.id, title: event.title, summary: event.summary, companies: [...new Set(event.entities.map((entity) => entity.name))], publishedAt: event.publishedAt, eventType: event.eventType, evidenceStatus: event.evidenceStatus, verifiedAt, source: sourceFor(event) };
 }
