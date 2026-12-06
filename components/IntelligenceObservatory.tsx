@@ -35,11 +35,12 @@ export function IntelligenceObservatory() {
   const [impulse, setImpulse] = useState<{ x: number; y: number; key: number; source: WidgetId } | null>(null);
   const drag = useRef<DragState | null>(null);
   const impulseTimer = useRef<number | null>(null);
+  const nativeDragCleanup = useRef<(() => void) | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useRef(false);
 
-  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); }, []);
+  useEffect(() => () => { if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current); nativeDragCleanup.current?.(); }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -128,6 +129,22 @@ export function IntelligenceObservatory() {
     const target = event.target as HTMLElement;
     if (target.closest("button, a, input, summary, [data-no-drag]")) return;
     drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
+    // Track through window capture too: the Liquid Glass canvas can become the pointer target.
+    nativeDragCleanup.current?.();
+    const onNativeMove = (nativeEvent: PointerEvent) => moveDrag(nativeEvent as unknown as ReactPointerEvent<HTMLElement>);
+    const onNativeEnd = (nativeEvent: PointerEvent) => {
+      endDrag(nativeEvent as unknown as ReactPointerEvent<HTMLElement>);
+      nativeDragCleanup.current?.();
+      nativeDragCleanup.current = null;
+    };
+    window.addEventListener("pointermove", onNativeMove, true);
+    window.addEventListener("pointerup", onNativeEnd, true);
+    window.addEventListener("pointercancel", onNativeEnd, true);
+    nativeDragCleanup.current = () => {
+      window.removeEventListener("pointermove", onNativeMove, true);
+      window.removeEventListener("pointerup", onNativeEnd, true);
+      window.removeEventListener("pointercancel", onNativeEnd, true);
+    };
     // The GlassLayer inside this card captures the pointer and owns the actual refraction,
     // rubber-band pull and spring release. This handler only measures release velocity
     // for the restrained neighbouring-card response.
