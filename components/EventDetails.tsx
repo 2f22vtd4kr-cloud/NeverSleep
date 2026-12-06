@@ -69,6 +69,6 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
     <div className="detail-footnote">Demo fixtures only. Not live deal data or investment advice.</div>
   </>;
 
-  if (modal) return <GlassCard className={panelClassName} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" blur={4} tint={0.68} optics={{ refraction: 0 }}>{panelContent}</GlassCard>;
+  if (modal) return <GlassCard className={panelClassName} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" blur={5} tint={0.76} backdrop=".app-shell" except=".feed-panel, .stage-heading, .stage-footnote, .globe-toolbar, .globe-footer, .globe-instruction, .map-key" optics={{ refraction: 0 }}>{panelContent}</GlassCard>;
   return <aside className={panelClassName} aria-labelledby="event-detail-title">{panelContent}</aside>;
 }

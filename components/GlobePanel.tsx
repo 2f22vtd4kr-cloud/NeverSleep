@@ -125,21 +125,21 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
   const routesPlaying = !routesPaused && !reducedMotion;
 
   return <section className="globe-panel" aria-label="Global activity map" onPointerMove={trackGlassReflection} onPointerLeave={resetGlassReflection}>
-    <div className="globe-toolbar">
+    <div className="globe-canvas" ref={canvasRef}>
+      <div className="globe-toolbar">
       {/* Nothing replays under reduced motion, so there is nothing to pause. */}
-      {!reducedMotion && <GlassButton asChild size="md" tint={0.34} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
+      {!reducedMotion && <GlassButton asChild size="md" tint={0.34} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
         <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
           {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
         </button>
       </GlassButton>}
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
+      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
         <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
       </GlassButton>
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
+      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
         <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Open activity menu" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </GlassButton>
-    </div>
-    <div className="globe-canvas" ref={canvasRef}>
+      </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
         <GlobeRenderer events={events} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
           routesPlaying={routesPlaying} animate={!reducedMotion} />
