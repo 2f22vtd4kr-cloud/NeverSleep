@@ -128,6 +128,7 @@ try {
 
   // Emulate a real touch sequence on the glass surface (not a synthetic click).
   const touchSurface = mobile.locator(".insight-card h3").first();
+  await touchSurface.scrollIntoViewIfNeeded();
   const touchBox = await touchSurface.boundingBox();
   assert.ok(touchBox, "mobile Observatory drag surface must be measurable");
   const touchSession = await mobileContext.newCDPSession(mobile);
