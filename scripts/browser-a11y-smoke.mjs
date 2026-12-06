@@ -31,7 +31,7 @@ try {
   await mkdir("artifacts", { recursive: true });
 
   // Desktop: feed, filters, details, keyboard dismissal and focus restoration.
-  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
@@ -90,7 +90,7 @@ try {
     "desktop Escape should close details and restore focus to the selected feed row");
 
   // Mobile: modal feed drawer, detail sheet, inert background and focus restoration.
-  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor();
