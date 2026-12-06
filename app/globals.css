@@ -596,6 +596,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
   /* Activity is a real full-screen view, not a narrow drawer anchored to the left. */
   .feed-panel {
+    position: fixed;
     z-index: 80;
     inset: 0;
     width: 100vw;
@@ -608,10 +609,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     box-shadow: none;
     backdrop-filter: blur(36px) saturate(165%);
     -webkit-backdrop-filter: blur(36px) saturate(165%);
-    transform: translateY(102%);
-    transition: transform 300ms var(--ease);
+    contain: paint;
+    clip-path: inset(100% 0 0);
+    visibility: hidden;
+    pointer-events: none;
+    transition: clip-path 300ms var(--ease), visibility 0s linear 300ms;
   }
-  .feed-panel.feed-open { transform: translateY(0); }
+  .feed-panel.feed-open {
+    clip-path: inset(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: clip-path 300ms var(--ease), visibility 0s;
+  }
   .feed-panel .feed-heading {
     align-items: center;
     padding: 0 0 20px;
