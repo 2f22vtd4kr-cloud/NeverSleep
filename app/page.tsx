@@ -5,6 +5,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { EventDetails } from "@/components/EventDetails";
 import { GlobePanel } from "@/components/GlobePanel";
 import { StageFooter } from "@/components/StageFooter";
+import { IntelligenceObservatory } from "@/components/IntelligenceObservatory";
 import { StageHeading } from "@/components/StageHeading";
 import { TopBar } from "@/components/TopBar";
 import { DEMO_EVENTS, type ActivityEvent } from "@/lib/demo-data";
@@ -122,6 +123,7 @@ export default function Home() {
       <section className="main-stage" inert={backgroundInert} aria-label="Global activity">
         <StageHeading />
         <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent} onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} />
+        <IntelligenceObservatory />
         <StageFooter />
       </section>
       {selected && <EventDetails event={selected} onClose={closeDetails} modal={detailModal} />}
