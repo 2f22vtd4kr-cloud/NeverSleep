@@ -31,7 +31,7 @@ try {
   await mkdir("artifacts", { recursive: true });
 
   // Desktop: feed, filters, details, keyboard dismissal and focus restoration.
-  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
