@@ -43,6 +43,8 @@ export type GlassButtonProps = {
   live?: boolean
   /** Optical tuning; buttons default to no drop shadow while preserving refraction. */
   optics?: GlassOptics
+  /** Optical tuning; buttons default to no drop shadow while preserving refraction. */
+  optics?: GlassOptics
   /** Leave moving or interactive siblings out of the captured backdrop. */
   except?: string
   /** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
