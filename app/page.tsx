@@ -146,14 +146,16 @@ export default function Home() {
     <TopBar feedMode={feedMode} />
     <div className="workspace">
       <section className="main-stage" inert={detailModal} aria-label="Global activity">
-        <StageHeading feedMode={feedMode} />
         <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent}
           onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
-        <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
-          query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
-          open={true} onClose={() => {}} modal={false} inert={detailModal} feedMode={feedMode} newEventIds={newEventIds} />
-        <IntelligenceObservatory />
-        <StageFooter feedMode={feedMode} />
+        <div className="supporting-scroll">
+          <StageHeading feedMode={feedMode} />
+          <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+            query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
+            open={true} onClose={() => {}} modal={false} inert={detailModal} feedMode={feedMode} newEventIds={newEventIds} />
+          <IntelligenceObservatory />
+          <StageFooter feedMode={feedMode} />
+        </div>
       </section>
       {selected && <EventDetails event={selected} onClose={closeDetails} modal={detailModal} />}
     </div>
