@@ -1134,3 +1134,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .metric-visual-gap > span { width:18px; height:20px; border:1px solid var(--line-strong); border-radius:4px; background:linear-gradient(to top,rgba(110,130,145,.08),transparent); }
 .metric-visual-gap small { margin-left:4px; color:var(--muted); font-size:8px; letter-spacing:.08em; }
 @media(prefers-reduced-motion:reduce) { .metric-progress,.metric-visual-trace path:first-child,.metric-visual-trace circle,.radar-sweep { animation:none !important; } }
+
+/* Mobile globe viewport: keep the map in its own reserved row and scroll all
+   supporting content in a separate pane. This prevents the sticky globe from
+   covering the activity feed or Observatory while preserving a stable map. */
+.supporting-scroll { display: contents; }
+@media (max-width: 760px) {
+  .app-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+  .workspace, .has-detail .workspace {
+    height: 100%; min-height: 0; overflow: hidden;
+    display: block; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .main-stage {
+    height: 100%; min-height: 0; display: grid;
+    grid-template-rows: minmax(300px, 54dvh) minmax(0, 1fr);
+    gap: 0;
+  }
+  .globe-panel {
+    position: relative; top: auto; z-index: 2;
+    height: 100%; min-height: 0; max-height: none;
+    flex: none; order: 0;
+  }
+  .supporting-scroll {
+    display: flex; flex-direction: column; gap: 12px;
+    grid-row: 2; min-height: 0; overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 12px 0 max(18px, env(safe-area-inset-bottom));
+  }
+  .stage-heading { position: static; order: 0; max-width: none; margin: 0 4px; }
+  .feed-panel { position: relative; order: 1; flex: 0 0 auto; }
+  .observatory { order: 2; flex: 0 0 auto; }
+  .stage-footnote { order: 3; flex: 0 0 auto; }
+}
