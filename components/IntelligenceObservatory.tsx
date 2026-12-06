@@ -37,6 +37,54 @@ export function IntelligenceObservatory() {
   const impulseTimer = useRef<number | null>(null);
   const nativeDragCleanup = useRef<(() => void) | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Listen at window capture level from mount time. The Liquid Glass canvas can
+  // capture/retarget pointer events before React's delegated handlers see them.
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const shell = target.closest<HTMLElement>(".insight-card-shell");
+      const id = shell?.dataset.widgetId as WidgetId | undefined;
+      if (!id || target.closest("button, a, input, summary, [data-no-drag]")) return;
+      drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
+    };
+    const onMove = (event: PointerEvent) => {
+      const state = drag.current;
+      if (!state || state.pointerId !== event.pointerId) return;
+      if (Math.abs(event.clientX - state.startX) + Math.abs(event.clientY - state.startY) > 7) state.moved = true;
+      if (!state.moved) return;
+      event.preventDefault();
+      const now = performance.now(), dt = Math.max(1, now - state.lastAt);
+      state.vx = (event.clientX - state.lastX) / dt;
+      state.vy = (event.clientY - state.lastY) / dt;
+      state.lastX = event.clientX; state.lastY = event.clientY; state.lastAt = now;
+      setDragging(state.id);
+    };
+    const onEnd = (event: PointerEvent) => {
+      const state = drag.current;
+      if (!state || state.pointerId !== event.pointerId) return;
+      drag.current = null;
+      setDragging(null);
+      if (!state.moved) return;
+      if (!reducedMotion.current) {
+        setImpulse({ x: state.vx * 20, y: state.vy * 20, key: Date.now(), source: state.id });
+        if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current);
+        impulseTimer.current = window.setTimeout(() => setImpulse(null), 700);
+      }
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointermove", onMove, { capture: true, passive: false });
+    window.addEventListener("pointerup", onEnd, true);
+    window.addEventListener("pointercancel", onEnd, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onEnd, true);
+      window.removeEventListener("pointercancel", onEnd, true);
+    };
+  }, []);
   const returnFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useRef(false);
 
@@ -197,13 +245,13 @@ export function IntelligenceObservatory() {
       {widgets.map((widget, index) => {
         const Icon = widget.icon;
         return <div key={widget.id}
-          className={`insight-card-shell ${dragging === widget.id ? "is-dragging" : ""} ${impulse && impulse.source !== widget.id ? "is-impulsed" : ""}`}
+          data-widget-id={widget.id} className={`insight-card-shell ${dragging === widget.id ? "is-dragging" : ""} ${impulse && impulse.source !== widget.id ? "is-impulsed" : ""}`}
           style={impulse && impulse.source !== widget.id ? {
             "--impulse-x": `${impulse.x * Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) / Math.max(1, Math.abs(index - widgets.findIndex((item) => item.id === impulse.source))) * 0.55}px`,
             "--impulse-y": `${impulse.y * 0.3}px`,
             "--impulse-rotation": `${Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) * Math.min(0.5, Math.abs(impulse.x) * 0.015)}deg`,
           } as React.CSSProperties : undefined}
-          onPointerDownCapture={(event) => beginDrag(widget.id, event)} onPointerMoveCapture={moveDrag} onPointerUpCapture={endDrag} onPointerCancelCapture={endDrag}>
+          >
           <ObservatoryGlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
