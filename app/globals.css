@@ -1197,12 +1197,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
    glass card in both light and night palettes; keep secondary labels above
    WCAG AA contrast without changing their hierarchy. */
 @media (max-width: 760px) {
+  .stage-heading {
+    background: rgba(250, 251, 253, .96) !important;
+    border-color: rgba(255,255,255,.94);
+  }
   .stage-heading h1 {
-    color: var(--ink) !important;
-    -webkit-text-fill-color: var(--ink) !important;
+    color: #17232d !important;
+    -webkit-text-fill-color: #17232d !important;
     background: none !important;
     -webkit-background-clip: border-box !important;
     text-shadow: none !important;
   }
-  .stage-heading p { color: var(--ink-soft) !important; }
+  .stage-heading p { color: #40515e !important; }
 }
