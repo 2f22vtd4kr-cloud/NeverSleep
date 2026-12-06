@@ -44,7 +44,7 @@ function iso(value: Date | string): string {
 }
 
 function insightEvent(event: CanonicalEvent, verifiedAt: string): InsightEvent {
-  return { id: event.id, title: event.title, summary: event.summary, eventType: event.eventType, verifiedAt, source: sourceFor(event) };
+  return { id: event.id, title: event.title, summary: event.summary, eventType: event.eventType, evidenceStatus: event.evidenceStatus, verifiedAt, source: sourceFor(event) };
 }
 
 /** Pure projection over the bounded seven-day research queue; only verified pipeline records count. */
@@ -95,7 +95,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
   const unusual = rarestType ? valid.find(({ event }) => event.eventType === rarestType) : undefined;
   const unusualSignal = unusual && rarestType ? {
     ...insightEvent(unusual.event, unusual.verifiedAt),
-    label: `Rarest theme · ${THEME_LABELS[rarestType]}`,
+    label: `Rarest category · ${THEME_LABELS[rarestType]}`,
   } : null;
 
   return {
