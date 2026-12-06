@@ -803,3 +803,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-event strong { color:var(--ink); font-size:13px; line-height:1.4; }
 .insight-event span,.insight-event small { color:var(--muted); font-size:11px; line-height:1.45; }
 .insight-event a { display:inline-flex; align-items:center; gap:5px; color:var(--accent); font-size:11px; text-decoration:none; }
+
+.insight-modal[data-glass-tone="dark"] { color:var(--ink); }
+.insight-modal[data-glass-tone="dark"] h3 { color:var(--ink); }
+.insight-modal[data-glass-tone="dark"] p,
+.insight-modal[data-glass-tone="dark"] .insight-evidence,
+.insight-modal[data-glass-tone="dark"] .insight-event-list h4,
+.insight-modal[data-glass-tone="dark"] .insight-event span,
+.insight-modal[data-glass-tone="dark"] .insight-event small { color:var(--muted); }
+.insight-modal[data-glass-tone="dark"] .insight-event strong { color:var(--ink); }
+.insight-modal[data-glass-tone="dark"] .insight-event a { color:var(--accent); }
