@@ -185,7 +185,7 @@ export function IntelligenceObservatory() {
             "--impulse-y": `${impulse.y * 0.3}px`,
             "--impulse-rotation": `${Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) * Math.min(0.5, Math.abs(impulse.x) * 0.015)}deg`,
           } as React.CSSProperties : undefined}
-          onPointerDown={(event) => beginDrag(widget.id, event)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+          onPointerDownCapture={(event) => beginDrag(widget.id, event)} onPointerMoveCapture={moveDrag} onPointerUpCapture={endDrag} onPointerCancelCapture={endDrag}>
           <ObservatoryGlassCard className={`insight-card ${widget.accent ? "insight-card-featured" : ""}`} backdrop=".observatory" blur={4} tint={0.72} swell pull optics={{ shadow: 0, refraction: 0.72, dispersion: 0, light: 0.55 }}>
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
