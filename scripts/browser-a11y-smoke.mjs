@@ -112,6 +112,25 @@ try {
   await mobileInsightDialog.waitFor({ state: "detached" });
   await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
 
+  // Emulate a real touch sequence on the glass surface (not a synthetic click).
+  const touchSurface = mobile.locator(".insight-card h3").first();
+  const touchBox = await touchSurface.boundingBox();
+  assert.ok(touchBox, "mobile Observatory drag surface must be measurable");
+  const touchSession = await mobileContext.newCDPSession(mobile);
+  const touchX = touchBox.x + touchBox.width / 2;
+  const touchY = touchBox.y + touchBox.height / 2;
+  await touchSession.send("Input.dispatchTouchEvent", {
+    type: "touchStart", touchPoints: [{ id: 1, x: touchX, y: touchY, radiusX: 4, radiusY: 4, force: 1 }],
+  });
+  await touchSession.send("Input.dispatchTouchEvent", {
+    type: "touchMove", touchPoints: [{ id: 1, x: touchX + 34, y: touchY + 6, radiusX: 4, radiusY: 4, force: 1 }],
+  });
+  await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
+  await touchNeighbours.first().waitFor({ state: "attached" });
+  assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
+  await touchSession.detach();
+
   const feedToggle = mobile.locator(".mobile-feed-toggle");
   assert.equal(await feedToggle.isVisible(), true, "mobile feed toggle should be visible");
   await feedToggle.click();
