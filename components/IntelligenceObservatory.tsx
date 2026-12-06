@@ -57,27 +57,27 @@ export function IntelligenceObservatory() {
     return [
       {
         id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
-        value: theme ? theme.label : "Awaiting verified activity",
-        note: theme ? `${theme.count} verified ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : "No verified events in this window",
+        value: theme ? theme.label : "Awaiting accepted activity",
+        note: theme ? `${theme.count} accepted ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : "No accepted events in this window",
         icon: Flame, accent: true,
         detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : "This signal appears when accepted research events are available in the last 24 hours. The current research queue is empty or unavailable.",
       },
       {
         id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest comparable deal",
         value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "Not reported",
-        note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : "No comparable deal value verified in 24h",
+        note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : "No comparable deal value accepted in 24h",
         icon: DollarSign,
         detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
         value: unusual ? unusual.title : "No outlier detected",
-        note: unusual ? unusual.label : "Needs more verified events to compare",
+        note: unusual ? unusual.label : "Needs more accepted events to compare",
         icon: Compass,
         detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
       },
       {
-        id: "founder", eyebrow: "PEOPLE & FOUNDERS", title: "Youngest verified founder",
+        id: "founder", eyebrow: "PEOPLE & FOUNDERS", title: "Youngest founder",
         value: "Not yet measured",
         note: "Founder ages are not collected in the event schema",
         icon: Users,
@@ -163,7 +163,7 @@ export function IntelligenceObservatory() {
   };
 
   const selected = widgets.find((widget) => widget.id === expanded);
-  const countLabel = data?.storeStatus === "available" ? `${data.verifiedEventCount} verified events` : data?.storeStatus === "unavailable" ? "Live data unavailable" : "Awaiting live data";
+  const countLabel = data?.storeStatus === "available" ? `${data.verifiedEventCount} accepted events` : data?.storeStatus === "unavailable" ? "Live data unavailable" : "Awaiting live data";
   return <section className="observatory" aria-labelledby="observatory-title">
     <div className="observatory-heading">
       <div><div className="observatory-kicker"><span className="observatory-live-dot" /> INTELLIGENCE OBSERVATORY</div>
