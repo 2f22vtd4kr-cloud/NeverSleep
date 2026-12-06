@@ -609,3 +609,13 @@ Record durable decisions here so new agents do not reopen settled questions with
 - **AI orchestration:** specialized, bounded workers behind stable contracts; not 5–10 unconstrained agents from day one.
 - **Model providers:** configurable adapters; no dependency on a particular free-tier quota or model remaining available.
 - **Globe:** renderer is isolated and replaceable; keep a fallback and prioritize performance.
+
+
+## Visual QA follow-up — mobile records and scoped Liquid Glass (2026-12-06)
+
+- Status: partial — code changes committed; automated CI is running; live visual/browser inspection is blocked because the supplied Bolt-hosted URL cannot be rendered by the available browser retrieval surface and is not confirmed as a deployment of this repository.
+- Changed `app/globals.css` so the full event record is an explicit flex column; on compact screens it respects safe-area insets, uses the stable small-viewport height, and scrolls its content inside the panel rather than leaving a large unused top region.
+- Changed `components/GlobePanel.tsx` to place the toolbar inside the measured globe canvas and scope live glass snapshots to that surface, excluding the toolbar and map key. This avoids traversing unrelated page content for each live toolbar lens while retaining the moving dot-globe backdrop.
+- Extended `GlassCard` with the upstream layer's existing `backdrop` and `except` controls. The mobile quick-look now captures only the app shell, excludes text-heavy sibling panels and labels, and uses zero refraction to prevent distorted duplicate text.
+- Verification: previous commit `8dc806f` passed CI. Current commit `9bc72b4` has a GitHub Actions run in progress; no claim of visual pass or Bolt-host deployment is made.
+- Next: inspect desktop and mobile screenshots on the actual deployed URL, exercise event selection/close/navigation and the globe toolbar under motion, then fix any remaining visual defects. Confirm the Bolt project is linked to this repository or publish the matching build separately.
