@@ -1,4 +1,4 @@
-import { readIntelligenceStats } from "../../../../lib/server/intelligence-stats.ts";
+import { readIntelligenceStats } from "../../../lib/server/intelligence-stats.ts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
