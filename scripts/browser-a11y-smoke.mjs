@@ -86,11 +86,9 @@ try {
   await desktop.mouse.down();
   await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
   await desktop.mouse.up();
-  const neighbours = desktop.locator(".insight-card-shell.is-impulsed");
   await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
   const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
   console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
-  assert.equal(await neighbours.count(), 3, "a deliberate glass release should impulse the three neighbouring widgets");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -98,27 +96,40 @@ try {
   const filterPanel = desktop.locator(`[id="${controlledId}"]`);
   assert.ok(await filterPanel.count(), "filter disclosure target must remain mounted while collapsed");
   assert.equal(await filterPanel.isVisible(), false, "filter options should start collapsed");
+  // The globe is intentionally sticky; place feed controls in the visible strip below it
+  // instead of allowing Playwright's default top alignment to scroll them underneath the globe.
+  await filter.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
+  const filterBox = await filter.boundingBox();
+  const globeBox = await desktop.locator(".globe-panel").boundingBox();
+  assert.ok(filterBox && globeBox && filterBox.y >= globeBox.y + globeBox.height,
+    "desktop feed controls must be reachable below the sticky globe");
   await filter.click();
   assert.equal(await filterPanel.isVisible(), true, "filter options should open");
   await filter.click();
 
   const firstEvent = desktop.locator(".event-row:visible").first();
+  await firstEvent.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
   await firstEvent.click();
   await desktop.locator(".detail-panel").waitFor();
   await desktop.keyboard.press("Escape");
   assert.equal(await firstEvent.evaluate((node) => document.activeElement === node), true,
     "desktop Escape should close details and restore focus to the selected feed row");
 
-  // Mobile: modal feed drawer, detail sheet, inert background and focus restoration.
+  // Mobile: inline two-row feed below a sticky globe, detail sheet and focus restoration.
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
-  const closedFeed = mobile.locator("#activity-feed");
-  assert.equal(await closedFeed.evaluate((node) => getComputedStyle(node).visibility), "hidden",
-    "the closed full-screen activity view must be visually hidden");
-  assert.equal(await closedFeed.evaluate((node) => node.inert), true,
-    "the closed activity view must be inert");
+  const inlineFeed = mobile.locator("#activity-feed");
+  assert.equal(await inlineFeed.isVisible(), true,
+    "the activity feed must be visible inline beneath the globe");
+  assert.equal(await inlineFeed.evaluate((node) => node.inert), false,
+    "the inline activity feed must remain available to assistive technology");
+  const feedRows = await mobile.locator(".event-items").evaluate((node) =>
+    getComputedStyle(node).gridTemplateRows.trim().split(/\s+/).length);
+  assert.equal(feedRows, 2, "mobile activity cards must be arranged in two rows");
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
   await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: false });
@@ -127,6 +138,9 @@ try {
     await noHorizontalOverflow(mobile, `mobile ${width}x844`);
   }
   await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.locator(".event-row").first().scrollIntoViewIfNeeded();
+  const globeTop = await mobile.locator(".globe-panel").evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  assert.ok(globeTop <= 8, `mobile globe must remain sticky while the feed scrolls; top was ${globeTop}px`);
   await mobile.locator(".observatory").scrollIntoViewIfNeeded();
   await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
@@ -161,35 +175,13 @@ try {
     type: "touchMove", touchPoints: [{ id: 1, x: touchX + 34, y: touchY + 6, radiusX: 4, radiusY: 4, force: 1 }],
   });
   await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
   await mobile.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
-  assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
   await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
   await touchSession.detach();
 
-  const feedToggle = mobile.locator(".mobile-feed-toggle");
-  assert.equal(await feedToggle.isVisible(), true, "mobile feed toggle should be visible");
-  await feedToggle.click();
-  const feedDialog = mobile.locator("#activity-feed[role='dialog'][aria-modal='true']");
-  await feedDialog.waitFor();
-  assert.equal(await feedDialog.evaluate((node) => getComputedStyle(node).visibility), "visible",
-    "opening the activity view must reveal the full-screen panel");
-  assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
-    "opening the mobile feed should move focus into the drawer");
-  await mobile.locator(".feed-close").focus();
-  await mobile.keyboard.press("Shift+Tab");
-  assert.equal(await feedDialog.evaluate((dialog) => dialog.contains(document.activeElement)), true,
-    "Shift+Tab from the first mobile feed control must wrap inside the modal");
-  await mobile.keyboard.press("Tab");
-  assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
-    "Tab from the last mobile feed control must wrap to the first control");
-  await audit(mobile, "mobile feed dialog");
-  await mobile.keyboard.press("Escape");
-  assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
-    "closing the mobile feed should restore focus to its toggle");
-
-  await feedToggle.click();
-  await mobile.locator(".event-row").first().click();
+  // Selecting a visible inline feed item opens the compact detail sheet over the globe.
+  const mobileEvent = mobile.locator(".event-row:visible").first();
+  await mobileEvent.click();
   const detailDialog = mobile.locator(".detail-panel[role='dialog'][aria-modal='true']");
   await detailDialog.waitFor();
   assert.equal(await mobile.locator(".main-stage").getAttribute("inert") !== null, true,
@@ -208,8 +200,8 @@ try {
   await audit(mobile, "mobile detail dialog");
   await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: false });
   await mobile.keyboard.press("Escape");
-  assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
-    "closing details opened from the feed should restore focus to the mobile feed toggle");
+  assert.equal(await mobileEvent.evaluate((node) => document.activeElement === node), true,
+    "closing mobile details should restore focus to the selected inline feed row");
 
   // Reduced-motion preference suppresses the coordinated release impulse.
   const reducedContext = await browser.newContext({
