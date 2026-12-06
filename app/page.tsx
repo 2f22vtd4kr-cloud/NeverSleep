@@ -143,6 +143,12 @@ export default function Home() {
   }, [selected, closeDetails]);
 
   return <main className="app-shell" data-time-mode={timeMode}>
+    <div className="atmosphere-backdrop" aria-hidden="true">
+      <span className="atmosphere-layer atmosphere-dawn" />
+      <span className="atmosphere-layer atmosphere-day" />
+      <span className="atmosphere-layer atmosphere-dusk" />
+      <span className="atmosphere-layer atmosphere-night" />
+    </div>
     <TopBar feedMode={feedMode} />
     <div className="workspace">
       <section className="main-stage" inert={detailModal} aria-label="Global activity">
