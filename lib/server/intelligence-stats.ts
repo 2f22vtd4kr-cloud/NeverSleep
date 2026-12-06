@@ -110,7 +110,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
     unusualSignal,
     founderAge: {
       status: "not_collected",
-      explanation: "Founder ages are not part of the verified event record. We will only show an age when a permitted source explicitly states it and the data model can preserve that provenance.",
+      explanation: "Person ages are not part of the verified event record. We will only show an age for a meaningful financial role when a permitted source explicitly states it and the data model can preserve that provenance.",
     },
   };
 }
