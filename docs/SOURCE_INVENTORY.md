@@ -112,3 +112,18 @@ All URLs below were reviewed on 2026-12-03. Re-check live documentation and cont
 - Review X Developer Agreement and policy in full, including deletion, derived data, model processing and redistribution.
 - Decide whether any paid news provider is commercially justified and obtain a written licence before storing or processing content.
 - For each official newsroom feed, record the publisher, exact feed URL, terms page, polling budget, attribution format and retention permission as a separate registry entry.
+
+
+## Official AI product-announcement feed candidates (2026-12-06)
+
+The following first-party RSS endpoints were checked from the publisher URLs and returned HTTP 200 on 2026-12-06. They are registered as disabled candidates only. A working RSS endpoint is not, by itself, proof of permission for commercial ingestion, model processing, retention or display. The current registry deliberately leaves terms dates and rate limits unverified, so collectAll cannot poll these sources until the source owner documents the required permissions and poll budget.
+
+| Publisher | Registered feed | What the LLM may accept | Current decision |
+|---|---|---|---|
+| OpenAI | https://openai.com/news/rss.xml | Explicitly released AI product/model announcements only | Candidate; terms and polling budget unresolved |
+| Google The Keyword (AI) | https://blog.google/innovation-and-ai/technology/ai/rss/ | AI product launches with explicit availability | Candidate; terms and polling budget unresolved |
+| Google DeepMind | https://deepmind.google/blog/rss.xml | Released models/products; exclude research papers and benchmarks | Candidate; terms and polling budget unresolved |
+| Hugging Face | https://huggingface.co/blog/feed.xml | Official Hugging Face model/product releases only; exclude community tutorials | Candidate; mixed authorship and reuse rights need review |
+| Mistral AI | https://mistral.ai/news/rss | Explicit Mistral product/model releases | Candidate; terms and polling budget unresolved |
+
+The event extractor now has a strict AI product-release rule: a named model/product and an explicit launch, release or availability statement are required. Research papers, benchmarks, safety/policy updates, tutorials and commentary are excluded. No candidate is enabled by this change.

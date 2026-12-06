@@ -638,3 +638,17 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Expanded details: category records are now listed with original source links; deal and unusual-signal views show available parties, publication date and evidence status. The dialog now locks background body scrolling and restores the previous overflow style when closed.
 - Tests added for duplicate queue records and malformed verification timestamps.
 - Pending verification: current head CI, browser interaction/axe results and uploaded screenshots; production database content; live deployment and actual mobile Safari/desktop inspection. Do not mark the feature complete until these are evidenced.
+
+
+## Globe-first event queue, reactive arrivals and solar-time atmosphere (2026-12-06)
+
+- Rewired the homepage to poll the canonical /api/events envelope every 15 seconds. The initial live response establishes an arrival baseline; only subsequent newly accepted IDs receive arrival animation. A configured-but-empty live store stays empty; fixtures appear only when the live store is not configured/unavailable and are explicitly labelled illustrative.
+- Replaced dotted land rendering with connected overlapping land-mask surfaces and a shallow sidewall. The SVG marker layer remains interactive.
+- Moved the activity queue into the globe-first vertical page. The globe is sticky on desktop and mobile; the feed is two rows of compact horizontal cards with amount, event type, location and a continuously moving sector/context line.
+- Added one-time arrival glare with descending strength for the four newest newly detected events; rank five receives no glare. New globe markers pulse on arrival.
+- Added scarce emerald classification for AI-related product launches and large disclosed USD financial events. Estimated amounts and non-USD amounts are excluded from the financial threshold. No founder age is inferred.
+- Added solar elevation calculation at the current globe-centre latitude/longitude and dawn/day/dusk/night site palettes. The canvas redraws its globe surface when the solar phase changes; glass depth remains texture-free.
+- Registered five official AI RSS endpoints as disabled source candidates and extended the LLM launch classifier to require a named product/model and explicit release/availability. These sources remain disabled because publisher-specific commercial reuse terms and documented polling budgets are not yet verified.
+- Added tests for solar phases, event signals, AI launch discovery gating and source-registry candidates.
+- Higgsfield browser QA: production build, typecheck and lint passed; 139 tests passed and 1 opt-in Postgres integration test was skipped. Desktop 1440×1000 and mobile 390×844 had no horizontal page overflow or browser errors; the globe stayed pinned at 8px desktop and 6px mobile after scroll. A five-event live API simulation verified five glowing new globe markers, exactly four glare cards, and no glare on rank five. A night-time clock simulation verified the dark globe surface and dark Observatory cards.
+- Production data caveat: only the already-approved SEC source is enabled. The AI publisher feeds are candidates, not live collectors, until their rights and polling limits are approved.

@@ -1,69 +1,58 @@
 # Never Sleep — visual and interaction direction
 
-This document is the binding visual requirement. The interface is a lightweight dot-matrix globe inside a nearly neutral-white glass window; the pale smoky-blue atmosphere sits on the outer plane, with a watercolor-blue iris echoed in the map routes. Do not reintroduce a textured Earth or solar-cycle theme.
+This is the current binding visual requirement. The homepage is a globe-first financial intelligence instrument: a spatial view of accepted business events, with a compact, continuously readable event queue beneath it.
 
-## Direction
+## Product hierarchy
 
-- **Product:** A geographic instrument for scanning illustrative global business activity.
-- **Character:** Quiet, precise, tactile.
-- **World:** A cool, blue-smoke glass observatory above a pointillist Earth.
-- **Moments:** The finely depth-shaded dot globe, its aqueous blue capital routes, and the hand-painted blue iris in the home mark.
-- **Signature:** A single round blue event dot with a restrained focus halo.
+- The globe is the primary surface and remains visible while the homepage scrolls.
+- The event queue sits directly below the globe in two compact rows. The queue itself scrolls horizontally when needed; the page scrolls vertically.
+- Event windows show only the scan-critical facts: company, amount, event type, country/location, and a continuously moving sector/context line. Do not truncate the context line with an ellipsis.
+- Selecting an event synchronizes its globe marker and opens the existing evidence-rich detail view.
+- The Intelligence Observatory remains a secondary layer below the event queue.
 
-## Composition
+## Globe material and geography
 
-- The globe is the primary spatial surface; retain its existing map projection, depth shading, rotation, zoom, clustering, keyboard access and event synchronization.
-- Keep the globe pale, lightweight and legible. Do not load day/night textures or change the interface palette by longitude or time of day.
-- Desktop keeps the globe dominant with a compact event feed and on-demand details.
-- Mobile places the globe in the upper-right area, with essential activity and controls reachable.
-- Selecting a mobile marker opens a compact quick-look dialog over the globe. Its dimmed, softly blurred backdrop must leave the map visibly recognizable. Show only basic event context and a clear link to the full event record.
-- The full event record is a separate route. Keep fixture labels and source/evidence caveats visible there.
+- Replace the old dotted continent texture with plain, connected, dark-grey continent surfaces. Keep the silhouettes deliberately simple, without internal country borders or fine geographic detail.
+- Land should have a subtle raised edge and top-face shading so it reads as a shallow solid surface, not a flat decal or paper cut-out.
+- Keep the ocean plane quiet and uncluttered. Do not add ocean dots or a decorative graticule.
+- Preserve orthographic projection, drag/pinch rotation, zoom, keyboard controls, marker clustering, selection sync and route semantics.
+- New event markers receive a short, clearly visible arrival pulse. The pulse is tied to genuinely new accepted event IDs, never to a page refresh or fixture re-render.
 
-## Surface, color, and type
+## Event arrival and semantic colour
 
-- Use a restrained finance palette: pale smoky-sky blue only on the outer background, graphite text, translucent neutral-white glass over the globe, and one clear watercolor-blue accent shared by the iris, event dots, and routes.
-- Use glass as a material: deeper backdrop blur, cool translucent layers, fine bright borders, restrained specular highlights, and soft cool depth shadows. Keep text-bearing surfaces opaque enough for WCAG AA contrast.
-- The globe may use neutral depth gradients: far-side dots recede, while front-facing dots remain crisp and unobstructed.
-- Keep the globe as the one rich visual. Let glass depth come from layered blur, cool surface tint, fine highlights, and a subtle pointer-tracked reflection on the map plane. Avoid neon, decorative orbits, generic glow blobs, and excessive nested cards.
-- Use the existing sans-serif interface typography and Lucide controls. Keep text readable, labels direct and numerical details tabular.
-- Event categories use a consistent round marker shape. Category names, not geometric shapes, communicate event type. Functional interface icons remain meaningful line icons.
+- A new accepted event gets a one-time Liquid Glass glare across its compact window. The first four newest arrivals receive descending glare intensity; the fifth and older arrivals receive no arrival glare.
+- The glare is a refractive highlight moving through the glass, not a permanent border, generic blur or glow blob.
+- Ordinary financial events retain the cool blue family.
+- Emerald is a scarce editorial signal reserved for AI product/model releases and materially large, disclosed financial events. It must not colour every launch or every new event.
+- Never infer founder age, transaction value, company location or sector where the accepted source record does not support it. Estimated amounts do not qualify for the disclosed-value emerald threshold.
+- AI product launches are a separate event lane from funding/acquisition activity. Their sources must be registered, attribution-preserving and approved under the source policy before they are enabled.
 
-## Interaction and motion
+## Solar-time atmosphere and glass depth
 
-- Direct manipulation controls remain predictable. Small controls may use brief, tactile press and surface transitions; avoid bouncy or looping motion.
-- Capital routes animate only when the route feature is intentionally playing. Respect reduced motion.
-- Selecting a marker opens quick-look on mobile and the existing contextual details on wider screens. Escape and close controls dismiss the dialog and restore focus.
-- The quick-look action navigates to `/events/[id]`, which presents the complete illustrative record and a path back to the globe.
-- Static fixture content must never be represented as live or verified.
+- The whole site shifts between dawn, day, dusk and night according to the sun's elevation at the latitude/longitude currently centred on the globe. It is not based on the device timezone.
+- The transition should be slow and atmospheric, changing the outer plane, glass tint, text contrast, globe disc and subtle highlights together.
+- Liquid Glass depth comes from layered translucent planes, soft focus, refraction and clean specular light. No grain, noise, fabric, etched or frosted texture overlays.
+- The emerald event glare is separate from the ambient time-of-day atmosphere and only appears on qualifying event arrivals.
 
-## Accessibility and validation
+## Data integrity
 
-- Preserve keyboard navigation, visible focus, dialog focus containment, inert background behavior, focus restoration, semantic controls, and reduced-motion support.
-- Ensure glass surfaces retain WCAG AA text contrast and touch controls remain usable.
-- Verify marker shape consistency across globe, feed, filters and legend.
-- Inspect desktop and mobile browser screenshots and exercise marker selection, quick-look dismissal, full-record navigation, and back navigation.
+- The homepage must read the canonical /api/events response. It must not present fixture data as live.
+- If the live store is not configured or unavailable, illustrative fixtures may be shown only with an explicit "Illustrative demo" label.
+- An available live store with zero accepted events must show an honest empty state, not fixture substitution.
+- Event cards, map markers and detail panels must all represent the same canonical accepted records.
 
-## Anti-patterns
+## Responsive behaviour and accessibility
 
-- Solar-time palette switching, external day/night Earth textures, or loading-heavy decorative globe effects.
-- Triangles, squares or diamonds for event markers.
-- Opaque mobile scrims or large bottom sheets that hide the globe during quick-look.
-- Generic AI-dashboard tropes, fake live metrics, decorative-only controls, continuously pulsing dots, overdone glass blur or gradients that obscure data.
+- Desktop and mobile both use the globe-first vertical hierarchy. The globe stays sticky near the top while the event queue and Observatory scroll.
+- The feed is not a full-screen drawer. Keep the globe visible while users browse events.
+- On compact screens the globe is shorter but remains the first visual surface; the event queue stays in two rows and scrolls horizontally within its own region.
+- Keep marker shapes circular and distinguish event types with labels as well as colour.
+- Preserve keyboard access, visible focus, reduced-motion handling, touch targets, safe-area insets, and the existing quick-look/full-record navigation.
 
+## Explicitly avoid
 
-## Mobile navigation refinement (2026-12-05)
-
-- The global top bar is omitted on compact screens; the globe remains the primary entry surface.
-- The animated eye/wordmark home control remains fixed at the upper-left on the globe, full-screen activity view, and full event record.
-- The globe toolbar keeps Pause and Key and adds a compact black three-bar Activity control at the upper-right.
-- Activity opens as an edge-to-edge, full-viewport screen with search, filters, recent events, and a close control; it is not a narrow side drawer on phones.
-- Full event records occupy the full mobile viewport, with the close control at upper-right and content scrolling within the page.
-- Historical 2026-12-05 direction: neutral-black focus ink and olive routes. The blue-glass refinement below supersedes the route/marker colour while retaining the globe composition.
-
-## Blue atmosphere and Liquid Glass refinement (2026-12-06)
-
-- Keep the smoky-sky blue on the outer app background only. The central globe window and pointillist Earth remain neutral-white so the geography stays crisp.
-- Preserve the eye mark's paper grain and black dollar pupil; shift its watercolor iris to blue. Use the same restrained blue for round event markers, capital routes and selection.
-- Use Liquid Glass UI (MIT, https://github.com/bilalgursen/liquid-glass) for responsive toolbar/filter actions and small over-map surfaces. `GlassButton` supplies press/hover/drag motion; `GlassCard` is limited to the map key and mobile quick-look. Keep the sidebar and full-detail inspector as readable panels rather than wrapping the page in glass cards.
-- Keep GlassButtons white with near-black labels and omit supplementary CSS drop shadows. Let refraction, rim highlights and the blue haze supply the depth.
-- The map's pointer-following specular reflection is a restrained material cue, not an extra map visualization. Respect reduced motion; Liquid Glass UI provides its own reduced-motion/WebGL fallback.
+- Permanently green widgets or a permanently neon globe.
+- Green colour applied to ordinary financial events or every product announcement.
+- Dotted/pointillist continents, busy borders, topographic texture or external day/night Earth imagery.
+- Grainy Liquid Glass texture, generic dashboard card grids, excessive nested cards, decorative orbits or fake live indicators.
+- Replacing missing source evidence with model guesses or demo records.

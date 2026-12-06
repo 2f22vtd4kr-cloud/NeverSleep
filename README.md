@@ -55,19 +55,19 @@ npm run build
 
 ## Design direction
 
-The interface is a quiet, precise geographic instrument: a lightweight dot-matrix Earth inside a neutral-white glass window, with pale smoky-blue atmosphere outside the map pane. A watercolor-blue iris is echoed by map markers and routes. The globe remains primary; the compact activity feed and event details support it without obscuring the map. Mobile marker selection opens a refractive quick-look over the globe, with a separate route for the full fixture record.
+The interface is a quiet, precise geographic instrument: a solid, gently extruded dark-grey continent surface inside clean Liquid Glass, with an atmospheric site palette tied to the sun at the globe-facing point. The globe remains sticky while a compact two-row event queue scrolls beneath it. Newly accepted events receive a brief arrival glare and marker pulse; emerald is reserved for AI product launches and materially large disclosed USD events. Mobile marker selection opens a refractive quick-look over the globe, with a separate route for the full event record.
 
 See [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) before making UI changes.
 
 ## Current interface
 
-- Lazy-loaded orthographic dot globe with a 2D depth-shaded dot Earth and an SVG overlay for geography, round event markers, routes and clusters (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
+- Lazy-loaded orthographic globe with 2D solid land silhouettes and a subtle sidewall and an SVG overlay for geography, round event markers, routes and clusters (`d3-geo`, `visionscarto-world-atlas`, `topojson-client`). Markers retain drag/pinch rotation, zoom, keyboard controls, clustering and reset.
 - Compact activity feed with search and expandable event-type filters.
 - Event detail panel on desktop, translucent quick-look dialog on mobile, and a full `/events/[id]` fixture record.
 - Expandable evidence/source, capital path, and analysis sections on the full record.
-- Static demo fixtures are labelled throughout the interface; the product does not currently connect to live sources.
+- The homepage polls the canonical event API. Demo fixtures are shown only when the live store is unavailable and are explicitly labelled; the source registry currently enables SEC EDGAR while official AI product feeds remain disabled candidates pending terms and rate-limit review.
 
-The dot globe and SVG overlay share the same orthographic view. Far-side dots recede through neutral depth shading while front-facing dots remain crisp. The SVG keeps marker positions and keyboard-operable controls aligned to the map; a selectable text fallback preserves access to event locations if rendering fails. No remote Earth texture or solar-time palette is used.
+The land canvas and SVG overlay share the same orthographic view. The land mask is rendered as connected surfaces with a subtle sidewall; the SVG keeps marker positions and keyboard-operable controls aligned to the map. The site transitions through dawn, day, dusk and night using solar elevation at the globe's current centre, not the device timezone. No remote Earth texture or grain overlay is used.
 
 ## Event data contract
 
