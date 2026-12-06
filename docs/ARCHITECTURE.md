@@ -25,9 +25,99 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
 - Shared view state (search query, category filter, selected event, live/demo feed mode, new event IDs and solar-time palette) is owned by `app/page.tsx` and passed down via props and callbacks. The homepage feed is inline beneath the sticky globe, not a mobile drawer. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
-- Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts
-…[1 chars truncated — re-run with head/grep/tail for full output]…
- licensed feeds.
+- Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
+- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. `components/DotGlobeCanvas.tsx` renders connected, gently extruded land silhouettes; the d3-geo orthographic SVG remains the accessible geographic overlay for borders, round event markers, capital routes and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
+- The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
+
+### Globe renderer — solid land surface and solar-time atmosphere
+
+- `DotGlobeCanvas` draws plain, connected land silhouettes with a shallow sidewall in 2D; the orthographic SVG layer retains geography, keyboard-operable round event markers, clusters, capital routes and event selection. Both layers share `GlobePanel` view state and the measured frame.
+- Land shading varies gently with hemisphere depth. The whole interface changes between dawn/day/dusk/night from solar elevation at the current globe-facing centre; no external day/night texture or grain overlay is used.
+- The interface uses clean, texture-free translucent glass with quiet borders, refraction highlights and soft depth shadows. Emerald arrival glare is limited to newly detected event windows; the fifth newest card has no glare. The globe remains the main visual.
+- Mobile event selection opens a modal quick-look dialog above a low-opacity scrim. The map stays visible behind the glass. The dialog contains basic context and links to `/events/[id]` for the full demo record.
+- Full record routes use the same `ActivityEvent` fixture and preserve the explicit demo/source caveats. Unknown event IDs return not found.
+- Arrival and route motion respect reduced-motion preferences. Static demo fixtures are not presented as a live feed.
+
+
+## 3. Canonical event contract
+
+The current UI prototype contract is `ActivityEvent` in `lib/demo-data.ts`. The production contract should evolve into a versioned schema with at least:
+
+- `id`: stable event identifier.
+- `schemaVersion`: contract version.
+- `eventType`: funding, acquisition, commercial_deal, partnership, launch, public_market, or other supported taxonomy.
+- `title`, `summary`: concise display text.
+- `entities[]`: canonical entities with roles (issuer, investor, buyer, seller, partner, customer).
+- `amount`: nullable numeric value, ISO currency, amount type (disclosed, estimated, undisclosed).
+- `location`: nullable country/region/city and optional coordinates with provenance.
+- `occurredAt`, `detectedAt`, `publishedAt`: distinct timestamps.
+- `evidenceStatus`: unverified, reported, corroborated, or confirmed; define criteria before use.
+- `confidence`: calibrated score plus explanation; never a substitute for evidence status.
+- `sources[]`: canonical URL, publisher/account, publication time, retrieved time, source type, relevant excerpt/hash where legally permitted.
+- `claims[]`: individually attributable claims and supporting/contradicting evidence.
+- `firstSeenAt`, `expiresAt`: live-window timestamps.
+- `dedupeKey`: normalized key for grouping reports about one event.
+
+The versioned production contract is now implemented as **schema version 1** in `lib/event-schema.ts` using Zod 4. The prototype contract remains `ActivityEvent` in `lib/demo-data.ts`; `lib/event-adapter.ts` is the explicit conversion boundary. Existing UI components continue to consume `ActivityEvent` unchanged, and the page still renders static demo fixtures until a later API phase deliberately wires in canonical events.
+
+Schema v1 details:
+
+- Event taxonomy: funding, acquisition, commercial deal, partnership, launch, public market, and other. `PRIMARY_ROLES` defines which entity role identifies the event's principal company; the adapter uses this mapping.
+- Entity records carry a nullable resolved `entityId`, display name, and semantic role (issuer, investor, buyer, seller, target, partner, customer, supplier, subject).
+- Amount is either `null` (unknown) or a typed object: disclosed, estimated (with estimate source), or undisclosed. Currency is checked against the runtime ICU currency registry via `Intl.supportedValuesOf("currency")`.
+- Location is nullable. Known geography can have nullable country/region/city/market and nullable coordinates with precision and provenance.
+- `occurredAt`, `publishedAt`, and `detectedAt` are separate. `firstSeenAt` and `expiresAt` define a positive live window no longer than `LIVE_WINDOW_MS` (60 seconds).
+- Evidence status is unverified, reported, corroborated, or confirmed. Schema v1 enforces structural minimums: at least one source for unverified; a non-social source for reported; two distinct publishers for corroborated; and a primary source type for confirmed. These checks do not prove source independence or claim truth. Phase 12 owns substantive evidence evaluation.
+- Confidence is a 0–1 score with rationale, separate from evidence status. Sources and claims retain attribution and supporting/contradicting source IDs. Fixture-only source, coordinate, and analysis provenance cannot be mixed into pipeline events.
+- Every nullable/unknown field must be present as explicit `null`; objects are strict and reject unexpected keys. `parseCanonicalEvent` and `parseCanonicalEventJson` return structured issues with field paths, including malformed JSON, rather than throwing.
+
+`deriveDedupeKey` builds a deterministic v1 key from event type, sorted role/name pairs, and the UTC occurrence date (or `undated`). Validation requires the supplied key to equal the derived key. Names are Unicode-normalized and case/diacritic-folded, but this is not entity resolution: aliases and fuzzy matching are deferred to Phases 8 and 14.
+
+The adapter maps supported canonical types to the existing UI categories. It skips records with no coordinates or unsupported UI event types instead of inventing map positions/categories; unknown amount, counterparty, market, and analysis values receive explicit labels. It maps `corroborated` down to the UI's `reported` status rather than overstating evidence. The adapter is intentionally not wired into the page in Phase 3.
+
+## 4. Agent architecture
+
+Use role-specialized workers, not a swarm of unconstrained agents.
+
+Suggested logical roles:
+- **Source monitors:** one adapter per source family (official company/investor newsrooms, regulatory/filings sources, reputable business media, permitted public X accounts/RSS).
+- **Classifier/extractor:** maps raw signals to candidate events and structured claims.
+- **Entity resolver:** resolves aliases, company identities, people, locations, and counterparties.
+- **Evidence evaluator:** checks whether independent sources support the same claims and records contradictions.
+- **Publisher:** validates the event schema and sends accepted records to the event bus.
+
+A lightweight orchestration service schedules workers, applies budgets/rate limits, retries transient failures, and records health. Models are replaceable behind a provider interface. Groq free-tier model availability, rate limits, context limits, and terms can change; never hard-code an assumption that a particular 20B model or free quota will remain available. Make model/provider selection configurable.
+
+## 5. Data flow and infrastructure
+
+Target architecture (phased, not all part of the base app):
+
+`source adapters → queue → normalization → deduplication → enrichment → evidence evaluation → event bus → WebSocket/SSE gateway → clients`
+
+- **Queue:** buffers bursts and isolates collectors from inference latency.
+- **Event bus:** distributes accepted events to connected clients.
+- **Live store:** holds active events with TTL; initial UI visibility is 60 seconds.
+- **Deduplication store:** short-lived keys/fingerprints outlive the visible event window long enough to avoid repeat alerts. TTL is configurable and should be materially longer than 60 seconds.
+- **Provenance store:** retains minimal source references and audit metadata according to a documented retention policy. It is not the same as retaining raw scraped content.
+- **Metrics:** collector health, source freshness, processing latency, duplicate rate, evidence coverage, publish rate, and error rate.
+
+Do not implement all infrastructure before proving source quality and event normalization. Start with a small set of high-quality sources and scale horizontally only when measured load requires it.
+
+## 6. The 60-second rule
+
+The globe/feed is a real-time surface, not an archive. An event should be removed from the live presentation when `expiresAt <= now`. The server should enforce expiry in the active-event store, and clients should also filter expired records defensively.
+
+Important distinctions:
+- 60 seconds is the visible live-window lifetime.
+- Deduplication TTL is a separate, longer configurable interval.
+- Source provenance and compliance/audit records have a separate retention policy.
+- A user opening an event should not lose the detail view merely because the live marker expires; the detail can remain in local UI state for that session, but the event should no longer be advertised as live.
+- Do not silently delete records required for legal compliance, security, abuse investigation, or source attribution.
+
+## 7. Trust, safety, and source policy
+
+- Publicly accessible does not automatically mean unrestricted for scraping, republishing, or commercial use.
+- Prefer official announcements, regulatory disclosures, investor/portfolio newsrooms, RSS, and licensed feeds.
 - X monitoring must use permitted API access or another explicitly authorized source. Do not build around scraping that violates platform terms.
 - Store source URLs and minimal metadata; avoid reproducing copyrighted article text.
 - Separate disclosed transaction values from estimates and model-derived estimates.

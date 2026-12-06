@@ -27,9 +27,17 @@ export const SOURCE_REGISTRY: readonly SourceRegistryEntry[] = [
     attribution: { required: true, format: "Source: SEC EDGAR — {formType} filed by {filer}, {publishedAt}" },
     retention: { rawStorage: "metadata_only", maxDays: 7, notes: "Seven-day maximum for per-item metadata; store accession number, form type, URL and timestamps, not full filings." },
     expectedFreshness: "Latest-filings feed is near real time during filing hours; daily indexes are rebuilt nightly from about 22:00 ET.",
-    reliabilityNotes: "Primary source for SEC-filed facts. Form types (e.g. 8-K, Form
-…[1 chars truncated — re-run with head/grep/tail for full output]…
-s for substantive AI product releases" },
+    reliabilityNotes: "Primary source for SEC-filed facts. Form types (e.g. 8-K, Form D, SC 13D, S-4) need classification; amendments and routine filings are frequent false positives. U.S.-centric.",
+    status: "recommended_initial",
+    termsReviewedAt: "2026-12-03",
+    enabled: true,
+  },
+  {
+    id: "openai-news-rss",
+    displayName: "OpenAI News RSS",
+    sourceType: "official_company",
+    publisher: "OpenAI",
+    coverage: { countries: [], description: "Official product, model and company announcements; LLM filters for substantive AI product releases" },
     eventTypes: ["launch"],
     accessMethod: "rss",
     documentationUrl: "https://openai.com/news/rss.xml",
