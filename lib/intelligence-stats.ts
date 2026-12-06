@@ -22,5 +22,5 @@ export interface IntelligenceStats {
   hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number; events: InsightEvent[] } | null;
   largestDeal: (InsightEvent & { amount: number; currency: string; amountKind: "disclosed" | "estimated" }) | null;
   unusualSignal: (InsightEvent & { label: string }) | null;
-  founderAge: { status: "not_collected"; explanation: string };
+  youngestPersonAge: { status: "not_collected"; explanation: string };
 }
