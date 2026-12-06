@@ -405,7 +405,7 @@ Continuation (2026-12-05, operator-approved SEC-only setup):
 - Status: partial. SEC EDGAR 8-K is enabled, Neon is migrated, and `/api/health` reports HTTP 200/ready with an available store and one active collector. The live extractor remains blocked by Gateway billing setup.
 - Changes: enabled only `sec-edgar-filings` with metadata-only retention capped at seven days; SEC 8-K items now enter extraction as primary-source candidates; extraction failures mark runs failed and leave items retryable. Cleanup retains queue and seen-item metadata for up to seven days. Health reports `active` only when an enabled source has an implemented feed.
 - Neon: applied `0001_create-event-store.sql` and `0002_research-pipeline.sql` through the Neon MCP, one statement per call, and recorded both in `schema_migrations`. The tables are `active_events`, `event_dedupe_keys`, `research_queue`, `research_runs`, `research_seen_items`, and `schema_migrations`. `npm run db:migrate` reports up to date.
-- Live run: `scripts/research-once.ts --force` fetched 40 SEC items. Vercel AI Gateway returned a billing prerequisite (“add a credit card”); the run produced zero tokens, candidates, verified events, or publications. The previous run implementation labeled that attempt completed despite the extractor failure; the current code records future failures correctly.
+- Live run: `scripts/research-once.ts --force` fetched 40 SEC items. Vercel AI Gateway returned a billing prerequisite (“add a credit card”); the run produced zero tokens, candidates, accepted events, or publications. The previous run implementation labeled that attempt completed despite the extractor failure; the current code records future failures correctly.
 - Validation: `npm run typecheck` and `npm run lint` pass; `npm test` passes 120 tests with one opt-in database test skipped; `npm run build` passes. Browser check of `http://localhost:3001/api/health` confirmed `ready: true`, store `available`, and one enabled collector. Readiness does not test AI Gateway credits or a recurring research schedule.
 - Limitations: no recurring research schedule is configured; the dashboard remains fixture-backed and does not consume `/api/events`; no live event was published. Next step at that time: enable Vercel AI Gateway credits and rerun one bounded SEC research pass. The follow-up validation below supersedes this with the current local authentication blocker.
 
@@ -413,7 +413,7 @@ Follow-up validation (2026-12-05):
 - Status: partial; existing database/source setup and Gateway routing were verified, but live extraction remains blocked.
 - Neon: read-only inspection confirmed both migration ledger entries (`0001_create-event-store.sql`, `0002_research-pipeline.sql`) and the expected event/research tables. `lib/source-registry-data.ts` has exactly one enabled entry, SEC EDGAR.
 - Checks: `npm test -- tests/research-source-gate.test.ts` (the package script also runs the full test suite), `npm run lint`, and `npm run typecheck` passed. Live `GET /api/health` returned ready with Neon available and one implemented collector; `GET /api/events` returned an empty live-event list.
-- Research run: one forced manual run fetched 40 SEC items (13 new); Gateway authentication failed before inference because the local runner lacked `AI_GATEWAY_API_KEY`. The run was recorded as failed with zero tokens, candidates, verified events, or publications. This is a local execution-context/authentication blocker; no credentials were printed or requested.
+- Research run: one forced manual run fetched 40 SEC items (13 new); Gateway authentication failed before inference because the local runner lacked `AI_GATEWAY_API_KEY`. The run was recorded as failed with zero tokens, candidates, accepted events, or publications. This is a local execution-context/authentication blocker; no credentials were printed or requested.
 - Exact next step: run a single bounded extraction in the Vercel deployment runtime where managed AI Gateway authentication is available, then verify successful extraction and downstream validation/publication. Do not configure a recurring schedule or mark Phase 10 complete until that succeeds.
 
 Continuation (2026-12-06, bounded source inspection):
@@ -475,7 +475,7 @@ Acceptance:
 - One uncorroborated social post cannot appear as confirmed.
 - Contradictions are visible.
 - Every published claim links to evidence.
-- Unverified events can be filtered or hidden by default.
+- Unaccepted events can be filtered or hidden by default.
 
 Handoff:
 - Status: pending.
@@ -527,7 +527,7 @@ Handoff:
 
 ## Phase 15 — Intelligence brief and market pulse
 
-**Goal:** Add useful AI summaries on top of verified event clusters.
+**Goal:** Add useful AI summaries on top of accepted event clusters.
 
 Scope:
 - Summarize trends over short time windows.
@@ -619,3 +619,22 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Extended `GlassCard` with the upstream layer's existing `backdrop` and `except` controls. The mobile quick-look now captures only the app shell, excludes text-heavy sibling panels and labels, and uses zero refraction to prevent distorted duplicate text.
 - Verification: previous commit `8dc806f` passed CI. Current commit `9bc72b4` has a GitHub Actions run in progress; no claim of visual pass or Bolt-host deployment is made.
 - Next: inspect desktop and mobile screenshots on the actual deployed URL, exercise event selection/close/navigation and the globe toolbar under motion, then fix any remaining visual defects. Confirm the Bolt project is linked to this repository or publish the matching build separately.
+
+## Intelligence Observatory follow-up (2026-12-06)
+
+- Added a data-backed insight layer below the globe, using the existing Liquid Glass `GlassCard` primitive.
+- Added `GET /api/intelligence-stats`, deriving 24-hour counts and comparable deal values from accepted pipeline events in `research_queue`; demo fixtures and active-event TTL records are excluded.
+- Current taxonomy supports event-category ranking, not industry-sector topic ranking. Person age remains unavailable because the canonical event schema does not capture it. Outlier ranking is a deterministic rarity cue with minimum sample thresholds.
+- Widgets open in an on-page dialog; cards support bounded pointer drag and a reduced-motion-aware release/neighbor impulse cue. Client refresh is limited to once per minute and pauses when hidden.
+- Local verification: TypeScript, ESLint, all 134 tests (133 passed, 1 opt-in database integration skipped), and production build pass. Playwright checked 320, 360, 375, 390, 393, 430, 1024, 1280, 1440 and 1920 px widths with no horizontal overflow or browser errors; modal open/Escape/focus restoration passed. Drag release propagated to all three neighbouring cards. Full GitHub CI and deployed-environment verification remain pending.
+
+
+### Intelligence Observatory engineering follow-up (2026-12-06)
+
+- Status: partial; implementation is still under CI and has not been merged or production-verified.
+- Audit confirmed the API route's root-relative import, parseCanonicalEvent result contract, exported EventStorePool / getEventPool, loadServerConfig, and the research-queue columns/status values against the existing code and migration.
+- Backend hardening: invalid verification timestamps are ignored; duplicate canonical event IDs are counted once; each hottest-category result now carries up to 12 underlying accepted events with company names, publication dates, evidence status and source attribution.
+- Interaction correction: a local ObservatoryGlassCard adapter composes the upstream GlassLayer with opt-in swell and pull, leaving all vendor Liquid Glass files unchanged. Observatory cards use the engine's native rubber-band pull and spring release. The separate neighbour impulse remains bounded and reduced-motion aware.
+- Expanded details: category records are now listed with original source links; deal and unusual-signal views show available parties, publication date and evidence status. The dialog now locks background body scrolling and restores the previous overflow style when closed.
+- Tests added for duplicate queue records and malformed verification timestamps.
+- Pending verification: current head CI, browser interaction/axe results and uploaded screenshots; production database content; live deployment and actual mobile Safari/desktop inspection. Do not mark the feature complete until these are evidenced.

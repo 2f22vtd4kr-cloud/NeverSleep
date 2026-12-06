@@ -31,13 +31,66 @@ try {
   await mkdir("artifacts", { recursive: true });
 
   // Desktop: feed, filters, details, keyboard dismissal and focus restoration.
-  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
   await noHorizontalOverflow(desktop, "desktop default");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
+  for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await desktop.setViewportSize({ width, height });
+    await noHorizontalOverflow(desktop, `desktop ${width}x${height}`);
+  }
+  await desktop.setViewportSize({ width: 1440, height: 900 });
+
+  // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
+  const insightButton = desktop.getByRole("button", { name: "Open Most active event category details" });
+  await insightButton.click();
+  const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
+  await insightDialog.waitFor();
+  assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "opening an Observatory dialog must lock background scrolling");
+  assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "the Observatory background must be inert while its dialog is open");
+  await noHorizontalOverflow(desktop, "desktop Observatory dialog");
+  await audit(desktop, "desktop Observatory dialog");
+  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
+  await desktop.keyboard.press("Escape");
+  await insightDialog.waitFor({ state: "detached" });
+  await desktop.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
+
+  // Drag only the non-interactive glass surface; the native glass pull releases an impulse to its neighbours.
+  const dragSurface = desktop.locator(".insight-card h3").first();
+  const dragBox = await dragSurface.boundingBox();
+  assert.ok(dragBox, "Observatory drag surface must be measurable");
+  const dragPoint = { x: dragBox.x + dragBox.width / 2, y: dragBox.y + dragBox.height / 2 };
+  const dragDiagnostics = await desktop.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    const shell = target?.closest(".insight-card-shell");
+    const interactive = shell ? [...shell.querySelectorAll("button, a, input, summary, [data-no-drag]")].some((node) => {
+      const rect = node.getBoundingClientRect();
+      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }) : null;
+    window.__observatoryPointerTrace = [];
+    for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+      window.addEventListener(type, (event) => window.__observatoryPointerTrace.push({
+        type, pointerType: event.pointerType, pointerId: event.pointerId,
+      }), true);
+    }
+    return { reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      target: target?.tagName, shellId: shell?.getAttribute("data-widget-id"), interactive };
+  }, dragPoint);
+  console.log("Observatory drag diagnostics", JSON.stringify(dragDiagnostics));
+  await desktop.mouse.move(dragPoint.x, dragPoint.y);
+  await desktop.mouse.down();
+  await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
+  await desktop.mouse.up();
+  const neighbours = desktop.locator(".insight-card-shell.is-impulsed");
+  await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
+  const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
+  console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
+  assert.equal(await neighbours.count(), 3, "a deliberate glass release should impulse the three neighbouring widgets");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -49,7 +102,7 @@ try {
   assert.equal(await filterPanel.isVisible(), true, "filter options should open");
   await filter.click();
 
-  const firstEvent = desktop.locator(".event-row").first();
+  const firstEvent = desktop.locator(".event-row:visible").first();
   await firstEvent.click();
   await desktop.locator(".detail-panel").waitFor();
   await desktop.keyboard.press("Escape");
@@ -57,19 +110,70 @@ try {
     "desktop Escape should close details and restore focus to the selected feed row");
 
   // Mobile: modal feed drawer, detail sheet, inert background and focus restoration.
-  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
-  await mobile.locator(".event-row").first().waitFor();
+  await mobile.locator(".event-row").first().waitFor({ state: "attached" });
+  const closedFeed = mobile.locator("#activity-feed");
+  assert.equal(await closedFeed.evaluate((node) => getComputedStyle(node).visibility), "hidden",
+    "the closed full-screen activity view must be visually hidden");
+  assert.equal(await closedFeed.evaluate((node) => node.inert), true,
+    "the closed activity view must be inert");
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
-  await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: false });
+  for (const width of [320, 360, 375, 393, 430]) {
+    await mobile.setViewportSize({ width, height: 844 });
+    await noHorizontalOverflow(mobile, `mobile ${width}x844`);
+  }
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
+
+  // Touch users can open, inspect and dismiss the Observatory without navigating away.
+  const mobileInsightButton = mobile.getByRole("button", { name: "Open Most active event category details" });
+  await mobileInsightButton.tap();
+  const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
+  await mobileInsightDialog.waitFor();
+  assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "mobile Observatory dialogs must lock background scrolling");
+  assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "mobile Observatory dialogs must isolate the background");
+  await noHorizontalOverflow(mobile, "mobile Observatory dialog");
+  await audit(mobile, "mobile Observatory dialog");
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
+  await mobile.keyboard.press("Escape");
+  await mobileInsightDialog.waitFor({ state: "detached" });
+  await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
+
+  // Emulate a real touch sequence on the glass surface (not a synthetic click).
+  const touchSurface = mobile.locator(".insight-card h3").first();
+  await touchSurface.scrollIntoViewIfNeeded();
+  const touchBox = await touchSurface.boundingBox();
+  assert.ok(touchBox, "mobile Observatory drag surface must be measurable");
+  const touchSession = await mobileContext.newCDPSession(mobile);
+  const touchX = touchBox.x + touchBox.width / 2;
+  const touchY = touchBox.y + touchBox.height / 2;
+  await touchSession.send("Input.dispatchTouchEvent", {
+    type: "touchStart", touchPoints: [{ id: 1, x: touchX, y: touchY, radiusX: 4, radiusY: 4, force: 1 }],
+  });
+  await touchSession.send("Input.dispatchTouchEvent", {
+    type: "touchMove", touchPoints: [{ id: 1, x: touchX + 34, y: touchY + 6, radiusX: 4, radiusY: 4, force: 1 }],
+  });
+  await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
+  await mobile.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
+  assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
+  await touchSession.detach();
 
   const feedToggle = mobile.locator(".mobile-feed-toggle");
   assert.equal(await feedToggle.isVisible(), true, "mobile feed toggle should be visible");
   await feedToggle.click();
   const feedDialog = mobile.locator("#activity-feed[role='dialog'][aria-modal='true']");
   await feedDialog.waitFor();
+  assert.equal(await feedDialog.evaluate((node) => getComputedStyle(node).visibility), "visible",
+    "opening the activity view must reveal the full-screen panel");
   assert.equal(await mobile.locator(".feed-close").evaluate((node) => document.activeElement === node), true,
     "opening the mobile feed should move focus into the drawer");
   await mobile.locator(".feed-close").focus();
@@ -102,10 +206,31 @@ try {
   assert.equal(await detailClose.evaluate((node) => document.activeElement === node), true,
     "Tab from the last mobile detail control must wrap to the first control");
   await audit(mobile, "mobile detail dialog");
-  await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: true });
+  await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: false });
   await mobile.keyboard.press("Escape");
   assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
     "closing details opened from the feed should restore focus to the mobile feed toggle");
+
+  // Reduced-motion preference suppresses the coordinated release impulse.
+  const reducedContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "reduce",
+  });
+  const reduced = await reducedContext.newPage();
+  await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
+  const reducedSurface = reduced.locator(".insight-card h3").first();
+  await reducedSurface.waitFor();
+  await reduced.waitForTimeout(80);
+  const reducedBox = await reducedSurface.boundingBox();
+  assert.ok(reducedBox, "reduced-motion glass surface must be measurable");
+  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2, reducedBox.y + reducedBox.height / 2);
+  await reduced.mouse.down();
+  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2 + 34, reducedBox.y + reducedBox.height / 2 + 8, { steps: 4 });
+  await reduced.mouse.up();
+  await reduced.waitForTimeout(80);
+  assert.equal(await reduced.locator(".insight-card-shell.is-impulsed").count(), 0,
+    "reduced motion must suppress neighbouring widget impulses");
+  await reducedContext.close();
 
   console.log(JSON.stringify({ status: "passed", results }, null, 2));
 } catch (error) {

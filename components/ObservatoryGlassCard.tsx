@@ -3,7 +3,7 @@
 import { useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { GlassLayer, type GlassMaterial, type GlassOptics } from "@/components/liquid-glass/glass-layer";
 
-type ObservatoryGlassCardProps = {
+export type ObservatoryGlassCardProps = {
   children?: ReactNode;
   material?: GlassMaterial;
   tint?: number;
@@ -15,7 +15,8 @@ type ObservatoryGlassCardProps = {
   pull?: boolean;
   optics?: GlassOptics;
   className?: string;
-} & Omit<HTMLAttributes<HTMLDivElement>, "children" | "className">;
+  style?: CSSProperties;
+} & Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "style">;
 
 const CARD_OPTICS: GlassOptics = {
   bendMode: "radial",
@@ -37,32 +38,20 @@ const CARD_OPTICS: GlassOptics = {
   cursorLight: false,
   shadow: 0,
 };
-
-const DARK = {
-  tintColor: "#282828",
-  tint: 0.62,
-  borderColor: "#ffffff",
-  borderAlpha: 0.45,
-  outlineColor: "#000000",
-  outlineAlpha: 0.17,
-};
-const TINT = 0.85;
-const BLUR = 3;
-const fallback: Record<GlassMaterial, string> = {
-  clear:
-    "border border-transparent bg-white/(--glass-card-tint) text-neutral-900 backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/(--glass-card-tint-dark) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-  tinted: "",
-};
+const DARK = { tintColor: "#282828", tint: 0.62, borderColor: "#ffffff", borderAlpha: 0.45, outlineColor: "#000000", outlineAlpha: 0.17 };
+const FALLBACK = "border border-transparent bg-white/(--glass-card-tint) text-neutral-900 backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/(--glass-card-tint-dark) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900";
+const SHADOW = "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)";
 
 /**
- * Local Observatory adapter over the upstream GlassLayer. Keeping the vendor
- * GlassCard untouched lets this one surface opt into native pull physics.
+ * Local Observatory adapter: keeps the upstream GlassCard source untouched while
+ * exposing GlassLayer's native pull/swell controls for tactile dashboard surfaces.
+ * The capture stays scoped to the supplied backdrop selector, never the whole page.
  */
 export function ObservatoryGlassCard({
   children,
   material = "clear",
   tint,
-  blur = BLUR,
+  blur = 3,
   live = false,
   backdrop,
   except,
@@ -73,42 +62,30 @@ export function ObservatoryGlassCard({
   style,
   ...rest
 }: ObservatoryGlassCardProps) {
+  const corners = /(^|\\s)!?rounded-/.test(className) ? "" : "rounded-[28px]";
   const look = {
-    "--glass-card-tint": `${Math.min(1, Math.max(0, tint ?? TINT)) * 100}%`,
+    "--glass-card-tint": `${Math.min(1, Math.max(0, tint ?? 0.85)) * 100}%`,
     "--glass-card-tint-dark": `${Math.min(1, Math.max(0, tint ?? DARK.tint)) * 100}%`,
     "--glass-card-blur": `${Math.max(0, blur)}px`,
   } as CSSProperties;
-
-  const glass = useMemo<GlassOptics>(
-    () => ({
-      ...CARD_OPTICS,
-      ...optics,
-      dark: {
-        tintColor: DARK.tintColor,
-        tint: tint ?? DARK.tint,
-        borderColor: optics?.borderColor ?? DARK.borderColor,
-        borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
-        outlineColor: optics?.outlineColor ?? DARK.outlineColor,
-        outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
-        ...optics?.dark,
-      },
-    }),
-    [optics, tint],
-  );
+  const glass = useMemo<GlassOptics>(() => ({
+    ...CARD_OPTICS,
+    ...optics,
+    dark: {
+      tintColor: DARK.tintColor,
+      tint: tint ?? DARK.tint,
+      borderColor: optics?.borderColor ?? DARK.borderColor,
+      borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
+      outlineColor: optics?.outlineColor ?? DARK.outlineColor,
+      outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
+      ...optics?.dark,
+    },
+  }), [optics, tint]);
 
   return (
-    <div data-glass-host="" className={`${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
-      <GlassLayer
-        material={material}
-        tint={tint ?? TINT}
-        blur={blur}
-        live={live}
-        backdrop={backdrop}
-        except={except}
-        swell={swell}
-        pull={pull}
-        optics={glass}
-      />
+    <div data-glass-host="" className={`${corners} ${material === "clear" ? FALLBACK : ""} ${className}`} style={{ ...look, ...style }} {...rest}>
+      <GlassLayer material={material} tint={tint ?? 0.85} blur={blur} live={live} backdrop={backdrop} except={except} swell={swell} pull={pull} optics={glass} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />
       {children}
     </div>
   );
