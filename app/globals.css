@@ -710,6 +710,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .scrim { background: rgba(0, 0, 0, 0.12); }
   .detail-scrim { background: rgba(0, 0, 0, 0.08); }
 }
+  .detail-scrim { background: rgba(0, 0, 0, 0.08); }
+}
 .insight-card-shell.is-impulsed { animation: insight-card-impulse 620ms cubic-bezier(.18,.82,.22,1) both; }
 @keyframes insight-card-impulse {
   0% { transform: translate3d(var(--impulse-x),var(--impulse-y),0) rotate(var(--impulse-rotation)); }
@@ -786,3 +788,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .insight-modal { padding:20px; border-radius:24px; }
 }
 @media (prefers-reduced-motion:reduce) { .insight-card-shell, .insight-open svg { transition:none !important; } .insight-impulse, .insight-card-shell.is-impulsed { display:none !important; animation:none !important; } }
+.insight-evidence { margin-top: 10px; color: var(--muted); font-size: 12px; text-transform: capitalize; }
