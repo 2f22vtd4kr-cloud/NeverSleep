@@ -23,7 +23,7 @@ import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, type GlassMaterial, type GlassOptics } from './glass-layer'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -63,7 +63,7 @@ const sizes: Record<GlassButtonSize, string> = {
 const fallback: Record<GlassMaterial, string> = {
   // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
-    'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+    'border border-black/10 bg-white/60 text-neutral-900 backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
   tinted: '',
 }
 
@@ -76,6 +76,7 @@ export function GlassButton({
   tint,
   backdrop,
   live = false,
+  optics = { shadow: 0 },
   except,
   pull = true,
   asChild = false,
@@ -92,7 +93,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} tint={tint} backdrop={backdrop} live={live} except={except} pull={pull} />
+      <GlassLayer material={material} tint={tint} backdrop={backdrop} live={live} except={except} pull={pull} optics={optics} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
