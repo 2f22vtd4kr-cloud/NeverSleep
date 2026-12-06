@@ -175,6 +175,27 @@ try {
   assert.equal(await feedToggle.evaluate((node) => document.activeElement === node), true,
     "closing details opened from the feed should restore focus to the mobile feed toggle");
 
+  // Reduced-motion preference suppresses the coordinated release impulse.
+  const reducedContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "reduce",
+  });
+  const reduced = await reducedContext.newPage();
+  await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
+  const reducedSurface = reduced.locator(".insight-card h3").first();
+  await reducedSurface.waitFor();
+  await reduced.waitForTimeout(80);
+  const reducedBox = await reducedSurface.boundingBox();
+  assert.ok(reducedBox, "reduced-motion glass surface must be measurable");
+  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2, reducedBox.y + reducedBox.height / 2);
+  await reduced.mouse.down();
+  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2 + 34, reducedBox.y + reducedBox.height / 2 + 8, { steps: 4 });
+  await reduced.mouse.up();
+  await reduced.waitForTimeout(80);
+  assert.equal(await reduced.locator(".insight-card-shell.is-impulsed").count(), 0,
+    "reduced motion must suppress neighbouring widget impulses");
+  await reducedContext.close();
+
   console.log(JSON.stringify({ status: "passed", results }, null, 2));
 } catch (error) {
   console.error(JSON.stringify({ status: "failed", results }, null, 2));
