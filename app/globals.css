@@ -657,8 +657,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     padding: 0;
   }
   .detail-page-panel .detail-heading > div { display: none; }
-  .detail-page-panel .detail-content { padding: 0 0 20px; }
+  .detail-page-panel .detail-content {
+    flex: 0 1 auto;
+    margin-block: auto;
+    padding: 0 0 20px;
+    overscroll-behavior: contain;
+  }
   .detail-page-panel .detail-content h3 { font-size: clamp(30px, 8vw, 40px); }
+  .detail-page-panel .detail-footnote { margin-top: 12px; }
   .detail-page-panel .detail-footnote { padding-bottom: 8px; }
   .record-close { width: 44px; height: 44px; background: rgba(255,255,255,0.72); }
 

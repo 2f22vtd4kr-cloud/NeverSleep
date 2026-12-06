@@ -127,15 +127,15 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
   return <section className="globe-panel" aria-label="Global activity map" onPointerMove={trackGlassReflection} onPointerLeave={resetGlassReflection}>
     <div className="globe-toolbar">
       {/* Nothing replays under reduced motion, so there is nothing to pause. */}
-      {!reducedMotion && <GlassButton asChild size="md" tint={0.34} className="glass-control">
+      {!reducedMotion && <GlassButton asChild size="md" tint={0.34} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
         <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
           {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
         </button>
       </GlassButton>}
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control">
+      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
         <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
       </GlassButton>
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control">
+      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-panel" live except=".globe-toolbar">
         <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Open activity menu" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </GlassButton>
     </div>

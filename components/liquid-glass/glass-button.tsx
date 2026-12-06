@@ -37,6 +37,12 @@ export type GlassButtonProps = {
   iconPosition?: 'start' | 'end'
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
+  /** Limit the captured backdrop to a nearby surface instead of snapshotting the whole page. */
+  backdrop?: string
+  /** Repaint a small backdrop region while its contents animate behind the glass. */
+  live?: boolean
+  /** Leave moving or interactive siblings out of the captured backdrop. */
+  except?: string
   /** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
   pull?: boolean
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
@@ -68,6 +74,9 @@ export function GlassButton({
   icon,
   iconPosition = 'end',
   tint,
+  backdrop,
+  live = false,
+  except,
   pull = true,
   asChild = false,
   tempo,
@@ -83,7 +92,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} tint={tint} pull={pull} />
+      <GlassLayer material={material} tint={tint} backdrop={backdrop} live={live} except={except} pull={pull} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
