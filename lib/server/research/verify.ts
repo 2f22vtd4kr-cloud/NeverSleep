@@ -31,7 +31,7 @@ export const FRESHNESS_MS = 72 * 3_600_000;
 const PRIMARY_SOURCE_TYPES: readonly SourceType[] = ["official_company", "investor_newsroom", "regulatory_filing"];
 
 export type RejectReason =
-  | "no_items" | "ungrounded_primary_entity" | "stale" | "social_only" | "no_location" | "low_confidence" | "schema_invalid";
+  | "no_items" | "insufficient_evidence" | "ungrounded_primary_entity" | "stale" | "social_only" | "no_location" | "low_confidence" | "schema_invalid";
 
 export interface QueuePayload {
   event: CanonicalEvent;
@@ -233,8 +233,10 @@ function validate(event: CanonicalEvent): VerifyResult | null {
 }
 
 export function verifyCandidate(candidate: ExtractedEvent, batch: readonly SourceItem[], now: Date): VerifyResult {
-  const items = [...new Set(candidate.itemIndexes)].filter((index) => Number.isInteger(index) && index >= 0 && index < batch.length).map((index) => batch[index]);
-  if (!items.length) return { ok: false, reason: "no_items" };
+  const citedItems = [...new Set(candidate.itemIndexes)].filter((index) => Number.isInteger(index) && index >= 0 && index < batch.length).map((index) => batch[index]);
+  if (!citedItems.length) return { ok: false, reason: "no_items" };
+  const items = citedItems.filter((item) => item.feedId !== "sec-8k");
+  if (!items.length) return { ok: false, reason: "insufficient_evidence", detail: "SEC feed item categories do not describe the underlying transaction" };
   if (candidate.confidence < 0.5) return { ok: false, reason: "low_confidence", detail: String(candidate.confidence) };
 
   if (!items.some((item) => item.publishedAt === null || now.getTime() - Date.parse(item.publishedAt) <= FRESHNESS_MS)) {
@@ -325,18 +327,4 @@ export function mergePayloads(existing: QueuePayload, incoming: QueuePayload): Q
     detectedAt: new Date(a.detectedAt),
   });
   return parseCanonicalEvent(event).success ? { event, modelConfidence } : existing;
-}
-
-/** Attach a matching SEC 8-K filing (primary evidence) for the primary company, if one was filed. */
-export function matchFiling(payload: QueuePayload, filings: readonly SourceItem[], now: Date): QueuePayload {
-  const primary = primaryName(payload.event.eventType, payload.event.entities);
-  if (!primary) return payload;
-  const target = fold(cleanName(primary));
-  const filing = filings.find((item) => {
-    const filer = /^8-K(?:\/A)?\s+-\s+(.+?)\s+\(\d+\)/.exec(item.title)?.[1];
-    return filer ? fold(cleanName(filer)) === target : false;
-  });
-  if (!filing || payload.event.sources.some((source) => source.url === filing.url)) return payload;
-  const extra: QueuePayload = { ...payload, event: { ...payload.event, sources: [toSource(filing, now)], claims: [] } };
-  return mergePayloads(payload, extra);
 }

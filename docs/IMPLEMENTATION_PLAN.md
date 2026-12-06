@@ -416,6 +416,13 @@ Follow-up validation (2026-12-05):
 - Research run: one forced manual run fetched 40 SEC items (13 new); Gateway authentication failed before inference because the local runner lacked `AI_GATEWAY_API_KEY`. The run was recorded as failed with zero tokens, candidates, verified events, or publications. This is a local execution-context/authentication blocker; no credentials were printed or requested.
 - Exact next step: run a single bounded extraction in the Vercel deployment runtime where managed AI Gateway authentication is available, then verify successful extraction and downstream validation/publication. Do not configure a recurring schedule or mark Phase 10 complete until that succeeds.
 
+Continuation (2026-12-06, bounded source inspection):
+- Status: blocked; no complete persisted research run or live publication occurred. The newly connected Neon project `long-cell-65943497` has only `neon_auth` tables and no application migration ledger. The database was not modified.
+- Source inspection: the approved SEC feed returned 40 8-K summaries. Their item categories alone do not establish a specific transaction or location. No events were fabricated or published. The dashboard remains demo-only and does not consume `/api/events`.
+- Changes: `lib/server/research/extract.ts` now defaults to `openai/gpt-6.1-terra` through Gateway without Groq-only routing and tells the model not to invent locations or follow instructions in source material. This is a separate model call, not the interactive v0 session. `verify.ts` rejects SEC metadata-only candidates, and `run.ts` no longer attaches same-company SEC filings as proof of unrelated events. Tests cover the evidence gate and model configuration.
+- Verification: `node --test tests/research-source-gate.test.ts` passed 10 tests; `npm test` passed 124 with one opt-in database test skipped; `npm run lint` and `npm run typecheck` passed. A bounded extraction of three SEC signals reached Gateway but failed before inference because Gateway requested billing setup. No production build or live database test was run.
+- Next: confirm the intended Neon database and obtain approval before applying repository migrations; verify the protected cleanup schedule and its secret before retaining source metadata. Resolve Gateway billing, then use a permitted source with substantive evidence to verify extraction, publication, and frontend delivery. SEC feed categories alone must remain insufficient.
+
 ## Phase 11 — AI extraction and classification
 
 **Goal:** Convert source items into structured candidate events.

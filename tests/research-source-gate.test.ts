@@ -4,6 +4,8 @@ import { SOURCE_REGISTRY } from "../lib/source-registry-data.ts";
 import { collectAll, looksLikeBusinessEvent, type FeedDefinition, type FeedResult, type SourceItem } from "../lib/server/research/sources.ts";
 import { runResearch } from "../lib/server/research/run.ts";
 import { fillCoordinates } from "../lib/server/research/geocode.ts";
+import { verifyCandidate } from "../lib/server/research/verify.ts";
+import { DEFAULT_RESEARCH_MODEL, researchModelId } from "../lib/server/research/extract.ts";
 
 const secFeed: FeedDefinition = {
   id: "sec-8k",
@@ -59,6 +61,28 @@ test("SEC 8-K signals are eligible for extraction", () => {
     author: null,
   };
   assert.equal(looksLikeBusinessEvent(item), true);
+});
+
+test("SEC metadata alone cannot verify a model-proposed deal", () => {
+  const item: SourceItem = {
+    url: "https://www.sec.gov/Archives/edgar/data/1/example.htm",
+    title: "8-K - Example Corporation (0000000001)",
+    description: "Item 1.01 Entry into a Material Definitive Agreement",
+    publishedAt: "2026-12-05T12:00:00.000Z",
+    publisher: "SEC EDGAR", sourceType: "regulatory_filing", feedId: "sec-8k", author: null,
+  };
+  const result = verifyCandidate({
+    itemIndexes: [0], eventType: "commercial_deal", title: "Example signs a deal", summary: "Example signed a deal.",
+    entities: [{ name: "Example Corporation", role: "supplier" }], amountKind: "unknown", amountValue: null, amountCurrency: null,
+    headquarters: { city: "New York", region: null, countryCode: "US", market: null, latitude: 40.7, longitude: -74 },
+    analysis: "Interpretation", confidence: 0.9,
+  }, [item], new Date("2026-12-05T12:00:01.000Z"));
+  assert.deepEqual(result, { ok: false, reason: "insufficient_evidence", detail: "SEC feed item categories do not describe the underlying transaction" });
+});
+
+test("research model defaults to an OpenAI model and remains configurable", () => {
+  assert.equal(researchModelId({}), DEFAULT_RESEARCH_MODEL);
+  assert.equal(researchModelId({ RESEARCH_MODEL: "openai/gpt-5.5" }), "openai/gpt-5.5");
 });
 
 test("SEC-only research runs pass eligible filings to the extractor", async () => {
