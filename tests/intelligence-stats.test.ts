@@ -20,6 +20,10 @@ test("intelligence statistics count only verified pipeline events inside the las
     { verified_at: "2026-12-02T11:56:00.000Z", payload: payload(unverified) },
   ], now);
   assert.equal(stats.verifiedEventCount, 2);
+  assert.equal(stats.activitySeries.length, 24);
+  assert.equal(stats.activitySeries[23].total, 2);
+  assert.equal(stats.activitySeries[23].categories.funding, 1);
+  assert.equal(stats.activitySeries[23].categories.acquisition, 1);
   assert.equal(stats.hottestTheme?.count, 1);
   assert.equal(stats.lastVerifiedAt, "2026-12-02T11:59:00.000Z");
   assert.equal(stats.youngestPersonAge.status, "not_collected");
@@ -47,6 +51,8 @@ test("empty and unconfigured store states never fall back to demo fixtures", asy
   const noStore = await readIntelligenceStats({ now, env: { EVENT_STORE_DRIVER: "none" } });
   assert.equal(noStore.storeStatus, "not_configured");
   assert.equal(noStore.verifiedEventCount, 0);
+  assert.equal(noStore.activitySeries.length, 24);
+  assert.equal(noStore.activitySeries.reduce((sum, hour) => sum + hour.total, 0), 0);
   const invalidConfig = await readIntelligenceStats({ now, env: { EVENT_STORE_DRIVER: "invalid" } });
   assert.equal(invalidConfig.storeStatus, "unavailable");
   const unavailable = await readIntelligenceStats({

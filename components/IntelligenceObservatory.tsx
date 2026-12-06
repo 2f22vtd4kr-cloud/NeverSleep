@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState,  } from "react";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
 import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
+import { ActivityPulseChart } from "@/components/ActivityPulseChart";
 import type { IntelligenceStats } from "@/lib/intelligence-stats";
 
 const fetcher = async (url: string): Promise<IntelligenceStats> => {
@@ -197,6 +198,7 @@ export function IntelligenceObservatory() {
       </div>
       <div className="observatory-status"><span>{countLabel}</span><button type="button" onClick={() => void mutate()} aria-label="Refresh intelligence statistics" title="Refresh"><Clock3 size={15} /></button></div>
     </div>
+    {data && <ActivityPulseChart stats={data} />}
     <div className="observatory-grid">
       {widgets.map((widget, index) => {
         const Icon = widget.icon;

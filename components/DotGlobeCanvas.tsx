@@ -37,11 +37,6 @@ export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps)
     const styles = getComputedStyle(canvas);
     const radius = globeRadius(view, frame);
     const center = frameCenter(frame);
-    context.fillStyle = styles.getPropertyValue("--globe-disc").trim() || "#fafafa";
-    context.beginPath();
-    context.arc(center.x, center.y, radius, 0, Math.PI * 2);
-    context.fill();
-
     const grid = dotGrid(1.5);
     const { east, north, out } = viewBasis(view);
     const spacing = radius * Math.PI / 180;
@@ -71,9 +66,9 @@ export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps)
     context.beginPath();
     context.arc(center.x, center.y, radius, 0, Math.PI * 2);
     context.clip();
-    context.fillStyle = styles.getPropertyValue("--globe-land-side").trim() || "#343b42";
+    context.fillStyle = styles.getPropertyValue("--globe-land-side").trim() || "#929ca5";
     sidePaths.forEach((path, band) => { context.globalAlpha = LAND_ALPHA[band]; context.fill(path); });
-    context.fillStyle = styles.getPropertyValue("--globe-land").trim() || "#59636d";
+    context.fillStyle = styles.getPropertyValue("--globe-land").trim() || "#c7cdd2";
     landPaths.forEach((path, band) => { context.globalAlpha = LAND_ALPHA[band]; context.fill(path); });
     context.globalAlpha = 1;
     context.restore();

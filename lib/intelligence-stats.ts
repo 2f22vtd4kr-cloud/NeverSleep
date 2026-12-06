@@ -18,6 +18,7 @@ export interface IntelligenceStats {
   window: { startsAt: string; endsAt: string; hours: 24 };
   storeStatus: "available" | "not_configured" | "unavailable";
   verifiedEventCount: number;
+  activitySeries: { hour: string; total: number; categories: Partial<Record<CanonicalEventType, number>> }[];
   lastVerifiedAt: string | null;
   hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number; events: InsightEvent[] } | null;
   largestDeal: (InsightEvent & { amount: number; currency: string; amountKind: "disclosed" | "estimated" }) | null;

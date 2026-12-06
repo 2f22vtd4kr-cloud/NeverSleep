@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
-  ROTATION_STEP, ZOOM_STEP, clusterItems, dragDegreesPerPixel, rotateView, zoomView, type GlobeFrame, type GlobeView,
+  ROTATION_STEP, ZOOM_STEP, clusterItems, dragDegreesPerPixel, frameCenter, globeRadius, rotateView, zoomView, type GlobeFrame, type GlobeView,
 } from "@/lib/globe-geometry";
 import { DotGlobeCanvas } from "./DotGlobeCanvas";
 import { GlobeMarker } from "./GlobeMarker";
@@ -101,8 +101,15 @@ export default function GlobeRenderer({ events, selectedId, onSelect, view, fram
     if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); run(); }
   };
 
-  return <div className="globe-scene">
+  const center = frameCenter(frame);
+  const radius = globeRadius(view, frame);
+  const depthStyle = { "--depth-x": center.x + "px", "--depth-y": center.y + "px", "--depth-inner": radius * .78 + "px", "--depth-mid": radius * .91 + "px", "--depth-outer": radius * 1.08 + "px" } as React.CSSProperties;
+  const oceanStyle = { left: center.x - radius, top: center.y - radius, width: radius * 2, height: radius * 2 } as React.CSSProperties;
+
+  return <div className="globe-scene" style={depthStyle}>
+    <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <DotGlobeCanvas view={view} frame={frame} solarPhase={solarPhase} />
+    <div className="globe-depth-blur" aria-hidden="true" />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label="Globe of demo events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers." aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>

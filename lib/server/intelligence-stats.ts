@@ -61,6 +61,16 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
   const valid = [...unique.values()].sort((a, b) => Date.parse(b.verifiedAt) - Date.parse(a.verifiedAt));
   const themes = new Map<CanonicalEventType, number>();
   for (const item of valid) themes.set(item.event.eventType, (themes.get(item.event.eventType) ?? 0) + 1);
+  const activitySeries = Array.from({ length: 24 }, (_, index) => {
+    const start = new Date(startsAt.getTime() + index * 60 * 60 * 1000);
+    const end = start.getTime() + 60 * 60 * 1000;
+    const categories: Partial<Record<CanonicalEventType, number>> = {};
+    for (const item of valid) {
+      const verified = Date.parse(item.verifiedAt);
+      if (verified >= start.getTime() && verified < end) categories[item.event.eventType] = (categories[item.event.eventType] ?? 0) + 1;
+    }
+    return { hour: start.toISOString(), total: Object.values(categories).reduce((sum, count) => sum + (count ?? 0), 0), categories };
+  });
   const hottest = [...themes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const hottestTheme = hottest ? {
     eventType: hottest[0], label: THEME_LABELS[hottest[0]], count: hottest[1],
@@ -104,6 +114,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
     generatedAt: now.toISOString(),
     window: { startsAt: startsAt.toISOString(), endsAt: now.toISOString(), hours: 24 },
     verifiedEventCount: valid.length,
+    activitySeries,
     lastVerifiedAt: valid[0]?.verifiedAt ?? null,
     hottestTheme,
     largestDeal,

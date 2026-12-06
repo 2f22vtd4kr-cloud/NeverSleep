@@ -12,7 +12,7 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 
 ## Globe material and geography
 
-- Replace the old dotted continent texture with plain, connected, dark-grey continent surfaces. Keep the silhouettes deliberately simple, without internal country borders or fine geographic detail.
+- Replace the old dotted continent texture with plain, connected, light-grey continent surfaces. Keep the silhouettes deliberately simple, without internal country borders or fine geographic detail.
 - Land should have a subtle raised edge and top-face shading so it reads as a shallow solid surface, not a flat decal or paper cut-out.
 - Keep the ocean plane quiet and uncluttered. Do not add ocean dots or a decorative graticule.
 - Preserve orthographic projection, drag/pinch rotation, zoom, keyboard controls, marker clustering, selection sync and route semantics.
@@ -56,3 +56,15 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 - Dotted/pointillist continents, busy borders, topographic texture or external day/night Earth imagery.
 - Grainy Liquid Glass texture, generic dashboard card grids, excessive nested cards, decorative orbits or fake live indicators.
 - Replacing missing source evidence with model guesses or demo records.
+
+## Corrective visual acceptance — December 6, 2026
+
+The first globe-first release did not meet the visual acceptance bar. The corrective pass treats the user's three mobile screenshots and supplied motion videos as regression references.
+
+- Continents are light grey, with a darker but restrained extruded sidewall. The green semantic event marker is a single clean dot; it has no permanent outer orb. Selection and one-time new-arrival pulses remain separate states.
+- The globe is a pinned, higher stacking layer. Activity and Observatory content may scroll behind it but must never paint over the globe. Verify the globe remains the top hit target after a long scroll on desktop and mobile.
+- Globe depth comes from a softly shaded CSS ocean sphere plus a narrow, radial backdrop-blur band at the limb; the land dots and interactive SVG markers remain sharp.
+- Solar-time palettes crossfade over tens of seconds across the page surfaces and ocean sphere. Reduced-motion mode removes those transitions.
+- Observatory is not a text-only KPI grid. Its primary 24-hour activity chart is a real interactive stacked histogram, grouped by canonical event type and hourly verification time. Pointer hover, tap and keyboard focus reveal the selected hour. Empty/unavailable stores render an honest empty state; no demo series is substituted.
+- Interaction reference: https://bencho.dev/ and https://github.com/cabralorenzo/bencho (MIT). The Observatory chart uses the same class of scrub-and-tooltip interaction, but its series is computed from accepted pipeline records rather than Bencho's illustrative sample data. No Bencho source code or assets are copied into this project.
+- Motion reference: the user-supplied December 6 videos show gradual ambient colour/light shifts, tactile state transitions and an animated stacked-bar data display. Use those as the motion quality bar; do not substitute static mockups or decorative-only charts.
