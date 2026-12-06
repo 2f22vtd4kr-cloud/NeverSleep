@@ -97,7 +97,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   object-fit: contain; opacity: 0;
   transition: opacity 700ms var(--ease);
 }
-.wordmark-image-mark { top: 5.55px; left: 0; width: 29px; height: 28px; }
+.wordmark-image-mark { top: 5px; left: 0; width: 28px; height: 28px; object-fit: contain; object-position: center; clip-path: polygon(0 0, 100% 0, 100% 91%, 72% 91%, 72% 100%, 0 100%); }
 .wordmark-visual.is-mark .wordmark-image-mark,
 .wordmark-visual.is-wordmark .wordmark-image-wordmark { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -226,8 +226,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .symbol-launch { background: var(--event-launch); }
 
 .event-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.event-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.event-heading { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .event-heading strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.event-meta { flex: 0 0 auto; min-width: 68px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; padding-left: 4px; font-variant-numeric: tabular-nums; }
+.event-meta time { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.event-meta .event-amount { font-size: 13px; font-weight: 500; }
 .event-heading time { flex-shrink: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .event-description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-size: 13px; }
 .event-location { display: flex; gap: 4px; color: var(--muted); font-size: 12px; line-height: 16px; white-space: nowrap; }
@@ -441,7 +444,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 @media (max-width: 1160px) {
   .workspace, .has-detail .workspace { grid-template-columns: 288px minmax(0, 1fr); }
-  .detail-panel {
+  .detail-panel:not(.detail-page-panel) {
     position: fixed; z-index: 30; top: calc(var(--topbar-height) + 8px); right: 20px; bottom: 20px;
     width: min(348px, 44vw); padding: 12px 12px 0;
     border-radius: var(--radius-panel); box-shadow: var(--shadow-floating), 0 0 0 1px var(--line);
@@ -481,6 +484,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
   }
   .detail-page-panel {
+    position: relative;
+    top: auto; right: auto; bottom: auto; left: auto;
     width: 100%;
     height: calc(100svh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));
     min-height: 0;
@@ -636,7 +641,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .event-heading strong { font-size: 16px; }
   .event-description { font-size: 15px; }
   .event-location { font-size: 14px; }
-  .event-amount { font-size: 15px; }
+  .event-meta { min-width: 72px; gap: 5px; }
+  .event-meta time { font-size: 12px; }
+  .event-meta .event-amount { font-size: 15px; }
   .feed-bottom { padding: 16px 4px; font-size: 14px; }
   .feed-scrim { display: none; }
 
@@ -656,7 +663,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     min-height: 100dvh;
     height: 100dvh;
     margin: 0;
-    padding: max(112px, calc(env(safe-area-inset-top) + 96px)) 24px max(24px, env(safe-area-inset-bottom));
+    padding: max(88px, calc(env(safe-area-inset-top) + 76px)) 24px max(24px, env(safe-area-inset-bottom));
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -671,8 +678,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   }
   .detail-page-panel .detail-heading > div { display: none; }
   .detail-page-panel .detail-content {
-    flex: 0 1 auto;
-    margin-block: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
     padding: 0 0 20px;
     overscroll-behavior: contain;
   }
@@ -680,6 +689,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .detail-page-panel .detail-footnote { margin-top: 12px; }
   .detail-page-panel .detail-footnote { padding-bottom: 8px; }
   .record-close { width: 44px; height: 44px; background: rgba(255,255,255,0.72); }
+
+  /* Keep the record canvas flush with the actual mobile viewport; do not inherit the centred desktop card width. */
+  .event-record-route {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .detail-page-panel {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+  .detail-page-panel .detail-content { margin: 0; }
 
   .detail-panel[role="dialog"] { /* The quick-look remains a compact, translucent overlay on the globe. */ }
   .scrim { background: rgba(0, 0, 0, 0.12); }
