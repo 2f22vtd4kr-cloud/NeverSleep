@@ -22,7 +22,7 @@ test("intelligence statistics count only verified pipeline events inside the las
   assert.equal(stats.verifiedEventCount, 2);
   assert.equal(stats.hottestTheme?.count, 1);
   assert.equal(stats.lastVerifiedAt, "2026-12-02T11:59:00.000Z");
-  assert.equal(stats.founderAge.status, "not_collected");
+  assert.equal(stats.youngestPersonAge.status, "not_collected");
 });
 
 test("largest deal does not compare unlike currencies and prefers USD when present", () => {
