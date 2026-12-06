@@ -1,0 +1,23 @@
+import type { CanonicalEventType } from "./event-schema";
+
+export type SourceAttribution = { publisher: string; url: string } | null;
+export type InsightEvent = {
+  id: string;
+  title: string;
+  summary: string;
+  eventType: CanonicalEventType;
+  verifiedAt: string;
+  source: SourceAttribution;
+};
+
+export interface IntelligenceStats {
+  generatedAt: string;
+  window: { startsAt: string; endsAt: string; hours: 24 };
+  storeStatus: "available" | "not_configured" | "unavailable";
+  verifiedEventCount: number;
+  lastVerifiedAt: string | null;
+  hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number } | null;
+  largestDeal: (InsightEvent & { amount: number; currency: string; amountKind: "disclosed" | "estimated" }) | null;
+  unusualSignal: (InsightEvent & { label: string }) | null;
+  founderAge: { status: "not_collected"; explanation: string };
+}
