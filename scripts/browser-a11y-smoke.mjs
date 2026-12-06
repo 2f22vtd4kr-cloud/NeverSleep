@@ -162,7 +162,7 @@ try {
   });
   await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   const touchNeighbours = mobile.locator(".insight-card-shell.is-impulsed");
-  await touchNeighbours.first().waitFor({ state: "attached" });
+  await mobile.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
   assert.equal(await touchNeighbours.count(), 3, "a touch release should impulse the three neighbouring widgets");
   await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
   await touchSession.detach();
