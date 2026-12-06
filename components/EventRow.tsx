@@ -1,19 +1,41 @@
-import { ChevronRight } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
+import { eventSector, isEmeraldEvent, isAiProductLaunch } from "@/lib/event-signals";
 
 interface EventRowProps {
   event: ActivityEvent;
   selected: boolean;
   onSelect: (event: ActivityEvent) => void;
+  freshRank?: number;
 }
 
-/** Category is conveyed by marker shape and by the written category label, not by colour alone. */
-export function EventRow({ event, selected, onSelect }: EventRowProps) {
-  return <button className={`event-row ${selected ? "selected" : ""}`} onClick={() => onSelect(event)} aria-pressed={selected} data-event-id={event.id}>
-    <span className={`event-symbol symbol-${event.category}`} aria-hidden="true" />
-    <span className="event-main"><span className="event-heading"><strong>{event.company}</strong></span>
-      <span className="event-description">{event.title}</span><span className="event-location">{event.location}<span aria-hidden="true">·</span>{formatCategory(event.category)}</span></span>
-    <span className="event-meta"><time>{event.timeAgo}</time><strong className="event-amount">{event.value}</strong></span><ChevronRight size={15} className="row-chevron" aria-hidden="true" />
+export function EventRow({ event, selected, onSelect, freshRank }: EventRowProps) {
+  const emerald = isEmeraldEvent(event);
+  const aiProduct = isAiProductLaunch(event);
+  const ticker = `${eventSector(event)} · ${event.title} · ${event.summary}`;
+  const fresh = freshRank !== undefined && freshRank <= 4;
+  const style = fresh ? ({ "--fresh-rank": freshRank } as CSSProperties) : undefined;
+  return <button
+    className={`event-row ${selected ? "selected" : ""} ${emerald ? "is-emerald" : ""} ${aiProduct ? "is-ai-product" : ""} ${fresh ? "is-new" : ""}`}
+    style={style}
+    data-fresh-rank={freshRank}
+    onClick={() => onSelect(event)}
+    aria-pressed={selected}
+    data-event-id={event.id}
+  >
+    <span className="event-card-head">
+      <span className={`event-symbol symbol-${event.category}`} aria-hidden="true" />
+      <strong className="event-company">{event.company}</strong>
+      <strong className="event-amount">{event.value}</strong>
+    </span>
+    <span className="event-card-meta">
+      <span>{formatCategory(event.category)}{aiProduct ? " · AI product" : ""}</span>
+      <span>{event.location}</span>
+    </span>
+    <span className="event-ticker" aria-label={ticker}>
+      <span className="event-ticker-track"><span>{ticker}</span><span aria-hidden="true">{ticker}</span></span>
+    </span>
+    <span className="event-card-time">{event.timeAgo}</span>
   </button>;
 }

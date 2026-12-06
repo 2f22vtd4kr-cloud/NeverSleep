@@ -23,17 +23,17 @@ Never Sleep is a live economic-activity discovery and visualization system. Its 
 - `components/` owns reusable presentation and interaction.
 - `lib/` owns shared domain types, schemas, and pure utilities.
 - UI components consume typed event data; they do not scrape, call model providers, or invent event facts.
-- Shared view state (search query, category filter, selected event, mobile feed drawer) is owned by `app/page.tsx` and passed down via props and callbacks. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
+- Shared view state (search query, category filter, selected event, live/demo feed mode, new event IDs and solar-time palette) is owned by `app/page.tsx` and passed down via props and callbacks. The homepage feed is inline beneath the sticky globe, not a mobile drawer. Components own only local disclosure/view state (e.g. filter menu open, globe rotation, map key).
 - Category labels, filter options, search matching, and count formatting are defined once in `lib/event-format.ts`. Components must not redefine them.
 - Globe view state, orthographic marker projection, zoom/rotation maths, viewport checks, and screen-space clustering live in `lib/globe-geometry.ts`. `components/GlobePanel.tsx` is the replaceable renderer boundary with the stable props `events`, `selectedId`, and `onSelect`.
-- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. `components/DotGlobeCanvas.tsx` renders a neutral depth-shaded dot Earth; the d3-geo orthographic SVG remains the accessible geographic overlay for borders, round event markers, capital routes and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
+- Globe rendering is replaceable and lazy-loaded in `components/GlobeRenderer.tsx`. `components/DotGlobeCanvas.tsx` renders connected, gently extruded land silhouettes; the d3-geo orthographic SVG remains the accessible geographic overlay for borders, round event markers, capital routes and clusters. Both layers use the same measured frame and view rotation. `GlobePanel` owns view state, synchronizes selected events, honours reduced motion, and provides an error-boundary text fallback.
 - The initial prototype uses `lib/demo-data.ts`. Demo fixtures must be removed from production data paths when a real API is introduced.
 
-### Globe renderer — depth-shaded dot Earth
+### Globe renderer — solid land surface and solar-time atmosphere
 
-- `DotGlobeCanvas` draws a lightweight, neutral dot Earth in 2D; the orthographic SVG layer retains geography, keyboard-operable round event markers, clusters, capital routes and event selection. Both layers share `GlobePanel` view state and the measured frame.
-- Dot alpha and size vary with hemisphere depth: the far limb recedes while front-facing dots remain crisp. No day/night texture, solar terminator, external image download, or solar-time palette is used.
-- The interface uses restrained translucent glass with quiet borders, highlights and soft neutral shadows. The globe remains the main visual; panels must preserve contrast and avoid obscuring its context.
+- `DotGlobeCanvas` draws plain, connected land silhouettes with a shallow sidewall in 2D; the orthographic SVG layer retains geography, keyboard-operable round event markers, clusters, capital routes and event selection. Both layers share `GlobePanel` view state and the measured frame.
+- Land shading varies gently with hemisphere depth. The whole interface changes between dawn/day/dusk/night from solar elevation at the current globe-facing centre; no external day/night texture or grain overlay is used.
+- The interface uses clean, texture-free translucent glass with quiet borders, refraction highlights and soft depth shadows. Emerald arrival glare is limited to newly detected event windows; the fifth newest card has no glare. The globe remains the main visual.
 - Mobile event selection opens a modal quick-look dialog above a low-opacity scrim. The map stays visible behind the glass. The dialog contains basic context and links to `/events/[id]` for the full demo record.
 - Full record routes use the same `ActivityEvent` fixture and preserve the explicit demo/source caveats. Unknown event IDs return not found.
 - Arrival and route motion respect reduced-motion preferences. Static demo fixtures are not presented as a live feed.
@@ -135,12 +135,12 @@ Start with Server-Sent Events (SSE) for one-way event publication if requirement
 The binding visual and interaction requirements live in `docs/DESIGN_DIRECTION.md`. They are part of the product architecture because the globe, feed, and progressive-disclosure model define how users understand live economic activity.
 
 - The interface uses the binding dot-globe and cool-neutral glass direction in `docs/DESIGN_DIRECTION.md`.
-- The depth-shaded dot globe is the functional geographic visualization; all surrounding UI is subordinate to the data.
+- The solid land-surface globe is the functional geographic visualization; all surrounding UI is subordinate to the data.
 - Default view prioritizes the globe, concise activity stream and essential status. Deep detail opens on demand.
 - On mobile, marker selection opens a compact translucent quick-look over a softly dimmed, still-visible map; it shows basic context and links to `/events/[id]`.
 - Keep source evidence, counterparties and capital paths accessible on the full event record without permanently occupying the main canvas.
 - Do not show decorative charts, arbitrary metrics, simulated activity as live, or agent “magic” visualizations without real underlying state.
-- Keep glass restrained and legible; avoid solar-time palette switching, textured Earth imagery, gratuitous blur, and surfaces that obscure data.
+- Keep glass restrained and legible; avoid grainy textures, external Earth imagery, gratuitous blur, and surfaces that obscure data.
 
 
 - Keep the globe renderer isolated and lazy-load it if bundle size warrants it.
@@ -223,3 +223,16 @@ The source registry does not change the canonical event contract. Individual can
 - The outlier signal is a deterministic rarity cue (least frequent event category), shown only with at least four accepted events and two categories. It is not an AI-generated subjective score.
 - Person age is not collected in schema v1 and must display as unavailable. Never infer age from names, photos, profiles, or model guesswork. Any future age field requires a permitted source, claim-level attribution, and privacy review.
 - The client refreshes at a bounded 60-second interval, avoids background polling, and uses the existing Liquid Glass `GlassCard` implementation. Pointer dragging is presentation-only; it must not change metric values or trigger expensive live document snapshots. Reduced-motion users do not receive release/impulse animation. Expanded insight details remain on the homepage and support Escape, focus containment, and focus restoration.
+
+
+## Globe-first event queue, reactive arrivals and solar-time atmosphere (2026-12-06)
+
+- Rewired the homepage to poll the canonical /api/events envelope every 15 seconds. The initial live response establishes an arrival baseline; only subsequent newly accepted IDs receive arrival animation. A configured-but-empty live store stays empty; fixtures appear only when the live store is not configured/unavailable and are explicitly labelled illustrative.
+- Replaced the dotted land rendering with connected overlapping land-mask surfaces and a shallow sidewall. The SVG marker layer remains the interactive layer.
+- Moved the activity queue into the globe-first vertical page. The globe is sticky on desktop and mobile; the feed is two rows of compact horizontal cards, each with amount, event type, location and a continuously moving sector/context line.
+- Added one-time arrival glare with descending strength for the four newest newly detected events; rank five receives no glare. New globe markers pulse on arrival.
+- Added scarce emerald classification for AI-related product launches and large disclosed financial events. Estimated amounts are excluded. This is text-grounded UI classification, not a new claim that a founder's age or other unsupported person data has been verified.
+- Added solar elevation calculation at the current globe-centre latitude/longitude and dawn/day/dusk/night site palettes. Glass depth remains texture-free.
+- Added tests for solar phases and event signal classification.
+- Current verification in the Higgsfield browser sandbox: production build succeeded; typecheck and lint succeeded; 139 tests passed and 1 environment-dependent Postgres integration test was skipped. Desktop 1440×1000 and mobile 390×844 browser checks found no horizontal page overflow or console errors; the globe remained pinned at 8px desktop and 6px mobile after scrolling.
+- Remaining integration boundary: AI product detection is supported by the LLM launch classifier and emerald presentation, but the current approved source registry still enables only its existing approved financial source(s). Official AI product RSS sources must remain candidates until their terms, attribution, rate limits and retention are reviewed; no unapproved feeds are silently activated.

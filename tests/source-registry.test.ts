@@ -10,6 +10,9 @@ test("seed registry is valid and only the approved SEC source is enabled", () =>
   assert.equal(result.ok, true);
   assert.deepEqual(SOURCE_REGISTRY.filter((entry) => entry.enabled).map((entry) => entry.id), ["sec-edgar-filings"]);
   assert.equal(SOURCE_REGISTRY[0].retention.maxDays, 7);
+  const aiSources = SOURCE_REGISTRY.filter((entry) => entry.id.endsWith("-rss") && ["openai-news-rss", "google-ai-news-rss", "deepmind-blog-rss", "huggingface-blog-rss", "mistral-news-rss"].includes(entry.id));
+  assert.equal(aiSources.length, 5);
+  assert.ok(aiSources.every((entry) => !entry.enabled && entry.status === "candidate" && entry.termsReviewedAt === null && !entry.rateLimit.verified));
 });
 
 test("rejects duplicate ids", () => {

@@ -9,126 +9,154 @@ import { IntelligenceObservatory } from "@/components/IntelligenceObservatory";
 import { StageHeading } from "@/components/StageHeading";
 import { TopBar } from "@/components/TopBar";
 import { DEMO_EVENTS, type ActivityEvent } from "@/lib/demo-data";
+import { toActivityEvents } from "@/lib/event-adapter";
+import { eventsResponseSchema } from "@/lib/api-contract";
 import { countByCategory, filterEvents, type CategoryFilter } from "@/lib/event-format";
 import { COMPACT_LAYOUT_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import type { SolarPhase } from "@/lib/solar-time";
 
 /** An element can take focus back only if it is still mounted and not inside an inert region. */
 function canRestoreFocus(element: Element | null): element is HTMLElement | SVGElement {
   return !!element && element.isConnected && !element.closest("[inert]") && "focus" in element;
 }
 
-/**
- * Owns shared view state: search query, category filter, selected event, and the mobile feed drawer.
- * The feed and globe render the same filtered event set; components receive state via props and callbacks.
- *
- * Focus model: on compact (mobile) layouts the feed drawer and the detail sheet are modal — the rest of the
- * page is made inert, focus moves into the overlay, Escape closes it, and focus returns to where the user was.
- * On wider layouts the detail panel is non-modal: selection keeps focus in place and Escape closes the panel.
- */
 export default function Home() {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ActivityEvent | null>(null);
-  const [feedOpen, setFeedOpen] = useState(false);
+  const [events, setEvents] = useState<ActivityEvent[]>(DEMO_EVENTS);
+  const [feedMode, setFeedMode] = useState<"live" | "demo">("demo");
+  const [newEventIds, setNewEventIds] = useState<string[]>([]);
+  const [timeMode, setTimeMode] = useState<SolarPhase>("day");
   const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, false);
-  const filteredEvents = useMemo(() => filterEvents(DEMO_EVENTS, { category, query }), [category, query]);
-  const categoryCounts = useMemo(() => countByCategory(filterEvents(DEMO_EVENTS, { category: "all", query })), [query]);
+  const seenIds = useRef<Set<string> | null>(null);
+  const newEventsTimer = useRef<number | null>(null);
+  const polling = useRef(false);
 
-  const feedToggleRef = useRef<HTMLButtonElement>(null);
-  /** Element focused when the current selection was made; focus returns here when details close. */
+  const filteredEvents = useMemo(() => filterEvents(events, { category, query }), [events, category, query]);
+  const categoryCounts = useMemo(() => countByCategory(filterEvents(events, { category: "all", query })), [events, query]);
+
   const detailReturnFocus = useRef<Element | null>(null);
   const restoreDetailFocus = useRef(false);
-  const restoreFeedFocus = useRef(false);
 
   const chooseEvent = useCallback((event: ActivityEvent) => {
     if (!detailReturnFocus.current || !selected) detailReturnFocus.current = document.activeElement;
     setSelected(event);
-    setFeedOpen(false);
   }, [selected]);
   const closeDetails = useCallback(() => { restoreDetailFocus.current = true; setSelected(null); }, []);
-  const closeFeed = useCallback(() => { restoreFeedFocus.current = true; setFeedOpen(false); }, []);
   const resetFilters = () => { setCategory("all"); setQuery(""); };
-  const feedModal = compact && feedOpen;
   const detailModal = compact && !!selected;
-  const backgroundInert = feedModal || detailModal;
 
-  // Restore focus after the overlay has unmounted and inert attributes have been cleared.
+  const handleSolarPhase = useCallback((phase: SolarPhase) => setTimeMode(phase), []);
+
+  const scrollToFeed = useCallback(() => {
+    document.getElementById("activity-feed")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  // The first live response establishes a baseline. Only later arrivals receive the new-event treatment.
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      if (polling.current) return;
+      polling.current = true;
+      try {
+        const response = await fetch("/api/events", { cache: "no-store" });
+        const raw: unknown = await response.json();
+        const parsed = eventsResponseSchema.safeParse(raw);
+        if (!active || !parsed.success) return;
+        if (parsed.data.store.status !== "available") {
+          setEvents(DEMO_EVENTS);
+          setFeedMode("demo");
+          seenIds.current = null;
+          setNewEventIds([]);
+          return;
+        }
+        const adapted = toActivityEvents(parsed.data.events, Date.now()).events;
+        const current = new Set(adapted.map((event) => event.id));
+        if (seenIds.current) {
+          const arrivals = adapted
+            .filter((event) => !seenIds.current?.has(event.id))
+            .map((event) => event.id);
+          if (arrivals.length) {
+            setNewEventIds(arrivals);
+            if (newEventsTimer.current !== null) window.clearTimeout(newEventsTimer.current);
+            newEventsTimer.current = window.setTimeout(() => setNewEventIds([]), 12_000);
+          }
+        }
+        seenIds.current = current;
+        setEvents(adapted);
+        setFeedMode("live");
+      } catch {
+        if (active && !seenIds.current) {
+          setEvents(DEMO_EVENTS);
+          setFeedMode("demo");
+        }
+      } finally {
+        polling.current = false;
+      }
+    };
+    void refresh();
+    const interval = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 15_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      if (newEventsTimer.current !== null) window.clearTimeout(newEventsTimer.current);
+    };
+  }, []);
+
   useEffect(() => {
     if (selected || !restoreDetailFocus.current) return;
     restoreDetailFocus.current = false;
     const previous = detailReturnFocus.current;
     detailReturnFocus.current = null;
     if (canRestoreFocus(previous)) previous.focus();
-    else if (previous?.closest(".feed-panel") && compact) feedToggleRef.current?.focus();
+    else if (previous?.closest(".feed-panel")) document.querySelector<HTMLElement>("#activity-feed h2")?.focus();
     else document.querySelector<SVGElement>(".globe-svg")?.focus();
-  }, [selected, compact]);
-  useEffect(() => {
-    if (feedOpen || !restoreFeedFocus.current) return;
-    restoreFeedFocus.current = false;
-    if (compact) feedToggleRef.current?.focus();
-  }, [feedOpen, compact]);
-  // Leaving the compact layout dismisses the drawer, which has no wide-layout equivalent.
-  useEffect(() => { if (!compact) setFeedOpen(false); }, [compact]);
+  }, [selected]);
 
-  // Keep keyboard focus inside the active compact-layout modal until it closes.
   useEffect(() => {
-    const selector = detailModal ? ".detail-panel[role='dialog']" : feedModal ? "#activity-feed[role='dialog']" : null;
-    if (!selector) return;
+    if (!detailModal) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      const dialog = document.querySelector<HTMLElement>(selector);
+      const dialog = document.querySelector<HTMLElement>(".detail-panel[role='dialog']");
       if (!dialog) return;
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]',
       )).filter((element) =>
         !element.closest("[hidden], [inert], [aria-hidden='true']") && element.getClientRects().length > 0,
       );
-      if (!focusable.length) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || !dialog.contains(active))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
-        event.preventDefault();
-        first.focus();
-      }
+      if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+      const first = focusable[0], last = focusable[focusable.length - 1], active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (active === last || !dialog.contains(active))) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [detailModal, feedModal]);
+  }, [detailModal]);
 
-  // Escape closes the top-most overlay. Controls that consume Escape themselves (e.g. clearing search) call preventDefault.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (selected) { event.preventDefault(); closeDetails(); }
-      else if (feedOpen) { event.preventDefault(); closeFeed(); }
+      if (event.key === "Escape" && selected) { event.preventDefault(); closeDetails(); }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [selected, feedOpen, closeDetails, closeFeed]);
+  }, [selected, closeDetails]);
 
-  return <main className={`app-shell ${selected ? "has-detail" : ""}`}>
-    <TopBar />
+  return <main className="app-shell" data-time-mode={timeMode}>
+    <TopBar feedMode={feedMode} />
     <div className="workspace">
-      <ActivityFeed events={filteredEvents} totalCount={DEMO_EVENTS.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
-        query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
-        open={feedOpen} onClose={closeFeed} modal={feedModal} inert={compact ? !feedOpen || detailModal : false} />
-      <section className="main-stage" inert={backgroundInert} aria-label="Global activity">
-        <StageHeading />
-        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent} onOpenFeed={() => setFeedOpen(true)} feedOpen={feedOpen} toggleRef={feedToggleRef} />
+      <section className="main-stage" inert={detailModal} aria-label="Global activity">
+        <StageHeading feedMode={feedMode} />
+        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+          onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
+        <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+          query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
+          open={true} onClose={() => {}} modal={false} inert={detailModal} feedMode={feedMode} newEventIds={newEventIds} />
         <IntelligenceObservatory />
-        <StageFooter />
+        <StageFooter feedMode={feedMode} />
       </section>
       {selected && <EventDetails event={selected} onClose={closeDetails} modal={detailModal} />}
     </div>
-    {feedModal && <div className="scrim feed-scrim" onClick={closeFeed} aria-hidden="true" />}
     {detailModal && <div className="scrim detail-scrim" onClick={closeDetails} aria-hidden="true" />}
   </main>;
 }
