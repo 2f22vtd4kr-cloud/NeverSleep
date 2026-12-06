@@ -10,7 +10,7 @@ The interface is centered on a geographic activity surface, a compact event feed
 
 ## Intelligence Observatory
 
-The homepage includes four source-grounded insight widgets beneath the globe. The `/api/intelligence-stats` endpoint derives its 24-hour metrics from verified pipeline events in the existing research queue (not demo fixtures or the short-lived live-event table). It reports the most active canonical event category, the largest comparable acquisition/commercial-deal amount, and a transparent least-frequent-category signal only when at least four events across two categories are available. Founder age remains explicitly unavailable until an attributed, permitted age claim is collected and approved. The widgets refresh periodically, open an accessible on-page detail dialog, and use the existing Liquid Glass components.
+The homepage includes four source-grounded insight widgets beneath the globe. The `/api/intelligence-stats` endpoint derives its 24-hour metrics from accepted pipeline events in the existing research queue (not demo fixtures or the short-lived live-event table). It reports the most active canonical event category, the largest comparable acquisition/commercial-deal amount, and a transparent least-frequent-category signal only when at least four events across two categories are available. Founder age remains explicitly unavailable until an attributed, permitted age claim is collected and approved. The widgets refresh periodically, open an accessible on-page detail dialog, and use the existing Liquid Glass components.
 
 ## Product principles
 
