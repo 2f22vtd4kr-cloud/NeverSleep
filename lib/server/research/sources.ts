@@ -45,6 +45,11 @@ export const FEEDS: readonly FeedDefinition[] = [
   { id: "siliconangle", label: "SiliconANGLE", url: "https://siliconangle.com/feed/", kind: "rss", publisher: "SiliconANGLE", sourceType: "news_media", maxItems: 20 },
   { id: "prnewswire", label: "PR Newswire", url: "https://www.prnewswire.com/rss/news-releases-list.rss", kind: "rss", publisher: "PR Newswire", sourceType: "official_company", maxItems: 30 },
   { id: "globenewswire", label: "GlobeNewswire", url: "https://www.globenewswire.com/RssFeed/orgclass/1/feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies", kind: "rss", publisher: "GlobeNewswire", sourceType: "official_company", maxItems: 30 },
+  { id: "openai-news", label: "OpenAI News", url: "https://openai.com/news/rss.xml", sourceId: "openai-news-rss", kind: "rss", publisher: "OpenAI", sourceType: "official_company", maxItems: 30 },
+  { id: "google-ai-news", label: "Google AI News", url: "https://blog.google/innovation-and-ai/technology/ai/rss/", sourceId: "google-ai-news-rss", kind: "rss", publisher: "Google", sourceType: "official_company", maxItems: 30 },
+  { id: "deepmind-blog", label: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", sourceId: "deepmind-blog-rss", kind: "rss", publisher: "Google DeepMind", sourceType: "official_company", maxItems: 30 },
+  { id: "huggingface-blog", label: "Hugging Face Blog", url: "https://huggingface.co/blog/feed.xml", sourceId: "huggingface-blog-rss", kind: "rss", publisher: "Hugging Face", sourceType: "official_company", maxItems: 30 },
+  { id: "mistral-news", label: "Mistral AI News", url: "https://mistral.ai/news/rss", sourceId: "mistral-news-rss", kind: "rss", publisher: "Mistral AI", sourceType: "official_company", maxItems: 30 },
   { id: "sec-8k", label: "SEC EDGAR 8-K", url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=60&output=atom", sourceId: "sec-edgar-filings", kind: "atom", publisher: "SEC EDGAR", sourceType: "regulatory_filing", maxItems: 60 },
   { id: "google-news-funding", label: "Google News: funding", url: GOOGLE_NEWS('raises funding "Series"'), kind: "rss", publisher: "Google News", sourceType: "news_media", maxItems: 25 },
   { id: "google-news-acquisitions", label: "Google News: acquisitions", url: GOOGLE_NEWS("acquires OR acquisition company deal"), kind: "rss", publisher: "Google News", sourceType: "news_media", maxItems: 25 },
@@ -201,7 +206,7 @@ export async function collectAll(options: {
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** Headlines that plausibly describe a business event. Cheap gate before paying for extraction. */
-const SIGNAL = /\b(rais(e|es|ed|ing)|funding|fund(s|ed)?\b|series [a-h]\b|seed round|pre-seed|venture|invest(s|ed|ment)|acquir(e|es|ed|ing)|acquisition|merger|merg(e|es|ing)|to buy|buys|takeover|partner(s|ship)?|alliance|launch(es|ed)?|unveil|ipo\b|goes public|listing|valuation|contract|agreement|deal\b|definitive|award(ed)?|financing|private placement|offering)\b/i;
+const SIGNAL = /\b(rais(e|es|ed|ing)|funding|fund(s|ed)?\b|series [a-h]\b|seed round|pre-seed|venture|invest(s|ed|ment)|acquir(e|es|ed|ing)|acquisition|merger|merg(e|es|ing)|to buy|buys|takeover|partner(s|ship)?|alliance|launch(es|ed)?|unveil(s|ed|ing)?|introduc(e|es|ed|ing)|releas(e|es|ed|ing)|ships|now available|rolls out|ipo\b|goes public|listing|valuation|contract|agreement|deal\b|definitive|award(ed)?|financing|private placement|offering)\b/i;
 const NOISE = /\b(webinar|podcast|how to|opinion|newsletter|recap|week in review|this week|earnings call transcript|dividend|annual meeting|stock (rises|falls|jumps))\b/i;
 
 export function looksLikeBusinessEvent(item: SourceItem): boolean {

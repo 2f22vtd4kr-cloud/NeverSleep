@@ -8,7 +8,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", 
 
 export const metadata: Metadata = {
   title: "Never Sleep — Global economic activity",
-  description: "A spatial interface for exploring global business activity. Current events are static illustrative fixtures.",
+  description: "A spatial interface for accepted global business events and AI product releases. Illustrative examples are labelled when live data is unavailable.",
   applicationName: "Never Sleep",
 };
 

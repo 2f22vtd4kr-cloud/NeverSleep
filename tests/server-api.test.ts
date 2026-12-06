@@ -116,7 +116,7 @@ test("GET /api/health reports liveness separately from readiness and exposes no 
     assert.equal(parsed.data.status, "not_ready");
     assert.deepEqual(parsed.data.notReadyReasons, ["event_store_not_configured"]);
     assert.equal(parsed.data.checks.sourceCollection.status, "active");
-    assert.equal(parsed.data.checks.sourceCollection.registeredSources, 8);
+    assert.equal(parsed.data.checks.sourceCollection.registeredSources, 13);
     assert.equal(parsed.data.checks.sourceCollection.enabledSources, 1);
     assert.equal(parsed.data.checks.sourceCollection.collectorsImplemented, true);
   }

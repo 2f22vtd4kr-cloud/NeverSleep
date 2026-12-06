@@ -12,6 +12,8 @@ import {
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MapKey } from "./MapKey";
+import type { SolarPhase } from "@/lib/solar-time";
+import { solarPhaseForView } from "@/lib/solar-time";
 
 const GlobeRenderer = dynamic(() => import("./GlobeRenderer"), { ssr: false, loading: () => <p className="globe-status" role="status">Loading map…</p> });
 
@@ -25,6 +27,8 @@ interface GlobePanelProps {
   onOpenFeed: () => void;
   feedOpen: boolean;
   toggleRef?: Ref<HTMLButtonElement>;
+  newEventIds?: string[];
+  onSolarPhaseChange?: (phase: SolarPhase) => void;
 }
 
 
@@ -66,10 +70,11 @@ function resetGlassReflection(event: ReactPointerEvent<HTMLElement>) {
  * Globe interaction boundary. Owns view state (centre, zoom, key disclosure, route replay); event selection is owned by the caller.
  * The renderer is lazy-loaded and isolated behind an error boundary.
  */
-export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef }: GlobePanelProps) {
+export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
   const [routesPaused, setRoutesPaused] = useState(false);
+  const [solarPhase, setSolarPhase] = useState<SolarPhase>("day");
   // Server value is `true` so no transition runs before the real preference is known.
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY, true);
   const viewRef = useRef(view);
@@ -124,6 +129,18 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
   const visibleCount = events.filter((event) => isInView(event, view, frame)).length;
   const routesPlaying = !routesPaused && !reducedMotion;
 
+  useEffect(() => {
+    if (!onSolarPhaseChange) return;
+    const update = () => {
+      const phase = solarPhaseForView(new Date(), { latitude: view.latitude, longitude: view.longitude });
+      setSolarPhase(phase);
+      onSolarPhaseChange(phase);
+    };
+    update();
+    const interval = window.setInterval(update, 60_000);
+    return () => window.clearInterval(interval);
+  }, [view.latitude, view.longitude, onSolarPhaseChange]);
+
   return <section className="globe-panel" aria-label="Global activity map" onPointerMove={trackGlassReflection} onPointerLeave={resetGlassReflection}>
     <div className="globe-canvas" ref={canvasRef}>
       <div className="globe-toolbar">
@@ -137,12 +154,12 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
         <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
       </GlassButton>
       <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
-        <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Open activity menu" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
+        <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </GlassButton>
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
         <GlobeRenderer events={events} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
-          routesPlaying={routesPlaying} animate={!reducedMotion} />
+          routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} solarPhase={solarPhase} />
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No demo events match the current search or filter.</p>}
       <p id="globe-help" className="globe-instruction">Drag to rotate · click a marker to inspect</p>

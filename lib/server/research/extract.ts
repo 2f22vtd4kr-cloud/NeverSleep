@@ -47,11 +47,12 @@ Return only real, specific, newly announced events:
 - acquisition: a company acquired or agreed to acquire another (buyer, target, optional seller).
 - commercial_deal: a contract or supply/customer agreement between named companies (supplier, customer).
 - partnership: a named strategic partnership between companies (partner for each).
-- launch: a company launched a notable product or company (subject).
+- launch: a company launched a notable product, AI model or commercial product capability (subject). For AI products, the source must explicitly describe a new model or product release that is available to customers, developers or users.
 
 Rules:
 - Ignore opinion, analysis, listicles, earnings results, stock moves, rumours, lawsuits, personnel changes and events without a named company.
-- Ignore trivial launches: websites, apps refreshes, events, webinars, store or branch openings, minor feature updates.
+- Ignore trivial launches: websites, app refreshes, events, webinars, store or branch openings, minor feature updates, research papers, benchmarks, safety/policy posts, tutorials and commentary.
+- For AI product launches, require a clearly named product/model and an explicit release, availability or launch statement. Do not classify a research result or model mention as a product launch.
 - Use only facts stated in the items. Never invent investors, amounts, or places. Entity names must appear verbatim in the items.
 - Amounts: "disclosed" only if the item states the transaction value; "undisclosed" if it says terms were not disclosed; otherwise "unknown".
 - Headquarters: give a city and country only when the cited items explicitly identify them as the company's headquarters. Do not use prior knowledge or assume a dateline is a headquarters. Use null for unknown fields.
