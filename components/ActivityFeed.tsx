@@ -42,7 +42,7 @@ export function ActivityFeed({ events, totalCount, categoryCounts, selectedId, o
     {...(modal ? { role: "dialog", "aria-modal": true, "aria-labelledby": "activity-feed-title" } : { "aria-labelledby": "activity-feed-title" })}>
     <div className="feed-heading"><div><div className="section-kicker">The live window <span aria-hidden="true">·</span> demo</div><h2 id="activity-feed-title">Activity</h2></div>
       <FeedCount count={events.length} />
-      <GlassButton asChild size="md" tint={0.4}>
+      <GlassButton asChild size="md" tint={0.4} className="glass-control">
         <button ref={closeRef} className="icon-control feed-close" onClick={onClose} aria-label="Close activity feed"><X size={16} aria-hidden="true" /></button>
       </GlassButton></div>
     <FilterControls query={query} onQueryChange={onQueryChange} category={category} onCategoryChange={onCategoryChange} counts={categoryCounts} />

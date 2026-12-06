@@ -31,10 +31,10 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
       <div className="search-field"><Search size={16} aria-hidden="true" />
         <input id={SEARCH_INPUT_ID} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} onKeyDown={onSearchKeyDown}
           placeholder="Search activity" aria-label="Search demo activity" autoComplete="off" spellCheck={false} />
-        {query && <GlassButton asChild size="sm" pull={false} tint={0.4}>
+        {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
           <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
         </GlassButton>}</div>
-      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42}>
+      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42} className="glass-control">
         <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
           <Filter size={16} aria-hidden="true" /> Filter
           {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}

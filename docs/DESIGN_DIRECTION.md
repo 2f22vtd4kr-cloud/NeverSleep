@@ -65,4 +65,5 @@ This document is the binding visual requirement. The interface is a lightweight 
 - Keep the smoky-sky blue on the outer app background only. The central globe window and pointillist Earth remain neutral-white so the geography stays crisp.
 - Preserve the eye mark's paper grain and black dollar pupil; shift its watercolor iris to blue. Use the same restrained blue for round event markers, capital routes and selection.
 - Use Liquid Glass UI (MIT, https://github.com/bilalgursen/liquid-glass) for responsive toolbar/filter actions and small over-map surfaces. `GlassButton` supplies press/hover/drag motion; `GlassCard` is limited to the map key and mobile quick-look. Keep the sidebar and full-detail inspector as readable panels rather than wrapping the page in glass cards.
+- Keep GlassButtons white with near-black labels and omit supplementary CSS drop shadows. Let refraction, rim highlights and the blue haze supply the depth.
 - The map's pointer-following specular reflection is a restrained material cue, not an extra map visualization. Respect reduced motion; Liquid Glass UI provides its own reduced-motion/WebGL fallback.

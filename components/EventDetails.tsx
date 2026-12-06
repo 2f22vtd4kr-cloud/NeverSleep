@@ -38,9 +38,9 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
   const panelContent = <>
     <div className="detail-heading">
       <div><div className="section-kicker">Event record <span aria-hidden="true">·</span> demo</div><h2>Details</h2></div>
-      {fullPage ? <GlassButton asChild size="md" pull={false} tint={0.42}>
+      {fullPage ? <GlassButton asChild size="md" pull={false} tint={0.42} className="glass-control">
         <Link className="icon-control record-close" href="/" aria-label="Back to globe"><X size={20} aria-hidden="true" /></Link>
-      </GlassButton> : <GlassButton asChild size="md" pull={false} tint={0.42}>
+      </GlassButton> : <GlassButton asChild size="md" pull={false} tint={0.42} className="glass-control">
         <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>
       </GlassButton>}
     </div>
@@ -48,7 +48,7 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
       <div className="detail-type">{formatCategory(event.category)} <span>Illustrative fixture</span></div>
       <h3 id="event-detail-title" ref={titleRef} tabIndex={-1}>{event.title}</h3><p className="detail-summary">{event.summary}</p>
       <div className="entity-line"><span className="entity-monogram" aria-hidden="true">{entityMonogram(event.company)}</span><span><strong>{event.company}</strong><small>{event.location}</small></span></div>
-      {modal && <GlassButton asChild size="lg" material="clear" pull={false} tint={0.46}>
+      {modal && <GlassButton asChild size="lg" material="clear" pull={false} tint={0.46} className="glass-control">
         <Link className="quick-look-link" href={`/events/${event.id}`}>Open full event record <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </GlassButton>}
       <div className="amount-block"><span>Reported value</span><strong>{event.value}</strong></div>
