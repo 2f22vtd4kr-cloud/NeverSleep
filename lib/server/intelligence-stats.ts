@@ -122,7 +122,10 @@ export async function readIntelligenceStats(options: {
 } = {}): Promise<IntelligenceStats> {
   const now = (options.now ?? (() => new Date()))();
   const config = loadServerConfig(options.env);
-  if (!config.ok || config.config.eventStoreDriver === "none") {
+  if (!config.ok) {
+    return { ...buildIntelligenceStats([], now), storeStatus: "unavailable" };
+  }
+  if (config.config.eventStoreDriver === "none") {
     return { ...buildIntelligenceStats([], now), storeStatus: "not_configured" };
   }
   try {
