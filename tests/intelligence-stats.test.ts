@@ -29,11 +29,15 @@ test("largest deal does not compare unlike currencies and prefers USD when prese
   const now = new Date("2026-12-02T12:00:30.000Z");
   const usd = pipelineRecord({ id: "evt-usd", eventType: "acquisition", entities: [{ entityId: null, name: "Buyer Co", role: "buyer" }, { entityId: null, name: "Target Co", role: "target" }], amount: { kind: "disclosed", value: 50_000_000, currency: "USD", estimateSource: null } });
   const eur = pipelineRecord({ id: "evt-eur", eventType: "acquisition", entities: [{ entityId: null, name: "Buyer Co", role: "buyer" }, { entityId: null, name: "Target Co", role: "target" }], amount: { kind: "disclosed", value: 90_000_000, currency: "EUR", estimateSource: null } });
+  const funding = pipelineRecord({ id: "evt-funding", eventType: "funding", amount: { kind: "disclosed", value: 75_000_000, currency: "USD", estimateSource: null } });
   const rows = [
     { verified_at: "2026-12-02T11:59:00.000Z", payload: payload(usd) },
     { verified_at: "2026-12-02T11:58:00.000Z", payload: payload(eur) },
+    { verified_at: "2026-12-02T11:57:00.000Z", payload: payload(funding) },
   ];
   assert.equal(buildIntelligenceStats(rows, now).largestDeal?.currency, "USD");
+  assert.equal(buildIntelligenceStats(rows, now).largestDeal?.id, "evt-funding");
+  assert.equal(buildIntelligenceStats(rows, now).largestDeal?.amount, 75_000_000);
   const onlyForeign = buildIntelligenceStats([rows[1]], now);
   assert.equal(onlyForeign.largestDeal?.currency, "EUR");
 });
@@ -43,6 +47,8 @@ test("empty and unconfigured store states never fall back to demo fixtures", asy
   const noStore = await readIntelligenceStats({ now, env: { EVENT_STORE_DRIVER: "none" } });
   assert.equal(noStore.storeStatus, "not_configured");
   assert.equal(noStore.verifiedEventCount, 0);
+  const invalidConfig = await readIntelligenceStats({ now, env: { EVENT_STORE_DRIVER: "invalid" } });
+  assert.equal(invalidConfig.storeStatus, "unavailable");
   const unavailable = await readIntelligenceStats({
     now,
     env: { EVENT_STORE_DRIVER: "postgres" },
