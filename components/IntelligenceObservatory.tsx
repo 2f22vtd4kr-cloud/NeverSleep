@@ -53,25 +53,26 @@ export function IntelligenceObservatory() {
     const theme = data?.hottestTheme;
     const deal = data?.largestDeal;
     const unusual = data?.unusualSignal;
+    const storeNote = data?.storeStatus === "unavailable" ? "Research store unavailable" : data?.storeStatus === "not_configured" ? "Live research not configured" : null;
     return [
       {
         id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
         value: theme ? theme.label : "Awaiting accepted activity",
-        note: theme ? `${theme.count} accepted ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : "No accepted events in this window",
+        note: theme ? `${theme.count} accepted ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : storeNote ?? "No accepted events in this window",
         icon: Flame, accent: true,
-        detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : "This signal appears when accepted research events are available in the last 24 hours. The current research queue is empty or unavailable.",
+        detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : data?.storeStatus === "unavailable" ? "The research store is currently unavailable, so no live category ranking can be calculated." : data?.storeStatus === "not_configured" ? "Live research is not configured in this environment. No fixture data is substituted for accepted events." : "This signal appears when accepted research events are available in the last 24 hours.",
       },
       {
         id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
         value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "Not reported",
-        note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : "No comparable deal value accepted in 24h",
+        note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : storeNote ?? "No comparable deal value accepted in 24h",
         icon: DollarSign,
         detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated funding, acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
         value: unusual ? unusual.title : "No outlier detected",
-        note: unusual ? unusual.label : "Needs more accepted events to compare",
+        note: unusual ? unusual.label : data?.storeStatus === "available" ? "Needs more accepted events to compare" : storeNote ?? "Needs more accepted events to compare",
         icon: Compass,
         detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
       },
@@ -190,7 +191,7 @@ export function IntelligenceObservatory() {
           <div className="insight-card-top"><span className="insight-icon"><Icon size={16} strokeWidth={1.8} /></span><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
           <h3>{widget.title}</h3>
           <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
-          <p className="insight-note">{error ? "Could not refresh · showing last available data" : widget.note}</p>
+          <p className="insight-note">{isLoading ? "Checking the accepted event stream…" : error ? data ? "Refresh failed · showing last available data" : "Could not load live intelligence data" : widget.note}</p>
           <button className="insight-open" type="button" onClick={() => openExpanded(widget.id)} aria-label={`Open ${widget.title} details`}><span>Explore signal</span><ArrowUpRight size={16} /></button>
           {impulse && !reducedMotion.current && <span key={impulse.key} className="insight-impulse" aria-hidden="true" style={{ "--impulse-x": `${impulse.x}px`, "--impulse-y": `${impulse.y}px` } as React.CSSProperties} />}
           </ObservatoryGlassCard>
@@ -199,7 +200,7 @@ export function IntelligenceObservatory() {
     </div>
     <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
     {selected && <div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
-      <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory" blur={8} tint={0.84} optics={{ shadow: 0, refraction: 0.4, dispersion: 0, light: 0.45 }}>
+      <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory-grid" blur={8} tint={0.72} optics={{ shadow: 0, refraction: 0.48, dispersion: 0, light: 0.45 }}>
         <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
         <div className="insight-modal-symbol">{(() => { const Icon = selected.icon; return <Icon size={22} />; })()}</div>
         <h3 id="insight-modal-title">{selected.title}</h3>
