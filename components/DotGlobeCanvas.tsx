@@ -15,7 +15,7 @@ interface DotGlobeCanvasProps {
   solarPhase: SolarPhase;
 }
 
-/** Solid, gently extruded continent silhouettes; interactive markers remain in the SVG layer. */
+/** Connected light-grey continent surfaces with restrained extrusion; markers remain in the SVG layer. */
 export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -40,7 +40,10 @@ export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps)
     const grid = dotGrid(1.5);
     const { east, north, out } = viewBasis(view);
     const spacing = radius * Math.PI / 180;
-    const landRadius = Math.max(1.8, spacing * 0.84);
+    // Overlap neighbouring land cells so continents read as connected surfaces,
+    // not a pointillist field. Depth is carried by shading and extrusion instead
+    // of shrinking every cell toward the limb.
+    const landRadius = Math.max(2.2, spacing * 1.06);
     const extrusion = Math.max(2, Math.min(4, spacing * 0.8));
     const landPaths = DEPTH_BANDS.map(() => new Path2D());
     const sidePaths = DEPTH_BANDS.map(() => new Path2D());
@@ -55,7 +58,7 @@ export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps)
       const y = center.y - radius * (px * north[0] + py * north[1] + pz * north[2]);
       if (x < -landRadius || y < -landRadius || x > frame.width + landRadius || y > frame.height + landRadius) continue;
       const band = depth > DEPTH_BANDS[0] ? 0 : depth > DEPTH_BANDS[1] ? 1 : 2;
-      const r = landRadius * (0.58 + 0.42 * depth);
+      const r = landRadius * (0.92 + 0.08 * depth);
       landPaths[band].moveTo(x + r, y);
       landPaths[band].arc(x, y, r, 0, Math.PI * 2);
       sidePaths[band].moveTo(x + r, y + extrusion);
