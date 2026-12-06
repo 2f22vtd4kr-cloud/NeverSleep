@@ -1166,3 +1166,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .observatory { order: 2; flex: 0 0 auto; }
   .stage-footnote { order: 3; flex: 0 0 auto; }
 }
+
+/* Crossfade complete atmospheric palettes as independent layers. Background-image
+   itself is not interpolated reliably by CSS, so opacity does the transition. */
+.app-shell { position: relative; isolation: isolate; background: var(--bg); }
+.atmosphere-backdrop { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.atmosphere-layer {
+  position: absolute; inset: 0; display: block; opacity: 0;
+  transition: opacity 36s cubic-bezier(.22,1,.36,1);
+  will-change: opacity;
+}
+.atmosphere-dawn { background: radial-gradient(ellipse at 72% 10%, rgba(237,184,138,.2), transparent 44%), linear-gradient(145deg,#e9eff4,#f5f0e9); }
+.atmosphere-day { background: radial-gradient(ellipse at 68% 24%, rgba(120,161,201,.13), transparent 52%), linear-gradient(145deg,#eef3f7,#f5f6f7); }
+.atmosphere-dusk { background: radial-gradient(ellipse at 68% 10%, rgba(231,163,103,.22), transparent 48%), linear-gradient(145deg,#ece9e4,#e5e2df); }
+.atmosphere-night { background: radial-gradient(ellipse at 70% 12%, rgba(74,115,151,.22), transparent 48%), linear-gradient(145deg,#111b25,#18232e); }
+.app-shell[data-time-mode="dawn"] .atmosphere-dawn,
+.app-shell[data-time-mode="day"] .atmosphere-day,
+.app-shell[data-time-mode="dusk"] .atmosphere-dusk,
+.app-shell[data-time-mode="night"] .atmosphere-night { opacity: 1; }
+.globe-depth-blur {
+  backdrop-filter: blur(11px) saturate(116%);
+  -webkit-backdrop-filter: blur(11px) saturate(116%);
+  opacity: .52;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atmosphere-layer { transition: none !important; }
+}
