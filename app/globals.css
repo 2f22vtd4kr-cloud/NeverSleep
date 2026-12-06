@@ -512,7 +512,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 :root {
   --ink: #000000;
   --ink-soft: #292929;
-  --muted: #707070;
+  --muted: #626262;
   --line: rgba(0, 0, 0, 0.10);
   --line-strong: rgba(0, 0, 0, 0.18);
   --accent: #000000;
