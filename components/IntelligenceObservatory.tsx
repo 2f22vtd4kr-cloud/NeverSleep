@@ -14,7 +14,7 @@ const fetcher = async (url: string): Promise<IntelligenceStats> => {
 
 type WidgetId = "theme" | "deal" | "unusual" | "founder";
 type Widget = { id: WidgetId; eyebrow: string; title: string; value: string; note: string; icon: typeof Flame; detail: string; accent?: boolean };
-type DragState = { id: WidgetId; pointerId: number; x: number; y: number; startX: number; startY: number; lastX: number; lastY: number; lastAt: number; vx: number; vy: number; moved: boolean };
+type DragState = { id: WidgetId; pointerId: number; startX: number; startY: number; lastX: number; lastY: number; lastAt: number; vx: number; vy: number; moved: boolean };
 
 function money(value: number, currency: string, kind: "disclosed" | "estimated"): string {
   const formatted = new Intl.NumberFormat("en-US", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(value);
@@ -35,7 +35,6 @@ export function IntelligenceObservatory() {
   const [impulse, setImpulse] = useState<{ x: number; y: number; key: number; source: WidgetId } | null>(null);
   const drag = useRef<DragState | null>(null);
   const impulseTimer = useRef<number | null>(null);
-  const cardRefs = useRef(new Map<WidgetId, HTMLElement>());
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useRef(false);
@@ -115,13 +114,10 @@ export function IntelligenceObservatory() {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = event.target as HTMLElement;
     if (target.closest("button, a, input, summary, [data-no-drag]")) return;
-    const element = event.currentTarget;
-    const rect = element.getBoundingClientRect();
-    drag.current = { id, pointerId: event.pointerId, x: 0, y: 0, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
+    drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
     // The GlassLayer inside this card captures the pointer and owns the actual refraction,
     // rubber-band pull and spring release. This handler only measures release velocity
     // for the restrained neighbouring-card response.
-    void rect;
   };
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const state = drag.current;
@@ -135,7 +131,6 @@ export function IntelligenceObservatory() {
     state.vx = (event.clientX - state.lastX) / dt;
     state.vy = (event.clientY - state.lastY) / dt;
     state.lastX = event.clientX; state.lastY = event.clientY; state.lastAt = now;
-    state.x = Math.max(-44, Math.min(44, dx)); state.y = Math.max(-32, Math.min(32, dy));
     setDragging(state.id);
     // High-frequency pointer motion stays in refs; the upstream Liquid Glass engine
     // renders the held surface without React state updates on every move.
@@ -170,7 +165,7 @@ export function IntelligenceObservatory() {
     <div className="observatory-grid">
       {widgets.map((widget, index) => {
         const Icon = widget.icon;
-        return <div key={widget.id} ref={(node) => { if (node) cardRefs.current.set(widget.id, node); else cardRefs.current.delete(widget.id); }}
+        return <div key={widget.id}
           className={`insight-card-shell ${dragging === widget.id ? "is-dragging" : ""} ${impulse && impulse.source !== widget.id ? "is-impulsed" : ""}`}
           style={impulse && impulse.source !== widget.id ? {
             "--impulse-x": `${impulse.x * Math.sign(index - widgets.findIndex((item) => item.id === impulse.source)) / Math.max(1, Math.abs(index - widgets.findIndex((item) => item.id === impulse.source))) * 0.55}px`,
