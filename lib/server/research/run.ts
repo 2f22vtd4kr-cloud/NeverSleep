@@ -4,7 +4,7 @@ import { publishCanonicalEvent } from "../publisher.ts";
 import { extractEvents, researchModelId } from "./extract.ts";
 import { fillCoordinates } from "./geocode.ts";
 import { collectAll, looksLikeBusinessEvent, sha256, type FeedResult, type SourceItem } from "./sources.ts";
-import { matchFiling, mergePayloads, verifyCandidate, type QueuePayload, type RejectReason } from "./verify.ts";
+import { mergePayloads, verifyCandidate, type QueuePayload, type RejectReason } from "./verify.ts";
 
 /** Minimum time between research runs. */
 export const RESEARCH_INTERVAL_MS = 5 * 60_000;
@@ -116,11 +116,13 @@ export async function runResearch(options: {
     if (feeds.length === 0) throw new Error("No approved source feeds are enabled in the source registry");
     summary.sourcesPolled = feeds.length;
     summary.sourcesFailed = feeds.filter((feed) => !feed.ok).map((feed) => ({ feedId: feed.feedId, error: feed.error ?? "unknown" }));
+    if (feeds.every((feed) => !feed.ok)) {
+      throw new Error("All approved source feeds failed");
+    }
     const all = feeds.flatMap((feed) => feed.items);
     summary.itemsFetched = all.length;
     log("research.collected", { items: all.length, failed: summary.sourcesFailed });
 
-    const filings = all.filter((item) => item.feedId === "sec-8k");
     const fresh = await unseen(pool, all);
     summary.itemsNew = fresh.length;
     const signal = fresh.filter(looksLikeBusinessEvent);
@@ -156,7 +158,7 @@ export async function runResearch(options: {
         }
         if (result.amountDowngraded) summary.amountsDowngraded += 1;
         summary.entitiesDropped += result.droppedEntities.length;
-        const payload = matchFiling(result.payload, filings, now);
+        const payload = result.payload;
         const outcome = await upsertQueued(pool, result.groupKey, payload, now);
         if (outcome === "inserted") summary.verified += 1;
         if (outcome === "merged") summary.merged += 1;
