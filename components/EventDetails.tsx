@@ -48,7 +48,10 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
       <div className="detail-type">{formatCategory(event.category)} <span>Illustrative fixture</span></div>
       <h3 id="event-detail-title" ref={titleRef} tabIndex={-1}>{event.title}</h3><p className="detail-summary">{event.summary}</p>
       <div className="entity-line"><span className="entity-monogram" aria-hidden="true">{entityMonogram(event.company)}</span><span><strong>{event.company}</strong><small>{event.location}</small></span></div>
-      {modal && <GlassButton asChild size="lg" material="clear" pull={false} tint={0.46} className="glass-control">
+      {modal && <GlassButton asChild size="lg" material="clear" pull={false} tint={0.46}
+        backdrop=".app-shell"
+        except=".feed-panel, .stage-heading, .stage-footnote, .globe-toolbar, .globe-footer, .globe-instruction, .map-key, .detail-panel"
+        className="glass-control">
         <Link className="quick-look-link" href={`/events/${event.id}`}>Open full event record <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </GlassButton>}
       <div className="amount-block"><span>Reported value</span><strong>{event.value}</strong></div>
