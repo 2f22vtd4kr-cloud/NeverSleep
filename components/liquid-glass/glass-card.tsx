@@ -27,6 +27,10 @@ export type GlassCardProps = {
   blur?: number
   /** Repaint the backdrop every frame, for content that moves behind the card. It then draws while on screen. */
   live?: boolean
+  /** Limit the captured backdrop to a containing surface. */
+  backdrop?: string
+  /** Exclude moving or text-heavy elements from the captured backdrop. */
+  except?: string
   /** Fine-tuning of the glass: tint colour, a rim line, frost mix, bend, light and shadow. Merged over the card's own. */
   optics?: GlassOptics
   className?: string
