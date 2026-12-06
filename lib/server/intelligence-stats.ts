@@ -72,7 +72,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
   // Never compare raw amounts across currencies. Prefer USD when present; otherwise
   // compare only when every eligible deal uses the same currency.
   const deals = valid.filter(({ event }) =>
-    ["acquisition", "commercial_deal"].includes(event.eventType) &&
+    ["funding", "acquisition", "commercial_deal"].includes(event.eventType) &&
     event.amount?.value !== null && event.amount?.value !== undefined &&
     event.amount.currency !== null,
   );
