@@ -122,6 +122,22 @@ try {
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
+  const globeViewport = mobile.locator(".globe-panel");
+  const supportingScroll = mobile.locator(".supporting-scroll");
+  const globeViewportBox = await globeViewport.boundingBox();
+  const supportingScrollBox = await supportingScroll.boundingBox();
+  assert.ok(globeViewportBox && supportingScrollBox &&
+    supportingScrollBox.y >= globeViewportBox.y + globeViewportBox.height - 1,
+    "mobile supporting content must occupy a separate row below the globe");
+  const globeTopBeforeScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
+  await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+  await mobile.waitForTimeout(80);
+  const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
+  assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
+    "scrolling activity and Observatory content must not move or cover the globe");
+  assert.ok(await supportingScroll.evaluate((node) => node.scrollHeight > node.clientHeight),
+    "supporting content must scroll inside its own viewport");
+  await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
   const inlineFeed = mobile.locator("#activity-feed");
   assert.equal(await inlineFeed.isVisible(), true,
     "the activity feed must be visible inline beneath the globe");
