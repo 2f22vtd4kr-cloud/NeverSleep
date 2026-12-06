@@ -138,6 +138,7 @@ export function IntelligenceObservatory() {
     const dy = event.clientY - state.startY;
     if (Math.abs(dx) + Math.abs(dy) > 7) state.moved = true;
     if (!state.moved) return;
+    event.preventDefault();
     const now = performance.now();
     const dt = Math.max(1, now - state.lastAt);
     state.vx = (event.clientX - state.lastX) / dt;
