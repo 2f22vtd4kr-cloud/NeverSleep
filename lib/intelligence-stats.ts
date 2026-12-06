@@ -6,6 +6,7 @@ export type InsightEvent = {
   title: string;
   summary: string;
   eventType: CanonicalEventType;
+  evidenceStatus: "reported" | "corroborated" | "confirmed" | "unverified";
   verifiedAt: string;
   source: SourceAttribution;
 };
