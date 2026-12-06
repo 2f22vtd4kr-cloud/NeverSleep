@@ -76,11 +76,11 @@ export function IntelligenceObservatory() {
         detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
       },
       {
-        id: "founder", eyebrow: "PEOPLE & FOUNDERS", title: "Youngest founder",
+        id: "founder", eyebrow: "PEOPLE & FINANCE", title: "Youngest money-maker",
         value: "Not yet measured",
-        note: "Founder ages are not collected in the event schema",
+        note: "Verified ages are not collected in the event schema",
         icon: Users,
-        detail: data?.founderAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states an age, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
+        detail: data?.founderAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
       },
     ];
   }, [data]);
