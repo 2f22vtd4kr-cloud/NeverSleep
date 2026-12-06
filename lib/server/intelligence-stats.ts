@@ -1,6 +1,7 @@
 import { parseCanonicalEvent, type CanonicalEvent, type CanonicalEventType } from "../event-schema.ts";
 import { getEventPool, type EventStorePool } from "./postgres-event-store.ts";
 import { loadServerConfig } from "./config.ts";
+import type { IntelligenceStats, SourceAttribution, InsightEvent } from "../intelligence-stats.ts";
 
 export const INTELLIGENCE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_ROWS = 500;
@@ -15,27 +16,6 @@ const THEME_LABELS: Record<CanonicalEventType, string> = {
   other: "Other economic activity",
 };
 
-type SourceAttribution = { publisher: string; url: string } | null;
-type InsightEvent = {
-  id: string;
-  title: string;
-  summary: string;
-  eventType: CanonicalEventType;
-  verifiedAt: string;
-  source: SourceAttribution;
-};
-
-export interface IntelligenceStats {
-  generatedAt: string;
-  window: { startsAt: string; endsAt: string; hours: 24 };
-  storeStatus: "available" | "not_configured" | "unavailable";
-  verifiedEventCount: number;
-  lastVerifiedAt: string | null;
-  hottestTheme: { eventType: CanonicalEventType; label: string; count: number; sharePercent: number } | null;
-  largestDeal: (InsightEvent & { amount: number; currency: string; amountKind: "disclosed" | "estimated" }) | null;
-  unusualSignal: (InsightEvent & { label: string }) | null;
-  founderAge: { status: "not_collected"; explanation: string };
-}
 
 type QueueRow = { verified_at: Date | string; payload: unknown };
 type StatsPool = Pick<EventStorePool, "query">;
@@ -78,6 +58,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
     return event ? [{ event, verifiedAt }] : [];
   });
 
+  valid.sort((a, b) => Date.parse(b.verifiedAt) - Date.parse(a.verifiedAt));
   const themes = new Map<CanonicalEventType, number>();
   for (const item of valid) themes.set(item.event.eventType, (themes.get(item.event.eventType) ?? 0) + 1);
   const hottest = [...themes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
@@ -107,11 +88,14 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
 
   // "Unusual" is intentionally a measurable rarity signal, not an AI judgement:
   // choose an event from the least frequent event type in this window.
-  const rarest = [...themes.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))[0];
-  const unusual = rarest ? valid.find(({ event }) => event.eventType === rarest[0]) : undefined;
-  const unusualSignal = unusual ? {
+  const rarest = valid.length >= 4 && themes.size >= 2
+    ? [...themes.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))[0]
+    : undefined;
+  const rarestType = rarest?.[0];
+  const unusual = rarestType ? valid.find(({ event }) => event.eventType === rarestType) : undefined;
+  const unusualSignal = unusual && rarestType ? {
     ...insightEvent(unusual.event, unusual.verifiedAt),
-    label: `Rarest theme · ${THEME_LABELS[rarest[0]]}`,
+    label: `Rarest theme · ${THEME_LABELS[rarestType]}`,
   } : null;
 
   return {
