@@ -25,6 +25,18 @@ test("cleanup cron refuses to run when its secret is missing", async () => {
   assert.equal(called, false);
 });
 
+test("cleanup cron fails closed when monitoring and cleanup secrets match", async () => {
+  let called = false;
+  const handler = createCleanupCronHandler({
+    secret: "shared-secret", monitorSecret: "shared-secret",
+    cleanup: async () => { called = true; return cleanupResult; },
+  });
+  const response = await handler(request("shared-secret"));
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "cleanup_unavailable" });
+  assert.equal(called, false);
+});
+
 test("cleanup cron rejects missing and incorrect bearer tokens", async () => {
   let called = false;
   const handler = createCleanupCronHandler({ secret: "secret-value", cleanup: async () => { called = true; return cleanupResult; } });
@@ -34,7 +46,7 @@ test("cleanup cron rejects missing and incorrect bearer tokens", async () => {
 });
 
 test("cleanup cron runs only with the configured bearer token and never caches", async () => {
-  const handler = createCleanupCronHandler({ secret: "secret-value", cleanup: async () => cleanupResult });
+  const handler = createCleanupCronHandler({ secret: "secret-value", monitorSecret: "monitor-secret", cleanup: async () => cleanupResult });
   const response = await handler(request("secret-value"));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");

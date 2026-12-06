@@ -13,6 +13,7 @@ function hasValidBearerToken(request: Request, secret: string): boolean {
 
 export function createCleanupCronHandler(options: {
   secret?: string;
+  monitorSecret?: string;
   cleanup?: CleanupRunner;
 } = {}): (request: Request) => Promise<Response> {
   const secret = options.secret;
@@ -25,7 +26,7 @@ export function createCleanupCronHandler(options: {
       "x-content-type-options": "nosniff",
     };
 
-    if (!secret) {
+    if (!secret || (options.monitorSecret && secret === options.monitorSecret)) {
       return new Response(JSON.stringify({ error: "cleanup_unavailable" }), { status: 503, headers });
     }
     if (!hasValidBearerToken(request, secret)) {

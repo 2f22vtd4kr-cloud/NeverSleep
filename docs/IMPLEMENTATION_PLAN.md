@@ -431,6 +431,13 @@ Monitoring follow-up (2026-12-06):
 - Production deployment `dpl_AiMZcV65DVV1vo9sC9ZJ5HD8KVHN` failed because the Hobby plan does not allow the every-minute cron in `vercel.json`. No successful cleanup invocation or deployed monitoring was verified. `CRON_SECRET` and `RESEARCH_MONITOR_SECRET` were absent in the project environment at inspection; Gateway billing was previously blocked and has not been reverified.
 - Next: configure independent secrets, choose a deployment/cleanup arrangement that can honor the approved retention policy, deploy and verify authenticated cleanup, and approve a substantive permitted evidence source or an explicitly authorized SEC filing-content path. Recheck Gateway billing; only then perform one bounded real run and inspect its run counters. Do not enable recurring research or treat a metadata-only SEC filing category as a verified deal.
 
+Monitoring security follow-up (2026-12-06):
+- Status: partial; no research run or cleanup was executed. The configured cleanup and monitoring secrets are present in Production, Preview, and Development but are identical; their values were not logged. Independent tokens are required to keep read-only access separate from cleanup access.
+- Added fail-closed checks to both handlers when their configured secrets match; wired both secrets into their routes, added regression tests, and updated environment/architecture guidance. This safeguard does not retroactively protect older deployments.
+- Validation: `node --test tests/research-status.test.ts tests/cleanup-cron.test.ts` passed 9 tests; `npm run typecheck` and `npm run lint` passed. Local authenticated monitor and cleanup routes returned 503 for the current matching secrets without executing cleanup; prior to this guard the monitor returned 200 with empty run history and queue. No production build or deployed-route verification was performed.
+- The latest listed preview and production deployments are in error; the previously identified every-minute Vercel Cron restriction on Hobby remains unresolved. Gateway billing was not rechecked and SEC metadata alone remains insufficient evidence. The dashboard remains fixture-backed.
+- Next: rotate at least one secret to a distinct strong value for each environment; establish an approved deployment and cleanup arrangement without weakening retention, then verify protected monitoring and cleanup in that environment. Obtain explicit approval for a substantive permitted evidence source or an SEC filing-content policy, recheck Gateway billing, and only then perform one bounded run. No recurring research schedule was enabled.
+
 ## Phase 11 — AI extraction and classification
 
 **Goal:** Convert source items into structured candidate events.

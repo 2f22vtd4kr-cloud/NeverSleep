@@ -23,9 +23,21 @@ test("status fails closed when its secret is missing or incorrect", async () => 
   assert.equal(calls, 0);
 });
 
+test("status fails closed when monitoring and cleanup secrets match", async () => {
+  let calls = 0;
+  const handler = createResearchStatusHandler({
+    secret: "shared-secret", cleanupSecret: "shared-secret",
+    readRuns: async () => { calls++; return { runs: [], queue: {} }; },
+  });
+  const response = await handler(request("shared-secret"));
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "monitoring_unavailable" });
+  assert.equal(calls, 0);
+});
+
 test("status returns bounded aggregate counts and flags stale runs without leaking details", async () => {
   const handler = createResearchStatusHandler({
-    secret: "test-secret", now: () => new Date("2026-12-06T08:11:00Z"),
+    secret: "test-secret", cleanupSecret: "cleanup-secret", now: () => new Date("2026-12-06T08:11:00Z"),
     readRuns: async () => ({ runs: [run], queue: { queued: 2 } }),
   });
   const response = await handler(request("test-secret"));

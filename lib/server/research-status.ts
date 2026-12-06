@@ -7,13 +7,16 @@ type RunReader = () => ReturnType<typeof recentRuns>;
 
 export function createResearchStatusHandler(options: {
   secret?: string;
+  cleanupSecret?: string;
   readRuns?: RunReader;
   now?: () => Date;
 } = {}): (request: Request) => Promise<Response> {
   return async (request) => {
     const headers = { "cache-control": "no-store, max-age=0", "x-content-type-options": "nosniff" };
     const respond = (body: unknown, status: number) => Response.json(body, { status, headers });
-    if (!options.secret) return respond({ error: "monitoring_unavailable" }, 503);
+    if (!options.secret || (options.cleanupSecret && options.secret === options.cleanupSecret)) {
+      return respond({ error: "monitoring_unavailable" }, 503);
+    }
     const authorization = request.headers.get("authorization");
     const supplied = Buffer.from(authorization?.startsWith("Bearer ") ? authorization.slice(7) : "");
     const expected = Buffer.from(options.secret);
