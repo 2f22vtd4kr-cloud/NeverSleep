@@ -108,7 +108,7 @@ export function buildIntelligenceStats(rows: readonly QueueRow[], now: Date): Om
     hottestTheme,
     largestDeal,
     unusualSignal,
-    founderAge: {
+    youngestPersonAge: {
       status: "not_collected",
       explanation: "Person ages are not part of the verified event record. We will only show an age for a meaningful financial role when a permitted source explicitly states it and the data model can preserve that provenance.",
     },
