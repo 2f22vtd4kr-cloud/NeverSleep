@@ -98,11 +98,21 @@ try {
   const filterPanel = desktop.locator(`[id="${controlledId}"]`);
   assert.ok(await filterPanel.count(), "filter disclosure target must remain mounted while collapsed");
   assert.equal(await filterPanel.isVisible(), false, "filter options should start collapsed");
+  // The globe is intentionally sticky; place feed controls in the visible strip below it
+  // instead of allowing Playwright's default top alignment to scroll them underneath the globe.
+  await filter.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
+  const filterBox = await filter.boundingBox();
+  const globeBox = await desktop.locator(".globe-panel").boundingBox();
+  assert.ok(filterBox && globeBox && filterBox.y >= globeBox.y + globeBox.height,
+    "desktop feed controls must be reachable below the sticky globe");
   await filter.click();
   assert.equal(await filterPanel.isVisible(), true, "filter options should open");
   await filter.click();
 
   const firstEvent = desktop.locator(".event-row:visible").first();
+  await firstEvent.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
   await firstEvent.click();
   await desktop.locator(".detail-panel").waitFor();
   await desktop.keyboard.press("Escape");
