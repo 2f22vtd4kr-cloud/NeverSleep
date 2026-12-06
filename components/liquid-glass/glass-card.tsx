@@ -27,6 +27,10 @@ export type GlassCardProps = {
   blur?: number
   /** Repaint the backdrop every frame, for content that moves behind the card. It then draws while on screen. */
   live?: boolean
+  /** Swell on hover and press (default false for cards). */
+  swell?: boolean
+  /** Pull and spring back under pointer drag (default false for cards). */
+  pull?: boolean
   /** Limit the captured backdrop to a containing surface. */
   backdrop?: string
   /** Exclude moving or text-heavy elements from the captured backdrop. */
