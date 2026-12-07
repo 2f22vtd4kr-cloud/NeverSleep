@@ -79,25 +79,34 @@ async function captureVisualVariants(page, prefix) {
 }
 
 async function captureResponseVariants(page, prefix) {
-  const row = page.locator(".event-row.is-emerald:not(.is-new)").first();
-  if (!(await row.count())) return;
+  // Use a disposable DOM fixture: directly mutating a React-owned event row is
+  // immediately reconciled away and does not exercise the arrival selectors.
   for (const variant of ["soft", "deep"]) {
-    await row.evaluate((node, value) => {
-      node.classList.add("is-new");
+    const fixtureId = `response-fixture-${prefix}-${variant}`;
+    const styles = await page.evaluate(({ fixtureId, variant }) => {
+      const host = document.querySelector(".app-shell");
+      if (!host) throw new Error("app shell missing for arrival fixture");
+      const node = document.createElement("button");
+      node.id = fixtureId;
+      node.type = "button";
+      node.setAttribute("aria-hidden", "true");
+      node.tabIndex = -1;
+      node.className = "event-row is-emerald is-new";
       node.setAttribute("data-fresh-rank", "1");
-      node.setAttribute("data-response-variant", value);
-      node.style.setProperty("--arrival-strength", value === "deep" ? ".95" : ".45");
-    }, variant);
-    const animationName = await row.evaluate((node) => getComputedStyle(node, "::before").animationName);
-    assert.equal(animationName, "event-glass-wave", `${prefix}: qualifying arrival must use the one-shot glass wave`);
+      node.setAttribute("data-response-variant", variant);
+      node.style.cssText = "position:fixed;left:24px;bottom:24px;width:340px;height:84px;z-index:9999;display:flex;align-items:center;padding:18px;pointer-events:none;--arrival-strength:" + (variant === "deep" ? ".95" : ".45");
+      node.textContent = variant === "deep" ? "Deep glass arrival response" : "Soft glass arrival response";
+      host.appendChild(node);
+      const before = getComputedStyle(node, "::before");
+      const after = getComputedStyle(node, "::after");
+      return { animationName: before.animationName, filter: before.filter, content: before.content, afterAnimation: after.animationName };
+    }, { fixtureId, variant });
+    assert.equal(styles.animationName, "event-glass-wave", `${prefix} ${variant}: qualifying arrival must use the one-shot green glass wave`);
+    assert.notEqual(styles.content, "none", `${prefix} ${variant}: wave pseudo-element must be present`);
+    assert.equal(styles.filter, variant === "deep" ? "blur(4px)" : "blur(9px)", `${prefix} ${variant}: response depth must match selected variant`);
     await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
+    await page.locator(`#${fixtureId}`).evaluate((node) => node.remove());
   }
-  await row.evaluate((node) => {
-    node.classList.remove("is-new");
-    node.removeAttribute("data-fresh-rank");
-    node.removeAttribute("data-response-variant");
-    node.style.removeProperty("--arrival-strength");
-  });
 }
 
 try {
@@ -317,6 +326,18 @@ try {
   await reduced.waitForTimeout(80);
   assert.equal(await reduced.locator(".insight-card-shell.is-impulsed").count(), 0,
     "reduced motion must suppress neighbouring widget impulses");
+  const reducedWave = await reduced.evaluate(() => {
+    const node = document.createElement("button");
+    node.className = "event-row is-emerald is-new";
+    node.setAttribute("data-response-variant", "deep");
+    node.setAttribute("data-fresh-rank", "1");
+    node.style.cssText = "position:fixed;left:24px;bottom:24px;width:320px;height:80px;--arrival-strength:.95";
+    document.querySelector(".app-shell")?.appendChild(node);
+    const animationName = getComputedStyle(node, "::before").animationName;
+    node.remove();
+    return animationName;
+  });
+  assert.equal(reducedWave, "none", "reduced motion must suppress the emerald glass wave");
   await reducedContext.close();
 
   console.log(JSON.stringify({ status: "passed", results }, null, 2));
