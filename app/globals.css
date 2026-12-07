@@ -1495,3 +1495,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-modal p { color:#3d4246 !important; }
 .insight-modal-foot > span { color:#3d4246 !important; }
 .insight-modal-foot > button { color:#2f3944 !important; background:#f8fafc !important; }
+/* The portal modal is outside .app-shell: do not carry the legacy 32s palette transition into its text. */
+.insight-modal,.insight-modal * { transition:none !important; }
