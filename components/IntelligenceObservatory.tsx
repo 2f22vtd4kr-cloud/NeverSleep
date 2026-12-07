@@ -161,7 +161,7 @@ export function IntelligenceObservatory() {
           <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
           <h3 id="insight-modal-title">{selected.title}</h3>
           <div className="insight-modal-value">{selected.value}</div>
-          <p>{selected.detail}</p>
+          <p style={{ color: "#3d4246", transition: "none" }}>{selected.detail}</p>
           {selected.id === "theme" && data?.hottestTheme && <div className="insight-event-list">
             <h4>Accepted events in this category</h4>
             {data.hottestTheme.events.map((event) => <article key={event.id} className="insight-event">
@@ -182,7 +182,7 @@ export function IntelligenceObservatory() {
           </div>}
           {selected.id === "deal" && data?.largestDeal?.source && <a className="insight-source" href={data.largestDeal.source.url} target="_blank" rel="noreferrer">Source: {data.largestDeal.source.publisher}<ExternalLink size={14} /></a>}
           {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
-          <div className="insight-modal-foot"><span>Accepted pipeline records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
+          <div className="insight-modal-foot"><span style={{ color: "#3d4246", transition: "none" }}>Accepted pipeline records only</span><button type="button" onClick={closeExpanded} style={{ color: "#2f3944", backgroundColor: "#f8fafc", transition: "none" }}>Close</button></div>
         </motion.div>
       </motion.div>
     </AnimatePresence>, document.body)}
