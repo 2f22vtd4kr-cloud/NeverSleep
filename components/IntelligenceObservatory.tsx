@@ -80,7 +80,10 @@ export function IntelligenceObservatory() {
       if (!state || state.pointerId !== event.pointerId) return;
       drag.current = null;
       setDragging(null);
-      if (!state.moved) return;
+      // Recheck the release coordinates as well as sampled move events. Browsers can
+      // coalesce pointermove events during a fast drag, so the final displacement is authoritative.
+      const moved = state.moved || Math.abs(event.clientX - state.startX) + Math.abs(event.clientY - state.startY) > 7;
+      if (!moved) return;
       if (!reducedMotion.current) {
         flushSync(() => setImpulse({ x: state.vx * 20, y: state.vy * 20, key: Date.now(), source: state.id }));
         if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current);
