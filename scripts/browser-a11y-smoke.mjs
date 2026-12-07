@@ -59,35 +59,22 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.globe-glass-reflection,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
-  await page.locator(".globe-glass-reflection").waitFor();
+  // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
+  assert.equal(await page.locator(".globe-glass-reflection").count(), 0, `${prefix}: sampled Liquid Glass lens must not mount`);
+  assert.equal(await page.locator(".globe-depth-blur").count(), 0, `${prefix}: globe blur overlay must not mount`);
+  const panel = page.locator(".globe-panel");
+  assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
+    `${prefix}: globe panel must not apply backdrop filtering`);
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
-    // The app's React effect requests this after real solarPhase changes; the test
-    // forces the data attribute directly, so explicitly request the same one-shot resample.
-    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
-    const expectedGlassTone = phase === "night" ? "dark" : "light";
-    await page.waitForFunction((tone) => {
-      const controls = [...document.querySelectorAll(".feed-tools .filter-toggle[data-glass-host], .globe-toolbar .glass-control[data-glass-host]")]
-        .filter((node) => node.getClientRects().length > 0);
-      return controls.length > 0 && controls.every((node) => node.getAttribute("data-glass-tone") === tone);
-    }, expectedGlassTone, { timeout: 8000 });
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
     await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }
-  const lensClip = await page.locator(".globe-glass-reflection").evaluate((node) => getComputedStyle(node).overflow);
-  assert.equal(lensClip, "hidden", `${prefix}: sampled canvas must be clipped to the circular globe surface`);
-  for (const variant of ["soft", "deep"]) {
-    await page.locator(".globe-glass-reflection").evaluate((node, value) => node.setAttribute("data-glass-variant", value), variant);
-    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
-    await page.waitForTimeout(70);
-    await page.screenshot({ path: `artifacts/${prefix}-globe-${variant}.png`, fullPage: false });
-  }
-  await page.locator(".globe-glass-reflection").evaluate((node) => node.setAttribute("data-glass-variant", "deep"));
   await page.evaluate(() => document.querySelector(".app-shell")?.setAttribute("data-time-mode", "day"));
 }
 

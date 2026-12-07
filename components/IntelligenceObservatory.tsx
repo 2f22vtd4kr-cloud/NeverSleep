@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
 import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
@@ -43,7 +43,7 @@ export function IntelligenceObservatory() {
 
   // Listen at window capture level from mount time. The Liquid Glass canvas can
   // capture/retarget pointer events before React's delegated handlers see them.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -80,9 +80,12 @@ export function IntelligenceObservatory() {
       if (!state || state.pointerId !== event.pointerId) return;
       drag.current = null;
       setDragging(null);
-      if (!state.moved) return;
+      // Recheck the release coordinates as well as sampled move events. Browsers can
+      // coalesce pointermove events during a fast drag, so the final displacement is authoritative.
+      const moved = state.moved || Math.abs(event.clientX - state.startX) + Math.abs(event.clientY - state.startY) > 7;
+      if (!moved) return;
       if (!reducedMotion.current) {
-        setImpulse({ x: state.vx * 20, y: state.vy * 20, key: Date.now(), source: state.id });
+        flushSync(() => setImpulse({ x: state.vx * 20, y: state.vy * 20, key: Date.now(), source: state.id }));
         if (impulseTimer.current !== null) window.clearTimeout(impulseTimer.current);
         if (impulseFrame.current !== null) cancelAnimationFrame(impulseFrame.current);
         // Start the lifetime only after React has had a paint to show the neighbour response.
