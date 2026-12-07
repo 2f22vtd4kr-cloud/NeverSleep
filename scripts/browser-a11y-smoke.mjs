@@ -39,9 +39,65 @@ async function assertNoIdleEmerald(page, label) {
     const normalRow = page.locator(".event-row:not(.is-emerald)").first();
     if (await normalRow.count()) {
       const baseline = await normalRow.evaluate((node) => ({
-        back
-…[1 chars truncated — re-run with head/grep/tail for full output]…
-     const host = document.querySelector(".app-shell");
+        background: getComputedStyle(node).backgroundColor,
+        border: getComputedStyle(node).borderTopColor,
+      }));
+      for (const row of idleRows) {
+        assert.equal(row.backgroundImage, "none", `${label}: qualifying event cards must not have a permanent coloured gradient`);
+        assert.equal(row.background, baseline.background, `${label}: qualifying event cards must use the same neutral glass surface`);
+        assert.equal(row.border, baseline.border, `${label}: qualifying event cards must not have a green border at rest`);
+        assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
+        assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
+      }
+    }
+  }
+  const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
+  assert.ok(!fills.includes("rgb(21, 155, 101)"), `${label}: no persistent green globe marker fill`);
+  const markerFilters = await page.locator(".map-marker .marker-shape").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).filter));
+  assert.ok(!markerFilters.some((filter) => filter.includes("27, 179, 115")), `${label}: no green globe marker glow`);
+}
+
+async function captureVisualVariants(page, prefix) {
+  await page.addStyleTag({ content: `
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.globe-glass-reflection,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
+    .event-ticker-track { animation:none !important; }
+  ` });
+  await page.locator(".globe-glass-reflection").waitFor();
+  for (const phase of ["dawn", "day", "dusk", "night"]) {
+    await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    // The app's React effect requests this after real solarPhase changes; the test
+    // forces the data attribute directly, so explicitly request the same one-shot resample.
+    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
+    const expectedGlassTone = phase === "night" ? "dark" : "light";
+    await page.waitForFunction((tone) => {
+      const controls = [...document.querySelectorAll(".feed-tools .filter-toggle[data-glass-host], .globe-toolbar .glass-control[data-glass-host]")]
+        .filter((node) => node.getClientRects().length > 0);
+      return controls.length > 0 && controls.every((node) => node.getAttribute("data-glass-tone") === tone);
+    }, expectedGlassTone, { timeout: 8000 });
+    await noHorizontalOverflow(page, `${prefix} ${phase}`);
+    await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
+    await audit(page, `${prefix} ${phase}`);
+    await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
+  }
+  const lensClip = await page.locator(".globe-glass-reflection").evaluate((node) => getComputedStyle(node).overflow);
+  assert.equal(lensClip, "hidden", `${prefix}: sampled canvas must be clipped to the circular globe surface`);
+  for (const variant of ["soft", "deep"]) {
+    await page.locator(".globe-glass-reflection").evaluate((node, value) => node.setAttribute("data-glass-variant", value), variant);
+    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
+    await page.waitForTimeout(70);
+    await page.screenshot({ path: `artifacts/${prefix}-globe-${variant}.png`, fullPage: false });
+  }
+  await page.locator(".globe-glass-reflection").evaluate((node) => node.setAttribute("data-glass-variant", "deep"));
+  await page.evaluate(() => document.querySelector(".app-shell")?.setAttribute("data-time-mode", "day"));
+}
+
+async function captureResponseVariants(page, prefix) {
+  // Use a disposable DOM fixture: directly mutating a React-owned event row is
+  // immediately reconciled away and does not exercise the arrival selectors.
+  for (const variant of ["soft", "deep"]) {
+    const fixtureId = `response-fixture-${prefix}-${variant}`;
+    const styles = await page.evaluate(({ fixtureId, variant }) => {
+      const host = document.querySelector(".app-shell");
       if (!host) throw new Error("app shell missing for arrival fixture");
       const node = document.createElement("button");
       node.id = fixtureId;
