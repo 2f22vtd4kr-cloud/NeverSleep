@@ -67,7 +67,8 @@ async function captureVisualVariants(page, prefix) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     const expectedGlassTone = phase === "night" ? "dark" : "light";
     await page.waitForFunction((tone) => {
-      const controls = [...document.querySelectorAll(".glass-control[data-glass-host]")];
+      const controls = [...document.querySelectorAll(".feed-tools .filter-toggle[data-glass-host], .globe-toolbar .glass-control[data-glass-host]")]
+        .filter((node) => node.getClientRects().length > 0);
       return controls.length > 0 && controls.every((node) => node.getAttribute("data-glass-tone") === tone);
     }, expectedGlassTone, { timeout: 2500 });
     await noHorizontalOverflow(page, `${prefix} ${phase}`);

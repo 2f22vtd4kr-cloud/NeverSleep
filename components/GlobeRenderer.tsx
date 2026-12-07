@@ -39,6 +39,7 @@ export interface GlobeRendererProps {
  */
 export default function GlobeRenderer({ events, demoMode = true, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [], solarPhase = "day" }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
   useEffect(() => { setArrivingIds(new Set(newEventIds)); }, [newEventIds]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -105,6 +106,11 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
 
   const center = frameCenter(frame);
   const radius = globeRadius(view, frame);
+
+  // Refresh the sphere's sampled lens after view or palette changes, never continuously.
+  useEffect(() => {
+    glassRef.current?.dispatchEvent(new Event("glass-measure"));
+  }, [view.latitude, view.longitude, view.zoom, frame.width, frame.height, solarPhase]);
   const depthStyle = { "--depth-x": center.x + "px", "--depth-y": center.y + "px", "--depth-inner": radius * .78 + "px", "--depth-mid": radius * .91 + "px", "--depth-outer": radius * 1.08 + "px" } as React.CSSProperties;
   const oceanStyle = { left: center.x - radius, top: center.y - radius, width: radius * 2, height: radius * 2 } as React.CSSProperties;
 
@@ -112,14 +118,13 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <DotGlobeCanvas view={view} frame={frame} solarPhase={solarPhase} />
     <div className="globe-depth-blur" aria-hidden="true" />
-    <div className="globe-glass-reflection" data-glass-host="" data-glass-variant="deep" style={oceanStyle} aria-hidden="true">
+    <div ref={glassRef} className="globe-glass-reflection" data-glass-host="" data-glass-variant="deep" style={oceanStyle} aria-hidden="true">
       <GlassLayer
         material="clear"
         tint={0.12}
         blur={0.18}
         backdrop=".globe-scene"
         except=".globe-svg,.globe-toolbar,.globe-glass-reflection"
-        live
         swell={false}
         pull={false}
         optics={{

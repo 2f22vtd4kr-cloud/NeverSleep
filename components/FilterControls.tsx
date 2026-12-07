@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ChevronDown, Filter, Search, X } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { CATEGORY_FILTER_OPTIONS, CATEGORY_META, type CategoryFilter } from "@/lib/event-format";
@@ -21,6 +21,19 @@ interface FilterControlsProps {
 export function FilterControls({ query, onQueryChange, category, onCategoryChange, counts }: FilterControlsProps) {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsId = useId();
+  // Re-sample clear glass when the solar phase changes; continuous capture is unnecessary.
+  useEffect(() => {
+    const shell = document.querySelector(".app-shell");
+    if (!shell) return;
+    const refresh = () => {
+      document.querySelectorAll<HTMLElement>(".feed-tools .glass-control[data-glass-host]")
+        .forEach((element) => element.dispatchEvent(new Event("glass-measure")));
+    };
+    const observer = new MutationObserver(refresh);
+    observer.observe(shell, { attributes: true, attributeFilter: ["data-time-mode"] });
+    refresh();
+    return () => observer.disconnect();
+  }, []);
   const clearSearch = () => { onQueryChange(""); document.getElementById(SEARCH_INPUT_ID)?.focus(); };
   // Escape clears a non-empty search first; preventDefault stops the page from also closing an overlay.
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -31,10 +44,10 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
       <div className="search-field"><Search size={16} aria-hidden="true" />
         <input id={SEARCH_INPUT_ID} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} onKeyDown={onSearchKeyDown}
           placeholder="Search activity" aria-label="Search demo activity" autoComplete="off" spellCheck={false} />
-        {query && <GlassButton asChild size="sm" pull={false} tint={0.4} live className="glass-control">
+        {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
           <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
         </GlassButton>}</div>
-      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42} live className="glass-control">
+      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42} className="glass-control">
         <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
           <Filter size={16} aria-hidden="true" /> Filter
           {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
