@@ -1443,20 +1443,3 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .globe-glass-reflection[data-glass-variant="soft"]::before { opacity:.35; }
 .globe-glass-reflection[data-glass-variant="deep"]::before { opacity:1;background:radial-gradient(ellipse 48% 13% at 22% 10%,rgba(255,255,255,.94),transparent 78%),linear-gradient(132deg,transparent 8%,rgba(255,255,255,.38) 13%,transparent 24%),radial-gradient(ellipse 56% 22% at 70% 95%,rgba(184,221,255,.34),transparent 82%),conic-gradient(from 218deg at 48% 52%,transparent 0deg,rgba(255,255,255,.1) 34deg,transparent 78deg,rgba(255,255,255,.15) 116deg,transparent 182deg); }
 .globe-glass-reflection[data-glass-variant="deep"]::after { box-shadow:inset 0 0 32px rgba(255,255,255,.24),inset -28px -38px 68px rgba(4,18,40,.28),inset 0 0 0 2px rgba(255,255,255,.12); }
-
-
-/* Performance correction: keep the globe as a crisp, flat instrument.
-   The sampled Liquid Glass lens and backdrop filters were too expensive on mobile GPUs. */
-.globe-panel::after { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-.globe-ocean {
-  background:var(--globe-disc) !important;
-  border:1px solid var(--line-strong) !important;
-  box-shadow:inset -14px -12px 28px rgba(12,30,48,.10),0 12px 28px rgba(12,30,48,.08) !important;
-  transition:none !important;
-}
-.globe-ocean::before,.globe-ocean::after { display:none !important; }
-.globe-depth-blur,.globe-glass-reflection { display:none !important; }
-.globe-scene { --depth-x:0px; --depth-y:0px; --depth-inner:0px; --depth-mid:0px; --depth-outer:0px; }
-.brand-home { position:fixed; z-index:100; top:10px; left:18px; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; }
-.brand-home-eye { display:block; width:44px; height:44px; object-fit:contain; }
-.wordmark-visual { display:none !important; }

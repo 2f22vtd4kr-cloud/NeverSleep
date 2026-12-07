@@ -8,7 +8,7 @@ export function BrandHome() {
   return <Link className="brand-home" href="/" aria-label="NeverSleep home">
     <Image
       className="brand-home-eye"
-      src="/neversleep-eye-left.png"
+      src="/neversleep-eye-logo.png"
       alt=""
       width={44}
       height={44}
