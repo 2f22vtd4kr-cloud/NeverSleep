@@ -1398,3 +1398,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     transition: none !important;
   }
 }
+
+
+/* Glass buttons inherit the current phase explicitly. The glass engine normally
+   infers tone from the parent; transparent tool rows cannot provide a safe sample. */
+.app-shell[data-time-mode="dawn"] .glass-control[data-glass-host],
+.app-shell[data-time-mode="day"] .glass-control[data-glass-host],
+.app-shell[data-time-mode="dusk"] .glass-control[data-glass-host] {
+  --glass-tint:#ffffff;
+  color:var(--ink) !important;
+  -webkit-text-fill-color:var(--ink) !important;
+}
+.app-shell[data-time-mode="night"] .glass-control[data-glass-host] {
+  --glass-tint:#263653;
+  color:var(--ink) !important;
+  -webkit-text-fill-color:var(--ink) !important;
+}
+.app-shell[data-time-mode="night"] .insight-index {
+  color:#dce5f1;
+  -webkit-text-fill-color:#dce5f1;
+}
