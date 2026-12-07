@@ -36,9 +36,9 @@ async function assertNoIdleEmerald(page, label) {
   })));
   if (idleRows.length) {
     for (const row of idleRows) {
-      assert.equal(row.backgroundImage, "none", `${label}: no permanent
-…[1 chars truncated — re-run with head/grep/tail for full output]…
-green event dot`);
+      assert.equal(row.backgroundImage, "none", `${label}: no permanent animated gradient on resting event cards`);
+      assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
+      assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
     }
   }
   const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
@@ -132,6 +132,7 @@ try {
   await insightButton.click();
   const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
   await insightDialog.waitFor();
+  await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
   assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
     "opening an Observatory dialog must lock background scrolling");
   assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
@@ -227,6 +228,7 @@ try {
   await mobileInsightButton.tap();
   const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
   await mobileInsightDialog.waitFor();
+  await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
   assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
     "mobile Observatory dialogs must lock background scrolling");
   assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
