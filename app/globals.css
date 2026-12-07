@@ -1554,8 +1554,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 /* Shared tactile glass control language. The colour splash remains a short press-only response. */
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) {
   position:relative; isolation:isolate; overflow:hidden;
-  border:1px solid rgba(255,255,255,.76);
-  background:rgba(255,255,255,.38);
+  border:1px solid rgba(255,255,255,.76) !important;
+  background:rgba(255,255,255,.38) !important; background-color:rgba(255,255,255,.38) !important;
   color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 5px 16px rgba(22,40,58,.08) !important;
   backdrop-filter:blur(16px) saturate(150%) !important;
@@ -1569,7 +1569,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active { transform:scale(.975); }
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active::after { opacity:1; transform:scale(1); }
 .app-shell[data-time-mode="night"] button:not(.event-row):not(.map-marker):not(.pulse-column) {
-  border-color:rgba(220,236,255,.28); background:rgba(28,43,66,.44);
+  border-color:rgba(220,236,255,.28) !important; background:rgba(28,43,66,.44) !important; background-color:rgba(28,43,66,.44) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 16px rgba(0,0,0,.14);
 }
 @supports (-webkit-backdrop-filter:blur(1px)) { .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) { -webkit-backdrop-filter:blur(16px) saturate(150%); } }
@@ -1587,8 +1587,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 /* Portal-mounted controls use the exact same glass material as in-shell buttons. */
 .insight-modal button,.detail-panel[role="dialog"] button {
   position:relative; isolation:isolate; overflow:hidden;
-  border:1px solid rgba(255,255,255,.76);
-  background:rgba(255,255,255,.38); color:var(--ink);
+  border:1px solid rgba(255,255,255,.76) !important;
+  background:rgba(255,255,255,.38) !important; background-color:rgba(255,255,255,.38) !important; color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 5px 16px rgba(22,40,58,.08) !important;
   backdrop-filter:blur(16px) saturate(150%) !important;
 }
