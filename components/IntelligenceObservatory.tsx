@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
@@ -43,7 +43,7 @@ export function IntelligenceObservatory() {
 
   // Listen at window capture level from mount time. The Liquid Glass canvas can
   // capture/retarget pointer events before React's delegated handlers see them.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const target = event.target instanceof Element ? event.target : null;
