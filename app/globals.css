@@ -249,7 +249,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .main-stage { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 
 .stage-heading { position: absolute; z-index: 3; top: 28px; left: 28px; max-width: 312px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.82); border-radius: 22px; background: rgba(250, 251, 253, 0.78); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 16px 38px rgba(55, 87, 130, 0.12); backdrop-filter: blur(30px) saturate(145%); -webkit-backdrop-filter: blur(30px) saturate(145%); }
-.stage-heading h1 { font: 600 40px/1.05 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.stage-heading h1 { font: 600 40px/1.2 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
 .stage-heading p { margin-top: 12px; color: var(--ink-soft); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .stage-note {
   display: inline-flex; align-items: center; gap: 8px;
@@ -750,7 +750,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-eyebrow { color:var(--muted); font-size:9px; font-weight:650; letter-spacing:.1em; }
 .insight-index { margin-left:auto; color:rgba(70,78,86,.42); font:11px/1 var(--sans); font-variant-numeric:tabular-nums; }
 .insight-card h3 { margin-top:12px; color:var(--ink-soft); font-size:12px; font-weight:550; }
-.insight-value { display:-webkit-box; min-width:0; margin-top:5px; overflow:hidden; color:var(--ink); font:600 clamp(20px,2.1vw,27px)/1.12 var(--display); letter-spacing:-.035em; font-variant-numeric:tabular-nums; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+.insight-value { display:-webkit-box; min-width:0; margin-top:5px; overflow:hidden; color:var(--ink); font:600 clamp(20px,2.1vw,27px)/1.12 var(--display); letter-spacing:-.035em; font-variant-numeric:tabular-nums; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-height:1.2; overflow-wrap:anywhere; }
 .insight-value-title { font-size:clamp(15px,1.5vw,19px); line-height:1.18; letter-spacing:-.02em; }
 .insight-note { display:-webkit-box; min-height:30px; margin-top:7px; overflow:hidden; color:var(--muted); font-size:10px; line-height:1.4; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 .insight-open { display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:auto; padding:9px 0 0; border:0; border-top:1px solid rgba(30,45,60,.08); background:transparent; color:var(--accent); font-size:10px; font-weight:600; text-align:left; }
@@ -1038,7 +1038,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .observatory { order: 3; }
   .stage-footnote { order: 4; }
   .stage-heading { top: 14px; left: 14px; max-width: 220px; padding: 12px; }
-  .stage-heading h1 { font-size: 25px; }
+  .stage-heading h1 { font-size: 25px; line-height: 1.2; }
   .stage-heading p { margin-top: 6px; font-size: 11px; line-height: 1.35; }
   .stage-note { min-height: 24px; margin-top: 8px; padding: 0 8px; font-size: 9px; }
   .feed-panel { position: relative; inset: auto; width: 100%; height: auto; max-height: none; padding: 12px; border-radius: 18px; clip-path: none; visibility: visible; pointer-events: auto; }
@@ -1209,4 +1209,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     text-shadow: none !important;
   }
   .stage-heading p { color: #40515e !important; }
+  .stage-note { background: rgba(255,255,255,.98) !important; color: #34424c !important; border-color: rgba(75,91,104,.24) !important; line-height: 1.35; padding-block: 4px; }
 }
