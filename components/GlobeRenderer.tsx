@@ -9,6 +9,7 @@ import {
 import { DotGlobeCanvas } from "./DotGlobeCanvas";
 import { GlobeMarker } from "./GlobeMarker";
 import { GlobeRoutes } from "./GlobeRoutes";
+import { isEmeraldEvent } from "@/lib/event-signals";
 import type { SolarPhase } from "@/lib/solar-time";
 
 export interface GlobeRendererProps {
@@ -129,11 +130,11 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
       const event = cluster.items[0];
       const selected = event.id === selectedId;
       const label = `${event.company}, ${formatCategory(event.category)}, ${event.location}${selected ? " (selected)" : ""}`;
-      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
-        onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} onAnimationEnd={() => setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; })} transform={`translate(${cluster.x} ${cluster.y})`}>
+      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? `marker-arrival ${isEmeraldEvent(event) ? "marker-arrival-green" : "marker-arrival-blue"}` : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
+        onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} onAnimationEnd={(animationEvent) => { if (animationEvent.animationName === "marker-arrival-pulse") setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; }); }} transform={`translate(${cluster.x} ${cluster.y})`}>
         <title>{`${event.company} · ${event.location}`}</title>
         <circle r="13" className="marker-hit" />
-        {arrivingIds.has(event.id) && <circle r="12" className="marker-arrival-halo" />}
+        {arrivingIds.has(event.id) && <><circle r="12" className="marker-arrival-halo" /><circle r="8" className="marker-arrival-rim" /></>}
         <GlobeMarker category={event.category} selected={selected} />
       </g>;
     })}
