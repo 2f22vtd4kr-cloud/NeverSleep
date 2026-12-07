@@ -44,6 +44,7 @@ export function IntelligenceObservatory() {
   // Listen at window capture level from mount time. The Liquid Glass canvas can
   // capture/retarget pointer events before React's delegated handlers see them.
   useEffect(() => {
+    const trace = (type: string, detail: Record<string, unknown> = {}) => { const target = window as unknown as { __observatoryPointerTrace?: unknown[] }; target.__observatoryPointerTrace?.push({ type: `handler-${type}`, ...detail }); };
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -60,12 +61,13 @@ export function IntelligenceObservatory() {
           event.clientY >= rect.top && event.clientY <= rect.bottom;
       });
       const id = shell.dataset.widgetId as WidgetId | undefined;
+      trace("down", { id, interactive, pointerId: event.pointerId });
       if (!id || interactive) return;
       drag.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, lastAt: performance.now(), vx: 0, vy: 0, moved: false };
     };
     const onMove = (event: PointerEvent) => {
       const state = drag.current;
-      if (!state || state.pointerId !== event.pointerId) return;
+      if (!state || state.pointerId !== event.pointerId) { trace("move-ignored", { pointerId: event.pointerId, hasState: !!state, statePointerId: state?.pointerId }); return; }
       if (Math.abs(event.clientX - state.startX) + Math.abs(event.clientY - state.startY) > 7) state.moved = true;
       if (!state.moved) return;
       event.preventDefault();
@@ -74,10 +76,12 @@ export function IntelligenceObservatory() {
       state.vy = (event.clientY - state.lastY) / dt;
       state.lastX = event.clientX; state.lastY = event.clientY; state.lastAt = now;
       setDragging(state.id);
+      trace("move", { id: state.id, moved: state.moved, vx: state.vx, vy: state.vy });
     };
     const onEnd = (event: PointerEvent) => {
       const state = drag.current;
-      if (!state || state.pointerId !== event.pointerId) return;
+      if (!state || state.pointerId !== event.pointerId) { trace("end-ignored", { pointerId: event.pointerId, hasState: !!state, statePointerId: state?.pointerId }); return; }
+      trace("end", { id: state.id, moved: state.moved, reducedMotion: reducedMotion.current });
       drag.current = null;
       setDragging(null);
       if (!state.moved) return;
