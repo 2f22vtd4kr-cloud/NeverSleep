@@ -107,7 +107,7 @@ async function captureResponseVariants(page, prefix) {
     assert.equal(styles.filter, "none", `${prefix} ${variant}: arrival response must not run a costly backdrop blur filter`);
     assert.equal(styles.bloomAnimation, "event-arrival-bloom", `${prefix} ${variant}: arrival bloom must run once`);
     assert.equal(styles.rimAnimation, "event-rim-travel", `${prefix} ${variant}: highlight must travel the rounded card rim`);
-    assert.equal(styles.afterAnimation, "event-blue-arrival", `${prefix} ${variant}: the blue-white sweep must accompany the green priority wave`);
+    assert.equal(styles.afterAnimation, "none", `${prefix} ${variant}: green priority arrivals must not also receive the blue sweep`);
     await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
     await page.locator(`#${fixtureId}`).evaluate((node) => node.remove());
   }
@@ -288,9 +288,15 @@ try {
   await lab.getByRole("button", { name: "Simulate blue event" }).click();
   await lab.locator(".event-row.is-new:not(.is-emerald)").first().waitFor();
   await lab.locator(".map-marker.marker-arrival-blue").first().waitFor({ state: "attached" });
+  const blueSweep = await lab.locator(".event-row.is-new:not(.is-emerald)").first().evaluate((node) => getComputedStyle(node, "::after").animationName);
+  assert.equal(blueSweep, "event-blue-arrival", "standard events must receive only the blue-white sweep");
   await lab.getByRole("button", { name: "Simulate green event" }).click();
   await lab.locator(".event-row.is-emerald.is-new").first().waitFor();
   await lab.locator(".map-marker.marker-arrival-green").first().waitFor({ state: "attached" });
+  const greenRow = lab.locator(".event-row.is-emerald.is-new").first();
+  const greenSweeps = await greenRow.evaluate((node) => ({ green: getComputedStyle(node, "::before").animationName, blue: getComputedStyle(node, "::after").animationName }));
+  assert.equal(greenSweeps.green, "event-green-arrival", "priority events must receive the green sweep");
+  assert.equal(greenSweeps.blue, "none", "priority events must not receive a blue sweep");
   await audit(lab, "developer event animation lab");
   await lab.screenshot({ path: "artifacts/desktop-event-animation-lab.png", fullPage: false });
   await labContext.close();
