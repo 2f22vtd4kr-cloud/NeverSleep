@@ -961,7 +961,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .event-row.is-emerald.is-new .event-arrival-rim { background:conic-gradient(from 0deg,transparent 0 64%,rgba(255,255,255,.98) 73%,rgba(73,232,158,.98) 84%,rgba(255,255,255,.55) 89%,transparent 98%) border-box; }
 @keyframes event-arrival-bloom { 0%{opacity:0;transform:scale(.72)} 22%{opacity:var(--arrival-strength,.6);transform:scale(1.08)} 100%{opacity:0;transform:scale(1.12)} }
 @keyframes event-rim-travel { 0%{opacity:0;transform:rotate(-18deg) scale(.985)} 18%{opacity:var(--arrival-strength,.6)} 100%{opacity:0;transform:rotate(342deg) scale(1.015)} }
-.event-row.is-new::after {
+.event-row.is-new:not(.is-emerald)::after {
   content:"";position:absolute;z-index:0;inset:-42%;pointer-events:none;opacity:0;
   background:linear-gradient(108deg,transparent 34%,rgba(255,255,255,.82) 47%,rgba(94,174,224,.32) 53%,transparent 66%);
   transform:translate3d(-64%,0,0) skewX(-12deg);
