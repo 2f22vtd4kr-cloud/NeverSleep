@@ -652,3 +652,15 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Added tests for solar phases, event signals, AI launch discovery gating and source-registry candidates.
 - Higgsfield browser QA: production build, typecheck and lint passed; 139 tests passed and 1 opt-in Postgres integration test was skipped. Desktop 1440×1000 and mobile 390×844 had no horizontal page overflow or browser errors; the globe stayed pinned at 8px desktop and 6px mobile after scroll. A five-event live API simulation verified five glowing new globe markers, exactly four glare cards, and no glare on rank five. A night-time clock simulation verified the dark globe surface and dark Observatory cards.
 - Production data caveat: only the already-approved SEC source is enabled. The AI publisher feeds are candidates, not live collectors, until their rights and polling limits are approved.
+
+
+## User reference-led frontend reconstruction (2026-12-07)
+
+- Status: in progress on `design/visual-rebuild-20261207`; do not merge until the full desktop/mobile four-phase browser artifact has been reviewed.
+- Reference A: supplied 17-second recording showing slow atmospheric progression from cool blue through warm ivory/amber and lavender/rose into deep indigo. Apply the atmospheric/material behavior, not the floral wallpaper or layout.
+- Reference B: supplied 8-second recording showing a localized green refractive wave only after a successful interaction. Reproduce as a one-shot response to a newly accepted qualifying event; the resting window and marker remain neutral.
+- Remove persistent emerald card borders/fills, event-symbol dots, labels and marker fills. Keep event categories blue/slate; the `lib/event-signals.ts` classification is the trigger only.
+- Use the existing Liquid Glass engine's programmatic `pulse` for the one-shot response on a still surface. The minimal engine adapter allows pulse while `swell=false`, so pointer hover does not trigger it. CSS adds a directional green refractive sheen only while the qualifying event is fresh.
+- Add a dimensional CSS lens over the existing connected land renderer: inner shading, highlight cap, rim/Fresnel edge, depth-masked limb refraction and reflected light. No external day/night Earth texture is introduced; SVG hit targets and land remain sharp.
+- Rebuild dawn/day/dusk/night atmosphere tokens with explicit foreground, secondary and muted contrast and more opaque neutral glass surfaces. The QA script forces all four modes and soft/deep lens variants on desktop/mobile, then runs axe and overflow checks.
+- Next acceptance gate: inspect actual CI screenshots and compare all variants in the Higgsfield board. Keep the default palette and lens variant based on the reference evaluation; do not merge on code review alone.

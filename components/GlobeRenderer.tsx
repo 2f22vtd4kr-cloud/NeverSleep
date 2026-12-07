@@ -112,6 +112,7 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <DotGlobeCanvas view={view} frame={frame} solarPhase={solarPhase} />
     <div className="globe-depth-blur" aria-hidden="true" />
+    <div className="globe-glass-reflection" data-glass-variant="deep" style={oceanStyle} aria-hidden="true" />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label={`Globe of ${demoEvents ? "illustrative demo" : "accepted pipeline"} events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers.`} aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
@@ -136,7 +137,7 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
         <title>{`${event.company} · ${event.location}`}</title>
         <circle r="13" className="marker-hit" />
         {arrivingIds.has(event.id) && <circle r="12" className="marker-arrival-halo" />}
-        <GlobeMarker category={event.category} selected={selected} emerald={isEmeraldEvent(event)} />
+        <GlobeMarker category={event.category} selected={selected} />
       </g>;
     })}
     </svg>

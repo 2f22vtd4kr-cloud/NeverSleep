@@ -27,6 +27,74 @@ async function noHorizontalOverflow(page, label) {
     `${label}: horizontal overflow ${JSON.stringify(dimensions)}`);
 }
 
+async function assertNoIdleEmerald(page, label) {
+  const idleRows = await page.locator(".event-row.is-emerald:not(.is-new)").evaluateAll((nodes) => nodes.map((node) => ({
+    background: getComputedStyle(node).backgroundColor,
+    border: getComputedStyle(node).borderTopColor,
+    symbol: getComputedStyle(node.querySelector(".event-symbol")).backgroundColor,
+    symbolShadow: getComputedStyle(node.querySelector(".event-symbol")).boxShadow,
+  })));
+  if (idleRows.length) {
+    const normalRow = page.locator(".event-row:not(.is-emerald)").first();
+    if (await normalRow.count()) {
+      const baseline = await normalRow.evaluate((node) => ({
+        background: getComputedStyle(node).backgroundColor,
+        border: getComputedStyle(node).borderTopColor,
+      }));
+      for (const row of idleRows) {
+        assert.equal(row.background, baseline.background, `${label}: qualifying event cards must be neutral at rest`);
+        assert.equal(row.border, baseline.border, `${label}: qualifying event cards must not have a green border at rest`);
+        assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
+        assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
+      }
+    }
+  }
+  const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
+  assert.ok(!fills.includes("rgb(21, 155, 101)"), `${label}: no persistent green globe marker fill`);
+}
+
+async function captureVisualVariants(page, prefix) {
+  await page.addStyleTag({ content: `
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.globe-glass-reflection,.feed-panel,.event-row,.insight-card { transition:none !important; }
+    .event-ticker-track { animation:none !important; }
+  ` });
+  await page.locator(".globe-glass-reflection").waitFor();
+  for (const phase of ["dawn", "day", "dusk", "night"]) {
+    await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    await noHorizontalOverflow(page, `${prefix} ${phase}`);
+    await audit(page, `${prefix} ${phase}`);
+    await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
+  }
+  for (const variant of ["soft", "deep"]) {
+    await page.locator(".globe-glass-reflection").evaluate((node, value) => node.setAttribute("data-glass-variant", value), variant);
+    await page.screenshot({ path: `artifacts/${prefix}-globe-${variant}.png`, fullPage: false });
+  }
+  await page.locator(".globe-glass-reflection").evaluate((node) => node.setAttribute("data-glass-variant", "deep"));
+  await page.evaluate(() => document.querySelector(".app-shell")?.setAttribute("data-time-mode", "day"));
+}
+
+async function captureResponseVariants(page, prefix) {
+  const row = page.locator(".event-row.is-emerald:not(.is-new)").first();
+  if (!(await row.count())) return;
+  for (const variant of ["soft", "deep"]) {
+    await row.evaluate((node, value) => {
+      node.classList.add("is-new");
+      node.setAttribute("data-fresh-rank", "1");
+      node.setAttribute("data-response-variant", value);
+      node.style.setProperty("--arrival-strength", value === "deep" ? ".95" : ".45");
+    }, variant);
+    const animationName = await row.evaluate((node) => getComputedStyle(node, "::before").animationName);
+    assert.equal(animationName, "event-glass-wave", `${prefix}: qualifying arrival must use the one-shot glass wave`);
+    await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
+  }
+  await row.evaluate((node) => {
+    node.classList.remove("is-new");
+    node.removeAttribute("data-fresh-rank");
+    node.removeAttribute("data-response-variant");
+    node.style.removeProperty("--arrival-strength");
+  });
+}
+
 try {
   await mkdir("artifacts", { recursive: true });
 
@@ -38,6 +106,9 @@ try {
   await noHorizontalOverflow(desktop, "desktop default");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
+  await assertNoIdleEmerald(desktop, "desktop resting state");
+  await captureVisualVariants(desktop, "desktop-visual");
+  await captureResponseVariants(desktop, "desktop");
   for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
     await desktop.setViewportSize({ width, height });
     await noHorizontalOverflow(desktop, `desktop ${width}x${height}`);
@@ -149,6 +220,9 @@ try {
   await noHorizontalOverflow(mobile, "mobile default");
   await audit(mobile, "mobile default");
   await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: false });
+  await assertNoIdleEmerald(mobile, "mobile resting state");
+  await captureVisualVariants(mobile, "mobile-visual");
+  await captureResponseVariants(mobile, "mobile");
   for (const width of [320, 360, 375, 393, 430]) {
     await mobile.setViewportSize({ width, height: 844 });
     await noHorizontalOverflow(mobile, `mobile ${width}x844`);

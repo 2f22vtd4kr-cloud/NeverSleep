@@ -73,6 +73,6 @@ export function EventDetails({ event, onClose, modal = false, fullPage = false }
     <div className="detail-footnote">{isDemo ? "Illustrative fixture only. Not live deal data or investment advice." : "Accepted pipeline record. Inclusion is not a guarantee of accuracy or investment advice."}</div>
   </>;
 
-  if (modal) return <GlassCard className={panelClassName} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" blur={5} tint={0.76} backdrop=".app-shell" except=".feed-panel, .stage-heading, .stage-footnote, .globe-toolbar, .globe-footer, .globe-instruction, .map-key" optics={{ refraction: 0 }}>{panelContent}</GlassCard>;
+  if (modal) return <GlassCard className={panelClassName} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" blur={5} tint={0.76} backdrop=".app-shell" except=".feed-panel, .stage-heading, .stage-footnote, .globe-toolbar, .globe-footer, .globe-instruction, .map-key" optics={{ refraction: 0, dark: { tintColor: "#263653", tint: 0.9, borderColor: "#dceaff", borderAlpha: 0.34, outlineColor: "#081326", outlineAlpha: 0.42 } }}>{panelContent}</GlassCard>;
   return <aside className={panelClassName} aria-labelledby="event-detail-title">{panelContent}</aside>;
 }
