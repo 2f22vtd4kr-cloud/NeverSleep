@@ -1492,3 +1492,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-modal-foot > span { color:#4d5865; }
 .insight-modal[data-glass-tone="dark"] p { color:#3d4246 !important; }
 .insight-modal[data-glass-tone="dark"] .insight-modal-foot > span { color:#4d5865 !important; }
+.insight-modal p { color:#3d4246 !important; }
+.insight-modal-foot > span { color:#3d4246 !important; }
+.insight-modal-foot > button { color:#2f3944 !important; background:#f8fafc !important; }
