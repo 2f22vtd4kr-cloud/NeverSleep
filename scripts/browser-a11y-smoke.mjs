@@ -56,6 +56,12 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-glass-reflection").count(), 0, `${prefix}: sampled Liquid Glass lens must not mount`);
   assert.equal(await page.locator(".globe-depth-blur").count(), 0, `${prefix}: globe blur overlay must not mount`);
   const panel = page.locator(".globe-panel");
+  await page.locator(".globe-land-face").waitFor({ state: "visible" });
+  assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
+  assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
+  assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
+  assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
+  assert.match(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), /48s/, "land illumination must transition slowly");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
@@ -128,7 +134,7 @@ try {
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
   // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
-  const insightButton = desktop.getByRole("button", { name: /Most active event category/ });
+  const insightButton = desktop.locator(".insight-card").first();
   await insightButton.click();
   const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
   await insightDialog.waitFor();
@@ -224,7 +230,7 @@ try {
   await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
   // Touch users can open, inspect and dismiss the Observatory without navigating away.
-  const mobileInsightButton = mobile.getByRole("button", { name: /Most active event category/ });
+  const mobileInsightButton = mobile.locator(".insight-card").first();
   await mobileInsightButton.tap();
   const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
   await mobileInsightDialog.waitFor();
@@ -258,6 +264,9 @@ try {
   assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
     "opening mobile details should focus the event heading");
   await noHorizontalOverflow(mobile, "mobile detail sheet");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).overflowX), "hidden", "event detail must never scroll horizontally");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).clipPath.includes("round")), true, "event detail must clip its glass capture to rounded corners");
+  assert.equal(await detailDialog.locator(".detail-content").evaluate((node) => getComputedStyle(node).overflowY), "auto", "event detail content must scroll vertically inside the fixed window");
   const detailClose = mobile.locator(".close-detail");
   await detailClose.focus();
   await mobile.keyboard.press("Shift+Tab");

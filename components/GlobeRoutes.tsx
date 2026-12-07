@@ -24,7 +24,7 @@ interface EventRoute extends ProjectedRoute {
 }
 
 /**
- * Capital routes drawn over the dot globe: an arc from where an event's capital comes from to where it lands.
+ * Capital routes drawn over the continuous land globe: an arc from where an event's capital comes from to where it lands.
  * The selected event keeps its route on screen with the source labelled. Decorative for assistive technology,
  * because the same path is stated in text under "Capital path" in the event details.
  */

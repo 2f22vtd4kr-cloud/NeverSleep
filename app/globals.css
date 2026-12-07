@@ -301,7 +301,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   content:"";position:absolute;inset:1px;border:1px solid rgba(255,255,255,.22);border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 22px rgba(255,255,255,.12),inset 0 -12px 24px rgba(8,20,38,.12);
 }
-.globe-dots { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .globe-depth-blur {position:absolute;z-index:1;inset:0;pointer-events:none;backdrop-filter:blur(14px) saturate(128%) contrast(1.035);-webkit-backdrop-filter:blur(14px) saturate(128%) contrast(1.035);mask-image:radial-gradient(circle at var(--depth-x) var(--depth-y),transparent 0 var(--depth-inner),rgba(0,0,0,.86) var(--depth-mid),transparent var(--depth-outer));-webkit-mask-image:radial-gradient(circle at var(--depth-x) var(--depth-y),transparent 0 var(--depth-inner),rgba(0,0,0,.86) var(--depth-mid),transparent var(--depth-outer));opacity:.74;}
 .globe-glass-reflection {position:absolute;z-index:1;pointer-events:none;border-radius:50%;overflow:hidden;isolation:isolate;contain:paint;border:1px solid var(--globe-rim);background:radial-gradient(ellipse 58% 25% at 25% 13%,var(--globe-specular),transparent 80%),radial-gradient(circle at center,transparent 67%,rgba(255,255,255,.035) 77%,rgba(255,255,255,.18) 91%,rgba(255,255,255,.42) 98%,transparent 100%);box-shadow:inset 0 0 24px var(--globe-inner-light),inset -16px -18px 34px var(--globe-inner-shadow),0 0 20px rgba(255,255,255,.08);opacity:.9;transition:opacity 1.8s ease,background-color 1.8s ease,box-shadow 1.8s ease,border-color 1.8s ease;}
 .globe-glass-reflection[data-glass-variant="soft"] {opacity:.4;box-shadow:inset 0 0 9px var(--globe-inner-light),inset -8px -10px 17px var(--globe-inner-shadow);}
@@ -865,7 +864,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   -webkit-backdrop-filter: blur(16px) saturate(118%);
   opacity: .32;
 }
-.globe-dots { filter: drop-shadow(0 4px 2px rgba(23,31,39,.08)); }
 .stage-heading { top: 24px; left: 24px; }
 .detail-panel:not(.detail-page-panel) {
   position: fixed;
@@ -1497,3 +1495,90 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-modal-foot > button { color:#2f3944 !important; background:#f8fafc !important; }
 /* The portal modal is outside .app-shell: do not carry the legacy 32s palette transition into its text. */
 .insight-modal,.insight-modal * { transition:none !important; }
+
+
+/* December 7 visual correction: continuous land, slow solar response and fixed rounded windows. */
+.globe-land-svg { position:absolute; inset:0; z-index:1; display:block; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+.globe-land-side { fill:var(--globe-land-side); opacity:.9; }
+.globe-land-face { fill:var(--globe-land); stroke:color-mix(in srgb,var(--globe-land-side) 42%,transparent); stroke-width:.8; stroke-linejoin:round; }
+.globe-land-side,.globe-land-face { transition:fill 48s cubic-bezier(.22,1,.36,1),opacity 48s ease,stroke 48s ease; }
+.globe-ocean { transition:background-color 48s cubic-bezier(.22,1,.36,1),border-color 48s ease,box-shadow 48s ease !important; }
+.globe-scene { isolation:isolate; }
+.globe-svg { z-index:2; }
+
+/* Remove labels and ordinals from the compact Observatory tiles; values remain the visual focus. */
+.insight-card-top,.insight-card h3 { display:none !important; }
+.insight-value { margin-top:0 !important; }
+.insight-note { margin-top:10px !important; }
+.insight-card { justify-content:center; gap:8px; min-height:148px; }
+
+/* Dialogs are viewport-anchored, horizontally locked and clipped to their rounded glass silhouette. */
+.detail-panel.detail-quick-look[role="dialog"] {
+  position:fixed !important; z-index:120 !important; top:50% !important; right:auto !important; bottom:auto !important; left:50% !important;
+  width:min(440px,calc(100vw - 28px)) !important; max-width:calc(100vw - 28px) !important;
+  max-height:min(68dvh,560px) !important; min-width:0 !important;
+  display:flex !important; flex-direction:column !important; overflow:hidden !important; overflow-x:clip !important;
+  transform:translate(-50%,-50%) !important; border-radius:26px !important;
+  clip-path:inset(0 round 26px); contain:paint;
+}
+.detail-panel.detail-quick-look[role="dialog"] .detail-heading,
+.detail-panel.detail-quick-look[role="dialog"] .detail-footnote { flex:0 0 auto; min-width:0; }
+.detail-panel.detail-quick-look[role="dialog"] .detail-content {
+  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+  overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
+  scrollbar-width:thin; min-width:0; overflow-wrap:anywhere;
+}
+.detail-panel.detail-quick-look[role="dialog"] * { min-width:0; max-width:100%; }
+.detail-panel.detail-quick-look[role="dialog"] .detail-summary { display:block !important; overflow:visible !important; -webkit-line-clamp:unset !important; }
+.insight-modal-backdrop { padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); overflow:hidden; }
+.insight-modal {
+  width:min(520px,calc(100vw - 28px)); max-width:calc(100vw - 28px); max-height:min(76dvh,660px);
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; border-radius:28px;
+  clip-path:inset(0 round 28px); contain:paint; scrollbar-width:thin; overflow-wrap:anywhere;
+}
+.insight-modal * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.insight-modal-top,.insight-modal-foot { position:sticky; z-index:2; background:inherit; }
+.insight-modal-top { top:0; padding-bottom:8px; }
+.insight-modal-foot { bottom:0; padding-top:12px; }
+
+/* Globe stage is one fifth shorter on compact phones; its sphere radius is preserved and cropped naturally. */
+@media(max-width:760px) {
+  .globe-panel { flex:0 0 43.2dvh !important; height:43.2dvh !important; min-height:272px !important; max-height:416px !important; }
+  .globe-panel .globe-canvas { overflow:hidden; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .globe-land-side,.globe-land-face,.globe-ocean { transition:none !important; }
+}
+
+
+/* Shared tactile glass control language. The colour splash remains a short press-only response. */
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) {
+  position:relative; isolation:isolate; overflow:hidden;
+  border:1px solid rgba(255,255,255,.76);
+  background:rgba(255,255,255,.38);
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 5px 16px rgba(22,40,58,.08);
+  backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
+  transition:background-color 1.5s ease,border-color 1.5s ease,box-shadow 1.5s ease,transform 180ms cubic-bezier(.22,1,.36,1);
+}
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column)::after {
+  content:""; position:absolute; inset:-45%; z-index:1; pointer-events:none; opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.64),rgba(122,190,231,.24) 28%,transparent 68%);
+  mix-blend-mode:screen; transform:scale(.35); transition:opacity 420ms ease,transform 520ms cubic-bezier(.16,1,.3,1);
+}
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active { transform:scale(.975); }
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active::after { opacity:1; transform:scale(1); }
+.app-shell[data-time-mode="night"] button:not(.event-row):not(.map-marker):not(.pulse-column) {
+  border-color:rgba(220,236,255,.28); background:rgba(28,43,66,.44);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 16px rgba(0,0,0,.14);
+}
+@media(prefers-reduced-motion:reduce) { .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column),.app-shell button::after { transition:none !important; } }
+
+/* One coherent ambient crossfade: globe materials are deliberately slower than the site shell. */
+.app-shell { transition:background 36s cubic-bezier(.22,1,.36,1),background-color 36s cubic-bezier(.22,1,.36,1),color 30s ease; }
+.atmosphere-layer { transition:opacity 36s cubic-bezier(.22,1,.36,1) !important; }
+.globe-panel,.feed-panel,.stage-heading,.insight-card,.insight-modal,.activity-pulse,.stage-note,.event-row,.key-control,.map-key {
+  transition:background-color 30s cubic-bezier(.22,1,.36,1),color 30s ease,border-color 30s ease,box-shadow 30s ease;
+}
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) > * { position:relative; z-index:2; }
+@media(prefers-reduced-motion:reduce) { .app-shell,.atmosphere-layer,.globe-panel,.feed-panel,.stage-heading,.insight-card,.insight-modal,.activity-pulse,.stage-note,.event-row,.key-control,.map-key { transition:none !important; } }

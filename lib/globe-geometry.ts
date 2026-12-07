@@ -80,9 +80,9 @@ export const COMPACT_STAGE_WIDTH = 640;
  * Places the globe inside a measured stage. Wide stages keep the whole globe visible on the right so the
  * heading has clear space on the left; compact stages crop about a quarter of it at the right edge.
  */
-export function composeFrame(width: number, height: number): GlobeFrame {
+export function composeFrame(width: number, height: number, referenceHeight = height): GlobeFrame {
   if (width < COMPACT_STAGE_WIDTH) {
-    const radius = Math.max(96, Math.min(width * 0.64, height * 0.46));
+    const radius = Math.max(96, Math.min(width * 0.64, referenceHeight * 0.46));
     return { width, height, radius, centerX: width - radius * 0.52, centerY: height / 2 };
   }
   const radius = Math.max(120, Math.min(height * 0.43, width * 0.4));

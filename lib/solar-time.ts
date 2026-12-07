@@ -17,7 +17,8 @@ export function solarElevation(date: Date, latitude: number, longitude: number):
     - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
     - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
   const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes() + date.getUTCSeconds() / 60;
-  const solarMinutes = ((utcMinutes + equationOfTime + 4 * longitude) % 1440 + 1440) % 1440;
+  // Keep the local sunset edge slightly to the west: twilight lingers before the globe enters night.
+  const solarMinutes = ((utcMinutes + equationOfTime + 4 * longitude - 24) % 1440 + 1440) % 1440;
   const hourAngle = radians(solarMinutes / 4 - 180);
   const lat = radians(clamp(latitude, -90, 90));
   const cosineZenith = Math.sin(lat) * Math.sin(declination) + Math.cos(lat) * Math.cos(declination) * Math.cos(hourAngle);
@@ -27,8 +28,8 @@ export function solarElevation(date: Date, latitude: number, longitude: number):
 /** Dawn/day/dusk/night are based on the sun above the horizon at the globe's facing centre. */
 export function solarPhaseAt(date: Date, latitude: number, longitude: number): SolarPhase {
   const elevation = solarElevation(date, latitude, longitude);
-  if (elevation > 5) return "day";
-  if (elevation < -6) return "night";
+  if (elevation > 7) return "day";
+  if (elevation < -10) return "night";
   const hour = ((date.getUTCHours() * 60 + date.getUTCMinutes() + longitude * 4) % 1440 + 1440) % 1440;
   return hour < 720 ? "dawn" : "dusk";
 }

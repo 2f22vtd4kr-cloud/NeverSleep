@@ -28,13 +28,13 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 - Never infer founder age, transaction value, company location or sector where the accepted source record does not support it. Estimated amounts do not qualify for the disclosed-value emerald threshold.
 - AI product launches are a separate event lane from funding/acquisition activity. Their sources must be registered, attribution-preserving and approved under the source policy before they are enabled.
 
-## Solar-time atmosphere and glass depth
+## Solar-time atmosphere and efficient globe surfaces
 
 - The whole site shifts between dawn, day, dusk and night according to the sun's elevation at the latitude/longitude currently centred on the globe. It is not based on the device timezone.
-- The transition should be slow and atmospheric, changing the outer plane, glass tint, text contrast, globe disc, rim light and specular reflections together. The visual progression is cool airy blue daylight → warm ivory/amber dawn → lavender/rose dusk → deep indigo night, with smooth crossfades.
+- The transition should be slow and atmospheric, changing the outer plane, panel tint, text contrast and globe disc together. The visual progression is cool airy blue daylight → warm ivory/amber dawn → lavender/rose dusk → deep indigo night, with long, smooth crossfades. Twilight must linger before the palette enters night; globe illumination must not snap on phase changes or chase pointer movement.
 - Each phase must have readable foreground/muted text and high-opacity glass surfaces. Night is not a low-contrast dark overlay: it uses a distinct indigo palette, bright neutral type and opaque-enough translucent panels.
-- The globe must read as a dimensional glass sphere: radial depth shading, inner light, a clear specular cap, Fresnel-like edge/rim, masked limb refraction and soft external cast shadow. The connected light land surface and SVG markers remain crisp above the glass.
-- Liquid Glass depth comes from layered translucent planes, optical refraction and clean specular light. No grain, noise, fabric, etched or frosted texture overlays.
+- The globe is a deliberately low-cost, flat spatial surface: one quiet solid ocean disc and continuous light-grey continent silhouettes with only a shallow, restrained sidewall. Land and markers stay crisp. Do not use backdrop filters, sampled refraction, blur layers, dot lattices or per-cell drawing.
+- Liquid Glass is reserved for compact controls and windows, not the globe itself. Keep button material consistent and preserve the short colour splash on press. No grain, noise, fabric, etched or frosted texture overlays.
 - The emerald event wave is separate from ambient solar light and only appears on qualifying new accepted arrivals.
 
 ## Data integrity
@@ -83,6 +83,6 @@ Acceptance:
 - [ ] The first four newly accepted qualifying events each receive one brief Liquid Glass pulse and directional green wave, strongest first and fading by rank; no fifth event wave.
 - [ ] No pulse runs on page mount, stale fixtures, refresh baseline, hover or pointer movement. Reduced-motion mode keeps a neutral static state.
 - [ ] All four solar phases are captured on desktop and mobile in the browser QA artifact and are visually distinct.
-- [ ] Globe lens soft/deep variants are captured; selected depth is visibly dimensional without blurring land or interactive markers.
+- [ ] The globe uses continuous land surfaces with no pointillist dots, and its palette crossfades smoothly over a long easing window.
 - [ ] Primary and supporting text meet WCAG 2.1 AA in all four phases.
 - [ ] Existing API, event attribution, selection, rotation, route, detail and Observatory behavior remains unchanged.
