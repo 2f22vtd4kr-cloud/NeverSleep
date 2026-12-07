@@ -1488,3 +1488,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media(prefers-reduced-motion:reduce) {
   .event-row.is-new .event-arrival-bloom,.event-row.is-new .event-arrival-rim,.marker-arrival-rim { animation:none !important; opacity:0 !important; }
 }
+.app-shell[data-time-mode="night"] .observatory-status button { background:rgba(22,34,54,.94); border-color:rgba(255,255,255,.28); color:#f4f7ff; }
