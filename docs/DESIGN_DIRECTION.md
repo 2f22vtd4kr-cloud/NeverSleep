@@ -20,19 +20,22 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 
 ## Event arrival and semantic colour
 
-- A new accepted event gets a one-time Liquid Glass glare across its compact window. The first four newest arrivals receive descending glare intensity; the fifth and older arrivals receive no arrival glare.
-- The glare is a refractive highlight moving through the glass, not a permanent border, generic blur or glow blob.
+- A new accepted event gets a one-time Liquid Glass response across its compact window. The first four newest arrivals receive descending intensity; the fifth and older arrivals receive no arrival response.
+- The response is a localized, directional green refractive wave paired with the Liquid Glass engine's single pulse. It is event-driven, not hover-driven, and fades fully back to neutral resting glass.
+- No idle state may show green event dots, green marker fills, green card borders, green card fills, green labels or green glows. Category dots remain in their blue/slate semantic family.
 - Ordinary financial events retain the cool blue family.
-- Emerald is a scarce editorial signal reserved for AI product/model releases and materially large, disclosed financial events. It must not colour every launch or every new event.
+- Emerald is a scarce trigger reserved for AI product/model releases and materially large, disclosed financial events. It must not colour every launch or every new event. A qualifying event remains visually neutral until it genuinely arrives.
 - Never infer founder age, transaction value, company location or sector where the accepted source record does not support it. Estimated amounts do not qualify for the disclosed-value emerald threshold.
 - AI product launches are a separate event lane from funding/acquisition activity. Their sources must be registered, attribution-preserving and approved under the source policy before they are enabled.
 
 ## Solar-time atmosphere and glass depth
 
 - The whole site shifts between dawn, day, dusk and night according to the sun's elevation at the latitude/longitude currently centred on the globe. It is not based on the device timezone.
-- The transition should be slow and atmospheric, changing the outer plane, glass tint, text contrast, globe disc and subtle highlights together.
-- Liquid Glass depth comes from layered translucent planes, soft focus, refraction and clean specular light. No grain, noise, fabric, etched or frosted texture overlays.
-- The emerald event glare is separate from the ambient time-of-day atmosphere and only appears on qualifying event arrivals.
+- The transition should be slow and atmospheric, changing the outer plane, glass tint, text contrast, globe disc, rim light and specular reflections together. The visual progression is cool airy blue daylight → warm ivory/amber dawn → lavender/rose dusk → deep indigo night, with smooth crossfades.
+- Each phase must have readable foreground/muted text and high-opacity glass surfaces. Night is not a low-contrast dark overlay: it uses a distinct indigo palette, bright neutral type and opaque-enough translucent panels.
+- The globe must read as a dimensional glass sphere: radial depth shading, inner light, a clear specular cap, Fresnel-like edge/rim, masked limb refraction and soft external cast shadow. The connected light land surface and SVG markers remain crisp above the glass.
+- Liquid Glass depth comes from layered translucent planes, optical refraction and clean specular light. No grain, noise, fabric, etched or frosted texture overlays.
+- The emerald event wave is separate from ambient solar light and only appears on qualifying new accepted arrivals.
 
 ## Data integrity
 
@@ -51,7 +54,8 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 
 ## Explicitly avoid
 
-- Permanently green widgets or a permanently neon globe.
+- Any permanent green marker, status dot, event-window border, event-window fill, label or ambient glow.
+- A green response on hover or initial render; green is reserved for the short one-shot wave on qualifying new accepted events.
 - Green colour applied to ordinary financial events or every product announcement.
 - Dotted/pointillist continents, busy borders, topographic texture or external day/night Earth imagery.
 - Grainy Liquid Glass texture, generic dashboard card grids, excessive nested cards, decorative orbits or fake live indicators.
@@ -61,10 +65,24 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 
 The first globe-first release did not meet the visual acceptance bar. The corrective pass treats the user's three mobile screenshots and supplied motion videos as regression references.
 
-- Continents are light grey, with a darker but restrained extruded sidewall. The green semantic event marker is a single clean dot; it has no permanent outer orb. Selection and one-time new-arrival pulses remain separate states.
+- Continents are light grey, with a darker but restrained extruded sidewall. All resting event markers use their blue/slate category colour; no marker has a permanent green fill or outer glow. Selection and one-time new-arrival pulses remain separate states.
 - The globe is a pinned, higher stacking layer. Activity and Observatory content may scroll behind it but must never paint over the globe. Verify the globe remains the top hit target after a long scroll on desktop and mobile.
 - Globe depth comes from a softly shaded CSS ocean sphere plus a narrow, radial backdrop-blur band at the limb; the land dots and interactive SVG markers remain sharp.
 - Solar-time palettes crossfade over tens of seconds across the page surfaces and ocean sphere. Reduced-motion mode removes those transitions.
 - Observatory is not a text-only KPI grid. Its primary 24-hour activity chart is a real interactive stacked histogram, grouped by canonical event type and hourly verification time. Pointer hover, tap and keyboard focus reveal the selected hour. Empty/unavailable stores render an honest empty state; no demo series is substituted.
 - Interaction reference: https://bencho.dev/ and https://github.com/cabralorenzo/bencho (MIT). The Observatory chart uses the same class of scrub-and-tooltip interaction, but its series is computed from accepted pipeline records rather than Bencho's illustrative sample data. No Bencho source code or assets are copied into this project.
 - Motion reference: the user-supplied December 6 videos show gradual ambient colour/light shifts, tactile state transitions and an animated stacked-bar data display. Use those as the motion quality bar; do not substitute static mockups or decorative-only charts.
+
+
+## User reference reconstruction — December 7, 2026
+
+The two supplied phone recordings are the binding motion references for this pass. Recording A establishes cohesive atmospheric movement from cool daylight through warm ivory/amber and lavender/rose into deep indigo night. Recording B establishes a localized green refractive response that appears only after a success action and returns to neutral. The floral wallpaper and payment product layout are not part of NeverSleep's visual composition.
+
+Acceptance:
+- [ ] Every resting event card and globe marker is free of green tint, green status dot, green border and green glow.
+- [ ] The first four newly accepted qualifying events each receive one brief Liquid Glass pulse and directional green wave, strongest first and fading by rank; no fifth event wave.
+- [ ] No pulse runs on page mount, stale fixtures, refresh baseline, hover or pointer movement. Reduced-motion mode keeps a neutral static state.
+- [ ] All four solar phases are captured on desktop and mobile in the browser QA artifact and are visually distinct.
+- [ ] Globe lens soft/deep variants are captured; selected depth is visibly dimensional without blurring land or interactive markers.
+- [ ] Primary and supporting text meet WCAG 2.1 AA in all four phases.
+- [ ] Existing API, event attribution, selection, rotation, route, detail and Observatory behavior remains unchanged.

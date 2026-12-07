@@ -18,7 +18,7 @@ export function MetricVisual({ kind, share = 0, hasDeal, hasOutlier }: MetricVis
   }
   if (kind === "unusual") {
     return <div className={`metric-visual metric-visual-radar ${hasOutlier ? "has-signal" : "is-empty"}`} aria-hidden="true">
-      <span className="radar-sweep"/><i/><b/>
+      <span className="radar-sweep"/><i/>
       <span>{hasOutlier ? "Rarity signal detected" : "Awaiting enough events to compare"}</span>
     </div>;
   }

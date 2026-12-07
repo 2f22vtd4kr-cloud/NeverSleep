@@ -9,7 +9,7 @@ import {
 import { DotGlobeCanvas } from "./DotGlobeCanvas";
 import { GlobeMarker } from "./GlobeMarker";
 import { GlobeRoutes } from "./GlobeRoutes";
-import { isEmeraldEvent } from "@/lib/event-signals";
+import { GlassLayer } from "@/components/liquid-glass/glass-layer";
 import type { SolarPhase } from "@/lib/solar-time";
 
 export interface GlobeRendererProps {
@@ -39,6 +39,7 @@ export interface GlobeRendererProps {
  */
 export default function GlobeRenderer({ events, demoMode = true, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [], solarPhase = "day" }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
   useEffect(() => { setArrivingIds(new Set(newEventIds)); }, [newEventIds]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -105,6 +106,11 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
 
   const center = frameCenter(frame);
   const radius = globeRadius(view, frame);
+
+  // Refresh the sphere's sampled lens after view or palette changes, never continuously.
+  useEffect(() => {
+    glassRef.current?.dispatchEvent(new Event("glass-measure"));
+  }, [view.latitude, view.longitude, view.zoom, frame.width, frame.height, solarPhase]);
   const depthStyle = { "--depth-x": center.x + "px", "--depth-y": center.y + "px", "--depth-inner": radius * .78 + "px", "--depth-mid": radius * .91 + "px", "--depth-outer": radius * 1.08 + "px" } as React.CSSProperties;
   const oceanStyle = { left: center.x - radius, top: center.y - radius, width: radius * 2, height: radius * 2 } as React.CSSProperties;
 
@@ -112,6 +118,47 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <DotGlobeCanvas view={view} frame={frame} solarPhase={solarPhase} />
     <div className="globe-depth-blur" aria-hidden="true" />
+    <div ref={glassRef} className="globe-glass-reflection" data-glass-host="" data-glass-variant="deep" style={oceanStyle} aria-hidden="true">
+      <GlassLayer
+        material="clear"
+        tint={0.12}
+        blur={0.18}
+        backdrop=".globe-scene"
+        except=".globe-svg,.globe-toolbar,.globe-glass-reflection"
+        swell={false}
+        pull={false}
+        optics={{
+          bendMode: "bezel",
+          bendDepth: 0.62,
+          refraction: 1.38,
+          dispersion: 0.045,
+          zoom: 1.035,
+          rimShine: 0.88,
+          fresnel: 1.3,
+          inner: 1.25,
+          reflection: 1.4,
+          caustic: 0.78,
+          light: 0.9,
+          borderColor: "#eff8ff",
+          borderAlpha: 0.42,
+          borderWidth: 1,
+          outlineColor: "#091a31",
+          outlineAlpha: 0.22,
+          outlineWidth: 1,
+          shadow: 0.14,
+          shadowSoftness: 0.9,
+          shadowOffset: 0.5,
+          dark: {
+            tintColor: "#263b5b",
+            tint: 0.12,
+            borderColor: "#d9eaff",
+            borderAlpha: 0.34,
+            outlineColor: "#061327",
+            outlineAlpha: 0.3,
+          },
+        }}
+      />
+    </div>
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label={`Globe of ${demoEvents ? "illustrative demo" : "accepted pipeline"} events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers.`} aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
@@ -131,12 +178,12 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
       const event = cluster.items[0];
       const selected = event.id === selectedId;
       const label = `${event.company}, ${formatCategory(event.category)}, ${event.location}${selected ? " (selected)" : ""}`;
-      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""} ${isEmeraldEvent(event) ? "marker-featured" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
+      return <g key={cluster.key} className={`map-marker ${arrivingIds.has(event.id) ? "marker-arrival" : ""}`} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
         onClick={() => onSelect(event)} onKeyDown={(keyEvent) => activate(keyEvent, () => onSelect(event))} onAnimationEnd={() => setArrivingIds((current) => { const next = new Set(current); next.delete(event.id); return next; })} transform={`translate(${cluster.x} ${cluster.y})`}>
         <title>{`${event.company} · ${event.location}`}</title>
         <circle r="13" className="marker-hit" />
         {arrivingIds.has(event.id) && <circle r="12" className="marker-arrival-halo" />}
-        <GlobeMarker category={event.category} selected={selected} emerald={isEmeraldEvent(event)} />
+        <GlobeMarker category={event.category} selected={selected} />
       </g>;
     })}
     </svg>

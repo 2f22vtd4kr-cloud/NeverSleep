@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ChevronDown, Filter, Search, X } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { CATEGORY_FILTER_OPTIONS, CATEGORY_META, type CategoryFilter } from "@/lib/event-format";
@@ -21,6 +21,19 @@ interface FilterControlsProps {
 export function FilterControls({ query, onQueryChange, category, onCategoryChange, counts }: FilterControlsProps) {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsId = useId();
+  // Re-sample clear glass when the solar phase changes; continuous capture is unnecessary.
+  useEffect(() => {
+    const shell = document.querySelector(".app-shell");
+    if (!shell) return;
+    const refresh = () => {
+      document.querySelectorAll<HTMLElement>(".feed-tools .glass-control[data-glass-host]")
+        .forEach((element) => element.dispatchEvent(new Event("glass-measure")));
+    };
+    const observer = new MutationObserver(refresh);
+    observer.observe(shell, { attributes: true, attributeFilter: ["data-time-mode"] });
+    refresh();
+    return () => observer.disconnect();
+  }, []);
   const clearSearch = () => { onQueryChange(""); document.getElementById(SEARCH_INPUT_ID)?.focus(); };
   // Escape clears a non-empty search first; preventDefault stops the page from also closing an overlay.
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

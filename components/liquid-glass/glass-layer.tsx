@@ -1191,7 +1191,7 @@ export function GlassLayer({
     // The pulse (see `pulse`): the glass swells as under a hover and a press at once, and lets
     // go. Hovered, its hover swell is at rest already: those springs are pushed, so it wobbles.
     pulseRef.current = () => {
-      if (!swell || host.matches(':disabled')) return
+      if (host.matches(':disabled')) return
       if (hovered) {
         growX.v += PULSE_KICK.x
         growY.v += PULSE_KICK.y
