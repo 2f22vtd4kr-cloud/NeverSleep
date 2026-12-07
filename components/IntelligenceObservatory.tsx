@@ -160,6 +160,15 @@ export function IntelligenceObservatory() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const inerted: { element: HTMLElement; wasInert: boolean }[] = [];
+    // The dialog is portalled to body, so explicitly isolate the Observatory content
+    // as well as the other page roots from assistive technology and keyboard focus.
+    for (const selector of [".observatory", ".observatory-heading"]) {
+      const element = document.querySelector<HTMLElement>(selector);
+      if (element && !inerted.some((item) => item.element === element)) {
+        inerted.push({ element, wasInert: element.inert });
+        element.inert = true;
+      }
+    }
     let active: HTMLElement | null = closeRef.current?.closest<HTMLElement>(".insight-modal") ?? null;
     while (active && active !== document.body && active.parentElement) {
       for (const sibling of Array.from(active.parentElement.children)) {
