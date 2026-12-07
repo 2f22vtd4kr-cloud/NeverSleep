@@ -30,6 +30,7 @@ async function noHorizontalOverflow(page, label) {
 async function assertNoIdleEmerald(page, label) {
   const idleRows = await page.locator(".event-row.is-emerald:not(.is-new)").evaluateAll((nodes) => nodes.map((node) => ({
     background: getComputedStyle(node).backgroundColor,
+    backgroundImage: getComputedStyle(node).backgroundImage,
     border: getComputedStyle(node).borderTopColor,
     symbol: getComputedStyle(node.querySelector(".event-symbol")).backgroundColor,
     symbolShadow: getComputedStyle(node.querySelector(".event-symbol")).boxShadow,
@@ -42,7 +43,8 @@ async function assertNoIdleEmerald(page, label) {
         border: getComputedStyle(node).borderTopColor,
       }));
       for (const row of idleRows) {
-        assert.equal(row.background, baseline.background, `${label}: qualifying event cards must be neutral at rest`);
+        assert.equal(row.backgroundImage, "none", `${label}: qualifying event cards must not have a permanent coloured gradient`);
+        assert.equal(row.background, baseline.background, `${label}: qualifying event cards must use the same neutral glass surface`);
         assert.equal(row.border, baseline.border, `${label}: qualifying event cards must not have a green border at rest`);
         assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
         assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
@@ -51,6 +53,8 @@ async function assertNoIdleEmerald(page, label) {
   }
   const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
   assert.ok(!fills.includes("rgb(21, 155, 101)"), `${label}: no persistent green globe marker fill`);
+  const markerFilters = await page.locator(".map-marker .marker-shape").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).filter));
+  assert.ok(!markerFilters.some((filter) => filter.includes("27, 179, 115")), `${label}: no green globe marker glow`);
 }
 
 async function captureVisualVariants(page, prefix) {
@@ -62,6 +66,7 @@ async function captureVisualVariants(page, prefix) {
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
+    await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }

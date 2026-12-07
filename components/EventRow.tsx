@@ -18,6 +18,8 @@ export function EventRow({ event, selected, onSelect, freshRank }: EventRowProps
   const aiProduct = isAiProductLaunch(event);
   const ticker = `${eventSector(event)} · ${event.title} · ${event.summary}`;
   const fresh = freshRank !== undefined && freshRank <= 4;
+  const responseVariant = freshRank !== undefined && freshRank <= 2 ? "deep" : "soft";
+  const responseRefraction = responseVariant === "deep" ? 1.18 : 0.9;
   const [responseActive, setResponseActive] = useState(false);
   const [pulse, setPulse] = useState(0);
   const wasFresh = useRef(false);
@@ -41,13 +43,16 @@ export function EventRow({ event, selected, onSelect, freshRank }: EventRowProps
   return <button
     data-glass-host={responseActive ? "" : undefined}
     data-response-pulse={responseActive ? "active" : undefined}
-    data-response-variant={responseActive ? "deep" : undefined}
+    data-response-variant={responseActive ? responseVariant : undefined}
     className={`event-row ${selected ? "selected" : ""} ${emerald ? "is-emerald" : ""} ${aiProduct ? "is-ai-product" : ""} ${fresh ? "is-new" : ""}`}
     style={style}
     data-fresh-rank={freshRank}
     onClick={() => onSelect(event)}
     aria-pressed={selected}
     data-event-id={event.id}
+    onAnimationEnd={(event) => {
+      if (event.animationName === "event-glass-wave") setResponseActive(false);
+    }}
   >
     {responseActive && <GlassLayer
       material="clear"
@@ -58,13 +63,13 @@ export function EventRow({ event, selected, onSelect, freshRank }: EventRowProps
       swell={false}
       pull={false}
       pulse={pulse}
-      pulseHold={0.24}
+      pulseHold={responseVariant === "deep" ? 0.24 : 0.18}
       optics={{
         bendMode: "radial",
-        refraction: 1.18,
-        bendDepth: 0.58,
-        bendCurve: 10,
-        dispersion: 0.08,
+        refraction: responseRefraction,
+        bendDepth: responseVariant === "deep" ? 0.58 : 0.42,
+        bendCurve: responseVariant === "deep" ? 10 : 7,
+        dispersion: responseVariant === "deep" ? 0.08 : 0.035,
         saturation: 1.2,
         borderColor: "#e5fff1",
         borderAlpha: 0.28,
