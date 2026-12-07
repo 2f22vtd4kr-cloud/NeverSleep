@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState,  } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import useSWR from "swr";
 import { ArrowUpRight, Clock3, Compass, DollarSign, ExternalLink, Flame, Info, Users, X } from "lucide-react";
 import { ObservatoryGlassCard } from "@/components/ObservatoryGlassCard";
@@ -159,6 +160,15 @@ export function IntelligenceObservatory() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const inerted: { element: HTMLElement; wasInert: boolean }[] = [];
+    // The dialog is portalled to body, so explicitly isolate the Observatory content
+    // as well as the other page roots from assistive technology and keyboard focus.
+    for (const selector of [".observatory", ".observatory-heading"]) {
+      const element = document.querySelector<HTMLElement>(selector);
+      if (element && !inerted.some((item) => item.element === element)) {
+        inerted.push({ element, wasInert: element.inert });
+        element.inert = true;
+      }
+    }
     let active: HTMLElement | null = closeRef.current?.closest<HTMLElement>(".insight-modal") ?? null;
     while (active && active !== document.body && active.parentElement) {
       for (const sibling of Array.from(active.parentElement.children)) {
@@ -224,7 +234,7 @@ export function IntelligenceObservatory() {
       })}
     </div>
     <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
-    {selected && <div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
+    {selected && createPortal(<div className="insight-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeExpanded(); }}>
       <ObservatoryGlassCard className="insight-modal" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title" backdrop=".observatory-grid" blur={8} tint={0.72} optics={{ shadow: 0, refraction: 0.48, dispersion: 0, light: 0.45, dark: { tintColor: "#f8fbff", tint: 0.72, borderColor: "#ffffff", borderAlpha: 0.82, outlineColor: "#1d2b3a", outlineAlpha: 0.06 } }}>
         <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
         <div className="insight-modal-symbol">{(() => { const Icon = selected.icon; return <Icon size={22} />; })()}</div>
@@ -253,6 +263,6 @@ export function IntelligenceObservatory() {
         {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
         <div className="insight-modal-foot"><span><Info size={14} /> Accepted pipeline records only</span><button type="button" onClick={closeExpanded}>Close</button></div>
       </ObservatoryGlassCard>
-    </div>}
+    </div>, document.body)}
   </section>;
 }
