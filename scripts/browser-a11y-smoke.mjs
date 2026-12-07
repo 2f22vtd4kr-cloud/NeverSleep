@@ -56,6 +56,12 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-glass-reflection").count(), 0, `${prefix}: sampled Liquid Glass lens must not mount`);
   assert.equal(await page.locator(".globe-depth-blur").count(), 0, `${prefix}: globe blur overlay must not mount`);
   const panel = page.locator(".globe-panel");
+  await page.locator(".globe-land-face").waitFor({ state: "visible" });
+  assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
+  assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
+  assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
+  assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
+  assert.match(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), /48s/, "land illumination must transition slowly");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
@@ -101,7 +107,7 @@ async function captureResponseVariants(page, prefix) {
     assert.equal(styles.filter, "none", `${prefix} ${variant}: arrival response must not run a costly backdrop blur filter`);
     assert.equal(styles.bloomAnimation, "event-arrival-bloom", `${prefix} ${variant}: arrival bloom must run once`);
     assert.equal(styles.rimAnimation, "event-rim-travel", `${prefix} ${variant}: highlight must travel the rounded card rim`);
-    assert.equal(styles.afterAnimation, "event-blue-arrival", `${prefix} ${variant}: the blue-white sweep must accompany the green priority wave`);
+    assert.equal(styles.afterAnimation, "none", `${prefix} ${variant}: green priority arrivals must not also receive the blue sweep`);
     await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
     await page.locator(`#${fixtureId}`).evaluate((node) => node.remove());
   }
@@ -128,7 +134,7 @@ try {
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
   // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
-  const insightButton = desktop.getByRole("button", { name: /Most active event category/ });
+  const insightButton = desktop.locator(".insight-card").first();
   await insightButton.click();
   const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
   await insightDialog.waitFor();
@@ -224,7 +230,7 @@ try {
   await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
   // Touch users can open, inspect and dismiss the Observatory without navigating away.
-  const mobileInsightButton = mobile.getByRole("button", { name: /Most active event category/ });
+  const mobileInsightButton = mobile.locator(".insight-card").first();
   await mobileInsightButton.tap();
   const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
   await mobileInsightDialog.waitFor();
@@ -258,6 +264,9 @@ try {
   assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
     "opening mobile details should focus the event heading");
   await noHorizontalOverflow(mobile, "mobile detail sheet");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).overflowX), "hidden", "event detail must never scroll horizontally");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).clipPath.includes("round")), true, "event detail must clip its glass capture to rounded corners");
+  assert.equal(await detailDialog.locator(".detail-content").evaluate((node) => getComputedStyle(node).overflowY), "auto", "event detail content must scroll vertically inside the fixed window");
   const detailClose = mobile.locator(".close-detail");
   await detailClose.focus();
   await mobile.keyboard.press("Shift+Tab");
@@ -279,9 +288,15 @@ try {
   await lab.getByRole("button", { name: "Simulate blue event" }).click();
   await lab.locator(".event-row.is-new:not(.is-emerald)").first().waitFor();
   await lab.locator(".map-marker.marker-arrival-blue").first().waitFor({ state: "attached" });
+  const blueSweep = await lab.locator(".event-row.is-new:not(.is-emerald)").first().evaluate((node) => getComputedStyle(node, "::after").animationName);
+  assert.equal(blueSweep, "event-blue-arrival", "standard events must receive only the blue-white sweep");
   await lab.getByRole("button", { name: "Simulate green event" }).click();
   await lab.locator(".event-row.is-emerald.is-new").first().waitFor();
   await lab.locator(".map-marker.marker-arrival-green").first().waitFor({ state: "attached" });
+  const greenRow = lab.locator(".event-row.is-emerald.is-new").first();
+  const greenSweeps = await greenRow.evaluate((node) => ({ green: getComputedStyle(node, "::before").animationName, blue: getComputedStyle(node, "::after").animationName }));
+  assert.equal(greenSweeps.green, "event-green-arrival", "priority events must receive the green sweep");
+  assert.equal(greenSweeps.blue, "none", "priority events must not receive a blue sweep");
   await audit(lab, "developer event animation lab");
   await lab.screenshot({ path: "artifacts/desktop-event-animation-lab.png", fullPage: false });
   await labContext.close();

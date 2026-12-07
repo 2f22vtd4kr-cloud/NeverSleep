@@ -60,7 +60,6 @@ function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "
 export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
-  const [solarPhase, setSolarPhase] = useState<SolarPhase>("day");
   // Server value is `true` so no transition runs before the real preference is known.
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY, true);
   const viewRef = useRef(view);
@@ -74,7 +73,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: DEFAULT_FRAME.width, height: DEFAULT_FRAME.height });
   const demoEvents = demoMode;
-  const frame = useMemo(() => composeFrame(size.width, size.height), [size]);
+  const frame = useMemo(() => composeFrame(size.width, size.height, size.width < 760 ? size.height / 0.8 : size.height), [size]);
 
   // The renderer draws in CSS pixels at the canvas's measured size.
   useEffect(() => {
@@ -149,7 +148,6 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     if (!onSolarPhaseChange) return;
     const update = () => {
       const phase = solarPhaseForView(new Date(), viewRef.current);
-      setSolarPhase((current) => current === phase ? current : phase);
       onSolarPhaseChange(phase);
     };
     update();
@@ -163,9 +161,8 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     solarDebounce.current = window.setTimeout(() => {
       solarDebounce.current = null;
       const phase = solarPhaseForView(new Date(), viewRef.current);
-      setSolarPhase((current) => current === phase ? current : phase);
       onSolarPhaseChange(phase);
-    }, 420);
+    }, 1100);
     return () => { if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current); };
   }, [view.latitude, view.longitude, onSolarPhaseChange]);
 
@@ -177,7 +174,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
         <GlobeRenderer events={events} demoMode={demoMode} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
-          routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} solarPhase={solarPhase} />
+          routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} />
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No {demoEvents ? "demo events" : "accepted events"} match the current search or filter.</p>}
       <p id="globe-help" className="globe-instruction">Drag to rotate · click a marker to inspect</p>

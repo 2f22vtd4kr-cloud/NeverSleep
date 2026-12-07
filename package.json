@@ -12,7 +12,6 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\"",
-    "generate:land-mask": "node scripts/generate-land-mask.mjs",
     "db:migrate": "node --env-file-if-exists=.env.development.local scripts/migrate.mjs"
   },
   "dependencies": {

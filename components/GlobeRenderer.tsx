@@ -6,11 +6,10 @@ import { formatCategory } from "@/lib/event-format";
 import {
   ROTATION_STEP, ZOOM_STEP, clusterItems, dragDegreesPerPixel, frameCenter, globeRadius, rotateView, zoomView, type GlobeFrame, type GlobeView,
 } from "@/lib/globe-geometry";
-import { DotGlobeCanvas } from "./DotGlobeCanvas";
+import { GlobeLandSurface } from "./GlobeLandSurface";
 import { GlobeMarker } from "./GlobeMarker";
 import { GlobeRoutes } from "./GlobeRoutes";
 import { isEmeraldEvent } from "@/lib/event-signals";
-import type { SolarPhase } from "@/lib/solar-time";
 
 export interface GlobeRendererProps {
   events: ActivityEvent[];
@@ -29,15 +28,14 @@ export interface GlobeRendererProps {
   /** False under reduced motion. */
   animate: boolean;
   newEventIds?: string[];
-  solarPhase?: SolarPhase;
 }
 
 /**
- * Orthographic dot globe. A 2D canvas draws the land and ocean dots; an SVG layer of the same size carries the
+ * Orthographic globe. A single SVG path draws continuous land silhouettes; an SVG layer of the same size carries the
  * capital routes, category markers and screen-space clusters, and owns pointer and keyboard input.
  * Renders only; view state is owned by `GlobePanel`. Loaded lazily so the land mask stays out of the main bundle.
  */
-export default function GlobeRenderer({ events, demoMode = true, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [], solarPhase = "day" }: GlobeRendererProps) {
+export default function GlobeRenderer({ events, demoMode = true, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [] }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
   useEffect(() => { setArrivingIds(new Set(newEventIds)); }, [newEventIds]);
@@ -110,7 +108,7 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
 
   return <div className="globe-scene">
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
-    <DotGlobeCanvas view={view} frame={frame} solarPhase={solarPhase} />
+    <GlobeLandSurface view={view} frame={frame} />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
     aria-label={`Globe of ${demoEvents ? "illustrative demo" : "accepted pipeline"} events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers.`} aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>

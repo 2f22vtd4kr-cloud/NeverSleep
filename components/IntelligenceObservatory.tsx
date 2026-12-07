@@ -127,7 +127,7 @@ export function IntelligenceObservatory() {
     </div>
     {data && <ActivityPulseChart stats={data} />}
     <div className="observatory-grid">
-      {widgets.map((widget, index) => <motion.article
+      {widgets.map((widget) => <motion.article
         key={widget.id}
         layout
         role="button"
@@ -141,8 +141,6 @@ export function IntelligenceObservatory() {
         whileTap={reduceMotion ? undefined : { scale: 0.985 }}
         transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
       >
-        <div className="insight-card-top"><span className="insight-eyebrow">{widget.eyebrow}</span><span className="insight-index">0{index + 1}</span></div>
-        <h3>{widget.title}</h3>
         <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
         <p className="insight-note">{isLoading ? "Checking the accepted event stream…" : error ? data ? "Refresh failed · showing last available data" : "Could not load live intelligence data" : widget.note}</p>
       </motion.article>)}
@@ -158,7 +156,7 @@ export function IntelligenceObservatory() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
           transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.8 }}>
-          <div className="insight-modal-top"><span>{selected.eyebrow}</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
+          <div className="insight-modal-top"><span>Signal detail</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
           <h3 id="insight-modal-title">{selected.title}</h3>
           <div className="insight-modal-value">{selected.value}</div>
           <p style={{ color: "#3d4246", transition: "none" }}>{selected.detail}</p>
