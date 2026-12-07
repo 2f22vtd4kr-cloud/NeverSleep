@@ -116,6 +116,7 @@ export function toActivityEvent(event: CanonicalEvent, now: number): AdapterResu
     ok: true,
     event: {
       id: event.id,
+      isDemo: false,
       category,
       title: event.title,
       company: primary.name,
