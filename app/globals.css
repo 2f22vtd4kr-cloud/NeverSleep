@@ -1281,3 +1281,120 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .app-shell[data-time-mode="night"] .stage-heading p {color:var(--ink-soft) !important;}
   .app-shell[data-time-mode="night"] .stage-note {background:var(--surface-strong) !important;color:var(--ink-soft) !important;border-color:var(--line-strong) !important;}
 }
+
+
+/* Phase-transition contract:
+   keep the ambient sky and optical globe on the slow reference crossfade,
+   but never interpolate foreground and surface colours independently for 32s.
+   Text and its glass surface switch as one readable pair. */
+.app-shell,
+.globe-panel,
+.feed-panel,
+.stage-heading,
+.insight-card,
+.insight-modal,
+.globe-toolbar .icon-control,
+.key-control,
+.map-key,
+.event-row,
+.activity-pulse,
+.stage-note {
+  transition-property: border-color, box-shadow, transform, opacity !important;
+  transition-duration: 240ms, 320ms, 220ms, 220ms !important;
+  transition-timing-function: ease, ease, cubic-bezier(.22,1,.36,1), ease !important;
+}
+.app-shell {
+  background: var(--bg);
+  color: var(--ink);
+}
+.app-shell .stage-heading h1,
+.app-shell .feed-heading h2,
+.app-shell .detail-heading h2,
+.app-shell .event-company,
+.app-shell .event-amount,
+.app-shell .insight-value,
+.app-shell .insight-modal h3 {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+.app-shell .stage-heading p,
+.app-shell .stage-note,
+.app-shell .event-card-meta,
+.app-shell .event-ticker,
+.app-shell .event-card-time,
+.app-shell .insight-card h3,
+.app-shell .insight-note,
+.app-shell .activity-pulse-head p,
+.app-shell .activity-pulse-detail,
+.app-shell .activity-pulse-legend {
+  color: var(--ink-soft);
+  -webkit-text-fill-color: var(--ink-soft);
+}
+.app-shell .insight-open,
+.app-shell .insight-source,
+.app-shell .insight-event a {
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+.app-shell .stage-heading h1 {
+  background: none;
+  -webkit-background-clip: border-box;
+  text-shadow: none;
+}
+.app-shell .event-row {
+  background: var(--event-card);
+  color: var(--ink);
+}
+.app-shell .insight-card {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+.app-shell[data-time-mode="night"] .stage-heading {
+  background: var(--surface-strong);
+  border-color: var(--line-strong);
+}
+.app-shell[data-time-mode="night"] .stage-heading h1 {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+.app-shell[data-time-mode="night"] .stage-heading p,
+.app-shell[data-time-mode="night"] .stage-note {
+  color: var(--ink-soft);
+  -webkit-text-fill-color: var(--ink-soft);
+}
+.app-shell[data-time-mode="night"] .event-row,
+.app-shell[data-time-mode="night"] .event-row.is-emerald,
+.app-shell[data-time-mode="night"] .event-row.is-ai-product {
+  background: var(--event-card);
+  color: var(--ink);
+}
+.app-shell[data-time-mode="night"] .event-company,
+.app-shell[data-time-mode="night"] .event-amount,
+.app-shell[data-time-mode="night"] .insight-value {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+.app-shell[data-time-mode="night"] .event-card-meta,
+.app-shell[data-time-mode="night"] .event-ticker,
+.app-shell[data-time-mode="night"] .event-card-time,
+.app-shell[data-time-mode="night"] .insight-card h3,
+.app-shell[data-time-mode="night"] .insight-note {
+  color: var(--ink-soft);
+  -webkit-text-fill-color: var(--ink-soft);
+}
+.app-shell[data-time-mode="night"] .insight-card,
+.app-shell[data-time-mode="night"] .insight-card-featured {
+  background: var(--surface);
+  background-image: none;
+  border-color: var(--line-strong);
+}
+.app-shell[data-time-mode="night"] .insight-card .insight-open {
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell,.globe-panel,.feed-panel,.stage-heading,.insight-card,.insight-modal,
+  .globe-toolbar .icon-control,.key-control,.map-key,.event-row,.activity-pulse,.stage-note {
+    transition: none !important;
+  }
+}
