@@ -65,6 +65,9 @@ async function captureVisualVariants(page, prefix) {
   await page.locator(".globe-glass-reflection").waitFor();
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    // The app's React effect requests this after real solarPhase changes; the test
+    // forces the data attribute directly, so explicitly request the same one-shot resample.
+    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
     const expectedGlassTone = phase === "night" ? "dark" : "light";
     await page.waitForFunction((tone) => {
       const controls = [...document.querySelectorAll(".feed-tools .filter-toggle[data-glass-host], .globe-toolbar .glass-control[data-glass-host]")]
@@ -76,8 +79,12 @@ async function captureVisualVariants(page, prefix) {
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }
+  const lensClip = await page.locator(".globe-glass-reflection").evaluate((node) => getComputedStyle(node).overflow);
+  assert.equal(lensClip, "hidden", `${prefix}: sampled canvas must be clipped to the circular globe surface`);
   for (const variant of ["soft", "deep"]) {
     await page.locator(".globe-glass-reflection").evaluate((node, value) => node.setAttribute("data-glass-variant", value), variant);
+    await page.locator(".globe-glass-reflection").evaluate((node) => node.dispatchEvent(new Event("glass-measure")));
+    await page.waitForTimeout(70);
     await page.screenshot({ path: `artifacts/${prefix}-globe-${variant}.png`, fullPage: false });
   }
   await page.locator(".globe-glass-reflection").evaluate((node) => node.setAttribute("data-glass-variant", "deep"));
