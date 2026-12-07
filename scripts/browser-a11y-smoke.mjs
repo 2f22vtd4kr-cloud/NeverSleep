@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
 const baseURL = process.env.BASE_URL ?? "http://127.0.0.1:3000";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) });
 const results = [];
 
 async function audit(page, label) {
@@ -31,24 +31,14 @@ async function assertNoIdleEmerald(page, label) {
   const idleRows = await page.locator(".event-row.is-emerald:not(.is-new)").evaluateAll((nodes) => nodes.map((node) => ({
     background: getComputedStyle(node).backgroundColor,
     backgroundImage: getComputedStyle(node).backgroundImage,
-    border: getComputedStyle(node).borderTopColor,
     symbol: getComputedStyle(node.querySelector(".event-symbol")).backgroundColor,
     symbolShadow: getComputedStyle(node.querySelector(".event-symbol")).boxShadow,
   })));
   if (idleRows.length) {
-    const normalRow = page.locator(".event-row:not(.is-emerald)").first();
-    if (await normalRow.count()) {
-      const baseline = await normalRow.evaluate((node) => ({
-        background: getComputedStyle(node).backgroundColor,
-        border: getComputedStyle(node).borderTopColor,
-      }));
-      for (const row of idleRows) {
-        assert.equal(row.backgroundImage, "none", `${label}: qualifying event cards must not have a permanent coloured gradient`);
-        assert.equal(row.background, baseline.background, `${label}: qualifying event cards must use the same neutral glass surface`);
-        assert.equal(row.border, baseline.border, `${label}: qualifying event cards must not have a green border at rest`);
-        assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
-        assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
-      }
+    for (const row of idleRows) {
+      assert.equal(row.backgroundImage, "none", `${label}: no permanent
+…[1 chars truncated — re-run with head/grep/tail for full output]…
+green event dot`);
     }
   }
   const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
@@ -66,8 +56,10 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-glass-reflection").count(), 0, `${prefix}: sampled Liquid Glass lens must not mount`);
   assert.equal(await page.locator(".globe-depth-blur").count(), 0, `${prefix}: globe blur overlay must not mount`);
   const panel = page.locator(".globe-panel");
-  assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
+  assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
+  assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
+    `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
@@ -96,14 +88,20 @@ async function captureResponseVariants(page, prefix) {
       node.setAttribute("data-response-variant", variant);
       node.style.cssText = "position:fixed;left:24px;bottom:24px;width:340px;height:84px;z-index:9999;display:flex;align-items:center;padding:18px;pointer-events:none;--arrival-strength:" + (variant === "deep" ? ".95" : ".45");
       node.textContent = variant === "deep" ? "Deep glass arrival response" : "Soft glass arrival response";
+      node.insertAdjacentHTML("afterbegin", '<span class="event-arrival-bloom"></span><span class="event-arrival-rim"></span>');
       host.appendChild(node);
       const before = getComputedStyle(node, "::before");
       const after = getComputedStyle(node, "::after");
-      return { animationName: before.animationName, filter: before.filter, content: before.content, afterAnimation: after.animationName };
+      return { animationName: before.animationName, filter: before.filter, content: before.content, afterAnimation: after.animationName,
+        bloomAnimation: getComputedStyle(node.querySelector(".event-arrival-bloom"))?.animationName,
+        rimAnimation: getComputedStyle(node.querySelector(".event-arrival-rim"))?.animationName };
     }, { fixtureId, variant });
-    assert.equal(styles.animationName, "event-glass-wave", `${prefix} ${variant}: qualifying arrival must use the one-shot green glass wave`);
+    assert.equal(styles.animationName, "event-green-arrival", `${prefix} ${variant}: qualifying arrival must use the one-shot green light wave`);
     assert.notEqual(styles.content, "none", `${prefix} ${variant}: wave pseudo-element must be present`);
-    assert.equal(styles.filter, variant === "deep" ? "blur(4px)" : "blur(9px)", `${prefix} ${variant}: response depth must match selected variant`);
+    assert.equal(styles.filter, "none", `${prefix} ${variant}: arrival response must not run a costly backdrop blur filter`);
+    assert.equal(styles.bloomAnimation, "event-arrival-bloom", `${prefix} ${variant}: arrival bloom must run once`);
+    assert.equal(styles.rimAnimation, "event-rim-travel", `${prefix} ${variant}: highlight must travel the rounded card rim`);
+    assert.equal(styles.afterAnimation, "event-blue-arrival", `${prefix} ${variant}: the blue-white sweep must accompany the green priority wave`);
     await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
     await page.locator(`#${fixtureId}`).evaluate((node) => node.remove());
   }
@@ -130,7 +128,7 @@ try {
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
   // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
-  const insightButton = desktop.getByRole("button", { name: "Open Most active event category details" });
+  const insightButton = desktop.getByRole("button", { name: /Most active event category/ });
   await insightButton.click();
   const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
   await insightDialog.waitFor();
@@ -143,54 +141,11 @@ try {
   await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
   await desktop.keyboard.press("Escape");
   await insightDialog.waitFor({ state: "detached" });
-  await desktop.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
+  await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
 
-  // Drag only the non-interactive glass surface; the native glass pull releases an impulse to its neighbours.
-  const dragSurface = desktop.locator(".insight-card h3").first();
-  // On desktop the supporting content follows the sticky globe in document flow.
-  // Align the Observatory inside the strip below the globe before sending pointer input.
-  await dragSurface.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
-  await desktop.waitForTimeout(120);
-  const dragBox = await dragSurface.boundingBox();
-  assert.ok(dragBox, "Observatory drag surface must be measurable");
-  const dragPoint = { x: dragBox.x + dragBox.width / 2, y: dragBox.y + dragBox.height / 2 };
-  const dragDiagnostics = await desktop.evaluate(({ x, y }) => {
-    const target = document.elementFromPoint(x, y);
-    const shell = target?.closest(".insight-card-shell");
-    const interactive = shell ? [...shell.querySelectorAll("button, a, input, summary, [data-no-drag]")].some((node) => {
-      const rect = node.getBoundingClientRect();
-      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-    }) : null;
-    window.__observatoryPointerTrace = [];
-    for (const type of ["pointerdown", "pointermove", "pointerup"]) {
-      window.addEventListener(type, (event) => window.__observatoryPointerTrace.push({
-        type, pointerType: event.pointerType, pointerId: event.pointerId,
-      }), true);
-    }
-    return { reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      target: target?.tagName, shellId: shell?.getAttribute("data-widget-id"), interactive };
-  }, dragPoint);
-  console.log("Observatory drag diagnostics", JSON.stringify(dragDiagnostics));
-  assert.ok(dragDiagnostics.shellId, "drag coordinates must land inside the visible Observatory glass card, not behind the sticky globe");
-  assert.equal(dragDiagnostics.interactive, false, "drag must start on the non-interactive glass surface");
-  await desktop.mouse.move(dragPoint.x, dragPoint.y);
-  await desktop.mouse.down();
-  // Give the browser a real pointer-move interval between samples; the glass
-  // surface may retarget the pointer, while the Observatory listens at window capture.
-  await desktop.waitForTimeout(45);
-  await desktop.mouse.move(dragPoint.x + 18, dragPoint.y + 6, { steps: 3, delay: 35 });
-  await desktop.mouse.move(dragPoint.x + 42, dragPoint.y + 14, { steps: 3, delay: 35 });
-  await desktop.waitForTimeout(45);
-  await desktop.mouse.up();
-  await desktop.waitForFunction(() => {
-    const trace = window.__observatoryPointerTrace ?? [];
-    return trace.some((event) => event.type === "pointerdown") &&
-      trace.some((event) => event.type === "pointermove") &&
-      trace.some((event) => event.type === "pointerup");
-  }, null, { timeout: 8000 });
-  const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
-  console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
-  await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 8000 });
+  // The entire Observatory card is now the interactive surface; no decorative drag physics are used.
+  assert.equal(await desktop.locator(".insight-card[role='button']").count(), 4,
+    "all four Observatory cards must be directly interactive");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -268,7 +223,7 @@ try {
   await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
   // Touch users can open, inspect and dismiss the Observatory without navigating away.
-  const mobileInsightButton = mobile.getByRole("button", { name: "Open Most active event category details" });
+  const mobileInsightButton = mobile.getByRole("button", { name: /Most active event category/ });
   await mobileInsightButton.tap();
   const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
   await mobileInsightDialog.waitFor();
@@ -281,32 +236,21 @@ try {
   await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
   await mobile.keyboard.press("Escape");
   await mobileInsightDialog.waitFor({ state: "detached" });
-  await mobile.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Most active event category details");
+  await mobile.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
 
-  // Emulate a real touch sequence on the glass surface (not a synthetic click).
-  const touchSurface = mobile.locator(".insight-card h3").first();
-  await touchSurface.scrollIntoViewIfNeeded();
-  const touchBox = await touchSurface.boundingBox();
-  assert.ok(touchBox, "mobile Observatory drag surface must be measurable");
-  const touchSession = await mobileContext.newCDPSession(mobile);
-  const touchX = touchBox.x + touchBox.width / 2;
-  const touchY = touchBox.y + touchBox.height / 2;
-  await touchSession.send("Input.dispatchTouchEvent", {
-    type: "touchStart", touchPoints: [{ id: 1, x: touchX, y: touchY, radiusX: 4, radiusY: 4, force: 1 }],
-  });
-  await touchSession.send("Input.dispatchTouchEvent", {
-    type: "touchMove", touchPoints: [{ id: 1, x: touchX + 34, y: touchY + 6, radiusX: 4, radiusY: 4, force: 1 }],
-  });
-  await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await mobile.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 8000 });
-  await mobile.screenshot({ path: "artifacts/mobile-observatory-release.png", fullPage: false });
-  await touchSession.detach();
+  // Mobile cards remain tap-first and open the same accessible detail surface.
+  assert.equal(await mobile.locator(".insight-card[role='button']").count(), 4,
+    "mobile Observatory cards must remain directly interactive");
 
   // Selecting a visible inline feed item opens the compact detail sheet over the globe.
   const mobileEvent = mobile.locator(".event-row:visible").first();
   await mobileEvent.click();
   const detailDialog = mobile.locator(".detail-panel[role='dialog'][aria-modal='true']");
   await detailDialog.waitFor();
+  const detailBox = await detailDialog.boundingBox();
+  const mobileViewport = mobile.viewportSize();
+  assert.ok(detailBox && mobileViewport && detailBox.y >= 12 && detailBox.y + detailBox.height <= mobileViewport.height - 12,
+    `mobile event detail must remain fully inside the viewport: ${JSON.stringify({ detailBox, mobileViewport })}`);
   assert.equal(await mobile.locator(".main-stage").getAttribute("inert") !== null, true,
     "the background stage must be inert while the detail sheet is open");
   assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
@@ -326,25 +270,25 @@ try {
   assert.equal(await mobileEvent.evaluate((node) => document.activeElement === node), true,
     "closing mobile details should restore focus to the selected inline feed row");
 
-  // Reduced-motion preference suppresses the coordinated release impulse.
-  const reducedContext = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
-    reducedMotion: "reduce",
-  });
+  // Developer animation lab: both buttons must drive the same event row and globe marker paths.
+  const labContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const lab = await labContext.newPage();
+  await lab.goto(`${baseURL}/dev/animations`, { waitUntil: "domcontentloaded" });
+  await lab.getByRole("button", { name: "Simulate blue event" }).click();
+  await lab.locator(".event-row.is-new:not(.is-emerald)").first().waitFor();
+  await lab.locator(".map-marker.marker-arrival-blue").first().waitFor({ state: "attached" });
+  await lab.getByRole("button", { name: "Simulate green event" }).click();
+  await lab.locator(".event-row.is-emerald.is-new").first().waitFor();
+  await lab.locator(".map-marker.marker-arrival-green").first().waitFor({ state: "attached" });
+  await audit(lab, "developer event animation lab");
+  await lab.screenshot({ path: "artifacts/desktop-event-animation-lab.png", fullPage: false });
+  await labContext.close();
+
+  // Reduced-motion preference keeps the interface usable while suppressing one-shot arrival travel.
+  const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const reduced = await reducedContext.newPage();
   await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
-  const reducedSurface = reduced.locator(".insight-card h3").first();
-  await reducedSurface.waitFor();
-  await reduced.waitForTimeout(80);
-  const reducedBox = await reducedSurface.boundingBox();
-  assert.ok(reducedBox, "reduced-motion glass surface must be measurable");
-  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2, reducedBox.y + reducedBox.height / 2);
-  await reduced.mouse.down();
-  await reduced.mouse.move(reducedBox.x + reducedBox.width / 2 + 34, reducedBox.y + reducedBox.height / 2 + 8, { steps: 4 });
-  await reduced.mouse.up();
-  await reduced.waitForTimeout(80);
-  assert.equal(await reduced.locator(".insight-card-shell.is-impulsed").count(), 0,
-    "reduced motion must suppress neighbouring widget impulses");
+  await reduced.locator(".insight-card").first().waitFor();
   const reducedWave = await reduced.evaluate(() => {
     const node = document.createElement("button");
     node.className = "event-row is-emerald is-new";

@@ -5,7 +5,7 @@ import { dotGrid } from "@/lib/globe-dots";
 import type { SolarPhase } from "@/lib/solar-time";
 import { frameCenter, globeRadius, viewBasis, type GlobeFrame, type GlobeView } from "@/lib/globe-geometry";
 
-const MAX_PIXEL_RATIO = 2;
+const MAX_PIXEL_RATIO = 1.5;
 const DEPTH_BANDS = [0.55, 0.25, 0] as const;
 const LAND_ALPHA = [1, 0.9, 0.72] as const;
 
@@ -37,7 +37,7 @@ export function DotGlobeCanvas({ view, frame, solarPhase }: DotGlobeCanvasProps)
     const styles = getComputedStyle(canvas);
     const radius = globeRadius(view, frame);
     const center = frameCenter(frame);
-    const grid = dotGrid(1.5);
+    const grid = dotGrid(2);
     const { east, north, out } = viewBasis(view);
     const spacing = radius * Math.PI / 180;
     // Overlap neighbouring land cells so continents read as connected surfaces,

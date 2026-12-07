@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
-import { ChevronDown, Menu, Pause, Play } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
@@ -60,7 +60,6 @@ function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "
 export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
-  const [routesPaused, setRoutesPaused] = useState(false);
   const [solarPhase, setSolarPhase] = useState<SolarPhase>("day");
   // Server value is `true` so no transition runs before the real preference is known.
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY, true);
@@ -69,6 +68,9 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   const eventsRef = useRef(events);
   eventsRef.current = events;
   const animationFrame = useRef<number | null>(null);
+  const viewFrame = useRef<number | null>(null);
+  const pendingView = useRef<GlobeView | null>(null);
+  const solarDebounce = useRef<number | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: DEFAULT_FRAME.width, height: DEFAULT_FRAME.height });
   const demoEvents = demoMode;
@@ -87,7 +89,11 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     return () => observer.disconnect();
   }, []);
 
-  const cancelTransition = () => { if (animationFrame.current !== null) { cancelAnimationFrame(animationFrame.current); animationFrame.current = null; } };
+  const cancelTransition = () => {
+    if (animationFrame.current !== null) { cancelAnimationFrame(animationFrame.current); animationFrame.current = null; }
+    if (viewFrame.current !== null) { cancelAnimationFrame(viewFrame.current); viewFrame.current = null; }
+    pendingView.current = null;
+  };
   const moveTo = useCallback((target: GlobeView) => {
     cancelTransition();
     const to = normalizeView(target);
@@ -101,8 +107,25 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     };
     animationFrame.current = requestAnimationFrame(step);
   }, [reducedMotion]);
-  /** User-driven view changes interrupt any running transition. */
-  const changeView = useCallback((update: (view: GlobeView) => GlobeView) => { cancelTransition(); setView(update); }, []);
+  /**
+   * Coalesce high-frequency pointer and wheel input into one React update per frame.
+   * All deltas are accumulated against the pending view, so fast gestures lose no distance
+   * while the expensive canvas and marker layers never render once per raw pointer event.
+   */
+  const changeView = useCallback((update: (view: GlobeView) => GlobeView) => {
+    if (animationFrame.current !== null) { cancelAnimationFrame(animationFrame.current); animationFrame.current = null; }
+    pendingView.current = normalizeView(update(pendingView.current ?? viewRef.current));
+    if (viewFrame.current === null) {
+      viewFrame.current = requestAnimationFrame(() => {
+        viewFrame.current = null;
+        const next = pendingView.current;
+        pendingView.current = null;
+        if (!next) return;
+        viewRef.current = next;
+        setView(next);
+      });
+    }
+  }, []);
   const reset = useCallback(() => moveTo(DEFAULT_VIEW), [moveTo]);
   const focusPoint = useCallback((latitude: number, longitude: number, zoomFactor: number) =>
     moveTo({ latitude, longitude, zoom: viewRef.current.zoom * zoomFactor }), [moveTo]);
@@ -112,30 +135,43 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     const event = eventsRef.current.find((item) => item.id === selectedId);
     if (event) moveTo({ latitude: event.latitude, longitude: event.longitude, zoom: viewRef.current.zoom });
   }, [selectedId, moveTo]);
-  useEffect(() => cancelTransition, []);
+  useEffect(() => () => {
+    cancelTransition();
+    if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current);
+  }, []);
 
   const visibleCount = events.filter((event) => isInView(event, view, frame)).length;
-  const routesPlaying = !routesPaused && !reducedMotion;
+  const routesPlaying = !reducedMotion;
 
+  // Time-of-day palette follows the globe centre, but only after the gesture settles.
+  // This prevents rapid rotations from repeatedly recalculating and repainting the whole UI.
   useEffect(() => {
     if (!onSolarPhaseChange) return;
     const update = () => {
-      const phase = solarPhaseForView(new Date(), { latitude: view.latitude, longitude: view.longitude });
-      setSolarPhase(phase);
+      const phase = solarPhaseForView(new Date(), viewRef.current);
+      setSolarPhase((current) => current === phase ? current : phase);
       onSolarPhaseChange(phase);
     };
     update();
     const interval = window.setInterval(update, 60_000);
     return () => window.clearInterval(interval);
+  }, [onSolarPhaseChange]);
+
+  useEffect(() => {
+    if (!onSolarPhaseChange) return;
+    if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current);
+    solarDebounce.current = window.setTimeout(() => {
+      solarDebounce.current = null;
+      const phase = solarPhaseForView(new Date(), viewRef.current);
+      setSolarPhase((current) => current === phase ? current : phase);
+      onSolarPhaseChange(phase);
+    }, 420);
+    return () => { if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current); };
   }, [view.latitude, view.longitude, onSolarPhaseChange]);
 
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-canvas" ref={canvasRef}>
       <div className="globe-toolbar">
-      {/* Nothing replays under reduced motion, so there is nothing to pause. */}
-      {!reducedMotion && <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
-        {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-      </button>}
       <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
       <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </div>
