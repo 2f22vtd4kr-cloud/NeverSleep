@@ -152,7 +152,7 @@ export default function Home() {
     <TopBar feedMode={feedMode} />
     <div className="workspace">
       <section className="main-stage" inert={detailModal} aria-label="Global activity">
-        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+        <GlobePanel events={filteredEvents} demoMode={feedMode === "demo"} selectedId={selected?.id ?? null} onSelect={chooseEvent}
           onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
         <div className="supporting-scroll">
           <StageHeading feedMode={feedMode} />
