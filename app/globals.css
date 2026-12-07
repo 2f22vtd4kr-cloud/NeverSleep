@@ -1490,3 +1490,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .app-shell[data-time-mode="night"] .observatory-status button { background:rgba(22,34,54,.94); border-color:rgba(255,255,255,.28); color:#f4f7ff; }
 .insight-modal-foot > span { color:#4d5865; }
+.insight-modal[data-glass-tone="dark"] p { color:#3d4246 !important; }
+.insight-modal[data-glass-tone="dark"] .insight-modal-foot > span { color:#4d5865 !important; }
