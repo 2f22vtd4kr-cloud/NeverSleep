@@ -59,12 +59,17 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.globe-glass-reflection,.feed-panel,.event-row,.insight-card { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.globe-glass-reflection,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   await page.locator(".globe-glass-reflection").waitFor();
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    const expectedGlassTone = phase === "night" ? "dark" : "light";
+    await page.waitForFunction((tone) => {
+      const controls = [...document.querySelectorAll(".glass-control[data-glass-host]")];
+      return controls.length > 0 && controls.every((node) => node.getAttribute("data-glass-tone") === tone);
+    }, expectedGlassTone, { timeout: 2500 });
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
     await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
     await audit(page, `${prefix} ${phase}`);
