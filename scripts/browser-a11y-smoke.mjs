@@ -188,11 +188,22 @@ try {
   assert.equal(dragDiagnostics.interactive, false, "drag must start on the non-interactive glass surface");
   await desktop.mouse.move(dragPoint.x, dragPoint.y);
   await desktop.mouse.down();
-  await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
+  // Give the browser a real pointer-move interval between samples; the glass
+  // surface may retarget the pointer, while the Observatory listens at window capture.
+  await desktop.waitForTimeout(45);
+  await desktop.mouse.move(dragPoint.x + 18, dragPoint.y + 6, { steps: 3, delay: 35 });
+  await desktop.mouse.move(dragPoint.x + 42, dragPoint.y + 14, { steps: 3, delay: 35 });
+  await desktop.waitForTimeout(45);
   await desktop.mouse.up();
-  await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
+  await desktop.waitForFunction(() => {
+    const trace = window.__observatoryPointerTrace ?? [];
+    return trace.some((event) => event.type === "pointerdown") &&
+      trace.some((event) => event.type === "pointermove") &&
+      trace.some((event) => event.type === "pointerup");
+  }, null, { timeout: 2500 });
   const pointerTrace = await desktop.evaluate(() => window.__observatoryPointerTrace);
   console.log("Observatory pointer trace", JSON.stringify(pointerTrace));
+  await desktop.waitForFunction(() => document.querySelectorAll(".insight-card-shell.is-impulsed").length === 3, null, { timeout: 2500 });
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
