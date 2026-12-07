@@ -11,6 +11,8 @@ export interface CapitalOrigin {
 
 export interface ActivityEvent {
   id: string;
+  /** True for local visual fixtures; false for records adapted from the accepted event store. */
+  isDemo?: boolean;
   category: EventCategory;
   title: string;
   company: string;
