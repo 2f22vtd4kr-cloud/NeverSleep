@@ -34,7 +34,7 @@ This is the current binding visual requirement. The homepage is a globe-first fi
 - The transition should be slow and atmospheric, changing the outer plane, panel tint, text contrast and globe disc together. The visual progression is cool airy blue daylight → warm ivory/amber dawn → lavender/rose dusk → deep indigo night, with long, smooth crossfades. Twilight must linger before the palette enters night; globe illumination must not snap on phase changes or chase pointer movement.
 - Each phase must have readable foreground/muted text and high-opacity glass surfaces. Night is not a low-contrast dark overlay: it uses a distinct indigo palette, bright neutral type and opaque-enough translucent panels.
 - The globe is a deliberately low-cost, flat spatial surface: one quiet solid ocean disc and continuous light-grey continent silhouettes with only a shallow, restrained sidewall. Land and markers stay crisp. Do not use backdrop filters, sampled refraction, blur layers, dot lattices or per-cell drawing.
-- Liquid Glass is reserved for compact controls and windows, not the globe itself. Keep button material consistent and preserve the short colour splash on press. No grain, noise, fabric, etched or frosted texture overlays.
+- Liquid Glass is reserved for compact controls and windows, not the globe itself. Keep every button, including controls mounted inside popup portals, on the same key-button glass material and preserve the short colour splash on press. No grain, noise, fabric, etched or frosted texture overlays.
 - The emerald event wave is separate from ambient solar light and only appears on qualifying new accepted arrivals.
 
 ## Data integrity
