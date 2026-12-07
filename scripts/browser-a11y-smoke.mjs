@@ -160,6 +160,10 @@ try {
 
   // Drag only the non-interactive glass surface; the native glass pull releases an impulse to its neighbours.
   const dragSurface = desktop.locator(".insight-card h3").first();
+  // On desktop the supporting content follows the sticky globe in document flow.
+  // Align the Observatory inside the strip below the globe before sending pointer input.
+  await dragSurface.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
   const dragBox = await dragSurface.boundingBox();
   assert.ok(dragBox, "Observatory drag surface must be measurable");
   const dragPoint = { x: dragBox.x + dragBox.width / 2, y: dragBox.y + dragBox.height / 2 };
@@ -180,6 +184,8 @@ try {
       target: target?.tagName, shellId: shell?.getAttribute("data-widget-id"), interactive };
   }, dragPoint);
   console.log("Observatory drag diagnostics", JSON.stringify(dragDiagnostics));
+  assert.ok(dragDiagnostics.shellId, "drag coordinates must land inside the visible Observatory glass card, not behind the sticky globe");
+  assert.equal(dragDiagnostics.interactive, false, "drag must start on the non-interactive glass surface");
   await desktop.mouse.move(dragPoint.x, dragPoint.y);
   await desktop.mouse.down();
   await desktop.mouse.move(dragPoint.x + 36, dragPoint.y + 12, { steps: 5 });
