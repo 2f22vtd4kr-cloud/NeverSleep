@@ -1,9 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { ChevronDown, Menu, Pause, Play } from "lucide-react";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
@@ -52,19 +51,6 @@ function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "
       </button>
     </li>)}</ul>
   </div>;
-}
-
-function trackGlassReflection(event: ReactPointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) return;
-  event.currentTarget.style.setProperty("--glass-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
-  event.currentTarget.style.setProperty("--glass-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
-}
-
-function resetGlassReflection(event: ReactPointerEvent<HTMLElement>) {
-  event.currentTarget.style.removeProperty("--glass-x");
-  event.currentTarget.style.removeProperty("--glass-y");
 }
 
 /**
@@ -143,21 +129,15 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     return () => window.clearInterval(interval);
   }, [view.latitude, view.longitude, onSolarPhaseChange]);
 
-  return <section className="globe-panel" aria-label="Global activity map" onPointerMove={trackGlassReflection} onPointerLeave={resetGlassReflection}>
+  return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-canvas" ref={canvasRef}>
       <div className="globe-toolbar">
       {/* Nothing replays under reduced motion, so there is nothing to pause. */}
-      {!reducedMotion && <GlassButton asChild size="md" tint={0.34} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
-        <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
-          {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-        </button>
-      </GlassButton>}
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
-        <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
-      </GlassButton>
-      <GlassButton asChild size="md" material="clear" tint={0.42} className="glass-control" backdrop=".globe-canvas" live except=".globe-toolbar, .map-key">
-        <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
-      </GlassButton>
+      {!reducedMotion && <button className="icon-control" onClick={() => setRoutesPaused((paused) => !paused)} aria-label={routesPaused ? "Play route replay" : "Pause route replay"}>
+        {routesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+      </button>}
+      <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
+      <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
         <GlobeRenderer events={events} demoMode={demoMode} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
