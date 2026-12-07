@@ -22,6 +22,7 @@ const FOCUS_DURATION_MS = 450;
 
 interface GlobePanelProps {
   events: ActivityEvent[];
+  demoMode?: boolean;
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
   onOpenFeed: () => void;
@@ -70,7 +71,7 @@ function resetGlassReflection(event: ReactPointerEvent<HTMLElement>) {
  * Globe interaction boundary. Owns view state (centre, zoom, key disclosure, route replay); event selection is owned by the caller.
  * The renderer is lazy-loaded and isolated behind an error boundary.
  */
-export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
+export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
   const [routesPaused, setRoutesPaused] = useState(false);
@@ -84,6 +85,7 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
   const animationFrame = useRef<number | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: DEFAULT_FRAME.width, height: DEFAULT_FRAME.height });
+  const demoEvents = demoMode;
   const frame = useMemo(() => composeFrame(size.width, size.height), [size]);
 
   // The renderer draws in CSS pixels at the canvas's measured size.
@@ -158,16 +160,16 @@ export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen,
       </GlassButton>
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
-        <GlobeRenderer events={events} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
+        <GlobeRenderer events={events} demoMode={demoMode} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
           routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} solarPhase={solarPhase} />
       </RendererBoundary>
-      {events.length === 0 && <p className="globe-empty" role="status">No demo events match the current search or filter.</p>}
+      {events.length === 0 && <p className="globe-empty" role="status">No {demoEvents ? "demo events" : "accepted events"} match the current search or filter.</p>}
       <p id="globe-help" className="globe-instruction">Drag to rotate · click a marker to inspect</p>
-      <MapKey visible={showKey} />
+      <MapKey visible={showKey} demo={demoEvents} />
     </div>
     <div className="globe-footer">
-      <span>{visibleCount} of {events.length} demo events in view</span>
-      <span>Zoom {view.zoom.toFixed(1)}× · fixture coordinates</span>
+      <span>{visibleCount} of {events.length} {demoEvents ? "demo events" : "accepted events"} in view</span>
+      <span>Zoom {view.zoom.toFixed(1)}× · {demoEvents ? "fixture" : "reported"} coordinates</span>
     </div>
   </section>;
 }

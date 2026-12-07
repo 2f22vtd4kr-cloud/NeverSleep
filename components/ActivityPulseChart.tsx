@@ -37,7 +37,8 @@ export function ActivityPulseChart({ stats }: { stats: IntelligenceStats }) {
             const height = Math.max(0, row.total / max * 112);
             return <g key={row.hour} className={`pulse-column ${active === index ? "is-active" : ""}`} tabIndex={0} role="button"
               aria-label={`${new Date(row.hour).toLocaleTimeString([], {hour:"2-digit"})}: ${row.total} accepted events`}
-              onPointerEnter={() => setActive(index)} onFocus={() => setActive(index)} onClick={() => setActive(index)}>
+              onPointerEnter={() => setActive(index)} onFocus={() => setActive(index)} onClick={() => setActive(index)}
+              onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActive(index); } }}>
               <rect className="pulse-hit" x={x-5} y="8" width="24" height="140" rx="5" />
               {SERIES.map(([key, name, color]) => {
                 const count = row.categories[key] ?? 0;
