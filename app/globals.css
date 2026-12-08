@@ -1807,3 +1807,7 @@ body:has(.app-shell[data-time-mode="night"]) .brand-home-wordmark { filter: inve
 body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
   filter: brightness(0) invert(1) !important;
 }
+
+.app-shell[data-time-mode="night"] .brand-home-wordmark {
+  filter: brightness(0) invert(1) !important;
+}
