@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { IntelligenceStats, InsightEvent } from "@/lib/intelligence-stats";
 
 type LoadState = "loading" | "ready" | "unavailable";
@@ -28,7 +28,7 @@ function EventAttribution({ event }: { event: InsightEvent }) {
   </div>;
 }
 
-function EmptyValue({ children }: { children: React.ReactNode }) {
+function EmptyValue({ children }: { children: ReactNode }) {
   return <div className="insight-value insight-value-empty">{children}</div>;
 }
 
@@ -102,7 +102,7 @@ export function IntelligenceObservatory() {
           <EmptyValue>Not yet verified</EmptyValue>
           <h3>No sourced age claims collected</h3>
           <p className="insight-card-description">
-            We only publish an age when a permitted source explicitly states it and the person's financial role is documented.
+            {stats?.youngestPersonAge.explanation ?? "We only publish an age when a permitted source explicitly states it and the person’s financial role is documented."}
           </p>
         </div>
       </article>
