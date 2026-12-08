@@ -196,6 +196,8 @@ try {
       surfaceToken: shellStyle.getPropertyValue("--surface").trim(),
       mutedToken: shellStyle.getPropertyValue("--muted").trim(),
       cardBackground: card ? getComputedStyle(card).backgroundColor : null,
+      cardTransitionProperty: card ? getComputedStyle(card).transitionProperty : null,
+      cardTransitionDuration: card ? getComputedStyle(card).transitionDuration : null,
       descriptionColor: description ? getComputedStyle(description).color : null,
     };
   });
