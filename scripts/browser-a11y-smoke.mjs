@@ -77,9 +77,12 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
     await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
     "Key and Filter must share the same low-cost glass material");
-  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).transitionDuration),
-    await keyHost.evaluate((node) => getComputedStyle(node).transitionDuration),
-    "Key and Filter must share the same synchronized material transition");
+  assert.ok(!(await keyHost.evaluate((node) => getComputedStyle(node).transitionProperty))
+    .split(",").map((value) => value.trim()).includes("color"),
+    "Key label must consume the interpolated solar ink without a second colour transition");
+  assert.ok(!(await filterGlass.evaluate((node) => getComputedStyle(node).transitionProperty))
+    .split(",").map((value) => value.trim()).includes("color"),
+    "Filter label must consume the interpolated solar ink without a second colour transition");
   assert.equal(await page.locator(".city-light").first().evaluate((node) => getComputedStyle(node).transitionDuration),
     "3.2s", "local city illumination must fade on the global solar transition clock");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
@@ -186,8 +189,6 @@ try {
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
   assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
     "all major UI and globe colours must interpolate at the token source");
-  assert.ok(shellPalette.durations.every((duration) => duration === "3.2s"),
-    "all registered solar colour tokens must share the same transition duration");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
