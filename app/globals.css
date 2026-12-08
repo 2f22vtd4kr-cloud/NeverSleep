@@ -1940,6 +1940,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   }
   .main-stage > .supporting-scroll {
     display: flex !important;
+    overflow-x: hidden !important;
     flex: 0 0 auto !important;
     flex-direction: column !important;
     min-height: 0 !important;
