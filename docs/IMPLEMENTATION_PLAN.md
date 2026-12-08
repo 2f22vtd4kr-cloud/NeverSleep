@@ -688,7 +688,7 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Replaced the four hard-coded Observatory sample charts/values with the four source-grounded 24-hour metrics from `/api/intelligence-stats`. Removed the illustrative-data note. The youngest-money-maker card stays explicitly unavailable until the data model can retain an attributable public age claim; no age is guessed.
 - Replaced Filter's separate sampled Liquid Glass button with the same native Glisse glass Button implementation used by Key. Both controls now share one CSS glass material and avoid an extra WebGL/DOM backdrop-capture instance.
 - Added a 60-second alternating eye/wordmark animation, with approximately 30 seconds per mark and a short eased hand-off; reduced-motion users retain the static eye.
-- Unified the registered solar token and visible surface transition timing at 3.2 seconds, removed phase-specific hard-coded search/stat text colours, and changed the night globe panel to use the interpolated registered surface token.
+- Unified the registered solar token transition at 3.2 seconds, fixed the cascade priority that had disabled it, removed redundant consumer fades that caused lag/contrast regressions, removed phase-specific hard-coded search/stat text colours, and moved the globe panel plus event-detail modal/controls onto the interpolated surface tokens.
 - Updated browser QA to assert the data-backed Observatory, shared Key/Filter material, synchronized solar timing and brand cycle.
 
 **Verification**
