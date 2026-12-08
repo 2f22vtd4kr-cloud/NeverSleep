@@ -219,18 +219,18 @@ try {
     token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
   }));
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
-  assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card"].every((name) => shellPalette.properties.includes(name)),
+  assert.ok(["--surface", "--ink", "--muted", "--line", "--line-strong", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card", "--event-card-hover"].every((name) => shellPalette.properties.includes(name)),
     `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
   for (const selector of [".event-row", ".insight-live-card"]) {
     const properties = await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
-    assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color"),
+    assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color") && !properties.includes("border-color"),
       `${selector} must consume the shared palette tokens without a second, lagging colour transition: ${properties.join(", ")}`);
   }
   const landTransitions = await desktop.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
   const oceanTransitions = await desktop.locator(".globe-ocean").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
   assert.ok(!landTransitions.includes("fill") && !landTransitions.includes("stroke"),
     "globe land fill/stroke must follow the shared colour tokens without a second fade");
-  assert.ok(!oceanTransitions.includes("background") && !oceanTransitions.includes("background-color"),
+  assert.ok(!oceanTransitions.includes("background") && !oceanTransitions.includes("background-color") && !oceanTransitions.includes("border-color"),
     "globe ocean colour must follow the shared token without a second fade");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
