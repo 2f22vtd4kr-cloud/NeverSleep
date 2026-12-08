@@ -2223,11 +2223,11 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 
 /* Per-city night lights: independent of the globe-centre theme. Day and twilight cities have zero strength. */
 .night-city-lights { opacity:1; pointer-events:none; }
-.city-light { transition:opacity 1.2s ease; pointer-events:none; }
+.city-light { pointer-events:none; }
 .city-light circle { pointer-events:none; }
-.city-light-glow { fill:#ffd783; opacity:.2; filter:blur(2.4px) drop-shadow(0 0 5px rgba(255,205,112,.9)); transition:opacity 1.2s ease; }
-.city-light-halo { fill:#ffc96e; opacity:.34; filter:drop-shadow(0 0 3px rgba(255,197,103,.85)); transition:opacity 1.2s ease; }
-.city-light-core { fill:#fff3c9; opacity:.96; filter:drop-shadow(0 0 2px rgba(255,235,181,.95)); transition:opacity 1.2s ease; }
+.city-light-glow { fill:#ffd783; opacity:.34; filter:blur(2.8px) drop-shadow(0 0 7px rgba(255,205,112,.95)); }
+.city-light-halo { fill:#ffc96e; opacity:.48; filter:drop-shadow(0 0 4px rgba(255,197,103,.95)); }
+.city-light-core { fill:#fff5d5; opacity:1; filter:drop-shadow(0 0 2.5px rgba(255,235,181,1)); }
 @media (prefers-reduced-motion:reduce) { .city-light { transition:none !important; } }
 /* Glisse owns the Key and map-legend glass. Keep legacy app selectors from painting
    over its optical material; the scene itself is the marked refraction backdrop. */
