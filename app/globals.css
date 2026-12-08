@@ -1068,7 +1068,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .event-row.is-new::after, .marker-arrival-halo { animation: none !important; display: none !important; }
 }
 
-.app-shell, .globe-panel, .feed-panel, .stage-heading, .insight-card, .insight-modal, .globe-toolbar .icon-control, .key-control, .map-key, .event-row { transition: background 32s cubic-bezier(.22,1,.36,1), background-color 32s cubic-bezier(.22,1,.36,1), border-color 32s cubic-bezier(.22,1,.36,1), color 32s cubic-bezier(.22,1,.36,1), box-shadow 32s cubic-bezier(.22,1,.36,1); }
+
 @media (prefers-reduced-motion: reduce) { .app-shell, .globe-panel, .feed-panel, .stage-heading, .insight-card, .insight-modal, .globe-toolbar .icon-control, .key-control, .map-key, .event-row { transition:none !important; } }
 
 .activity-pulse { position:relative; overflow:hidden; margin:0 4px 14px; padding:18px 20px 14px; border:1px solid rgba(255,255,255,.56); border-radius:22px; background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(231,238,244,.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 38px rgba(24,38,52,.07); color:var(--ink); backdrop-filter:blur(18px) saturate(135%); -webkit-backdrop-filter:blur(18px) saturate(135%); }
@@ -1241,9 +1241,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 
 /* Phase-transition contract:
-   keep the ambient sky and optical globe on the slow reference crossfade,
-   but never interpolate foreground and surface colours independently for 32s.
-   Text and its glass surface switch as one readable pair. */
+   registered colour tokens interpolate at the app-shell source; consumers must
+   not add independent, long-running foreground, surface, fill or stroke fades. */
 .app-shell,
 .globe-panel,
 .feed-panel,
@@ -1501,12 +1500,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .insight-modal,.insight-modal * { transition:none !important; }
 
 
-/* December 7 visual correction: continuous land, slow solar response and fixed rounded windows. */
+/* Land and ocean colour now inherit the single registered solar token clock. */
 .globe-land-svg { position:absolute; inset:0; z-index:1; display:block; width:100%; height:100%; overflow:hidden; pointer-events:none; }
 .globe-land-side { fill:var(--globe-land-side); opacity:.9; }
 .globe-land-face { fill:var(--globe-land); stroke:color-mix(in srgb,var(--globe-land-side) 42%,transparent); stroke-width:.8; stroke-linejoin:round; }
-.globe-land-side,.globe-land-face { transition:fill 48s cubic-bezier(.22,1,.36,1),opacity 48s ease,stroke 48s ease; }
-.globe-ocean { transition:background-color 48s cubic-bezier(.22,1,.36,1),border-color 48s ease,box-shadow 48s ease !important; }
 .globe-scene { isolation:isolate; }
 .globe-svg { z-index:2; }
 
