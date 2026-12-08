@@ -1777,3 +1777,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   .brand-home, .brand-home-wordmark { transition: none !important; }
 }
+
+
+/* The event taxonomy stays vintage-toned across every solar phase, not only at night. */
+.app-shell[data-time-mode="dawn"],
+.app-shell[data-time-mode="day"],
+.app-shell[data-time-mode="dusk"] {
+  --event-funding: #9a6d57;
+  --event-acquisition: #85805f;
+  --event-deal: #66858a;
+  --event-launch: #94778c;
+}
+.app-shell[data-time-mode="night"] .brand-home-wordmark,
+body:has(.app-shell[data-time-mode="night"]) .brand-home-wordmark { filter: invert(1); }
+.brand-home-wordmark {
+  flex-basis: 116px !important;
+  width: 116px !important;
+  height: 46px !important;
+}
+.brand-home { width: 162px !important; }
+.event-ticker {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  mask-image: none !important;
+}
