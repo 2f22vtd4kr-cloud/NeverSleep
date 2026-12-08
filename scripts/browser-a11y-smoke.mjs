@@ -251,6 +251,9 @@ try {
     "mobile document scrolling must remain available");
   await mobile.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await mobile.waitForTimeout(100);
+  const reachedPageEnd = await mobile.evaluate(() =>
+    window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+  assert.equal(reachedPageEnd, true, "mobile page must scroll naturally through its supporting content");
   await mobile.evaluate(() => window.scrollTo(0, 0));
   const inlineFeed = mobile.locator("#activity-feed");
   assert.equal(await inlineFeed.isVisible(), true,
