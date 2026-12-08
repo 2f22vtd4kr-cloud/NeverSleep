@@ -1743,3 +1743,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .feed-bottom { justify-content: flex-end; }
 .observatory-heading, .observatory-foot { display: none !important; }
 .observatory { margin-top: 14px; }
+
+
+/* Complete the eye-to-wordmark lockup without crowding the globe. */
+.brand-home {
+  width: 124px !important;
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 22px;
+  transition: background-color 420ms cubic-bezier(.22,1,.36,1), transform 420ms cubic-bezier(.22,1,.36,1);
+}
+.brand-home-eye { flex: 0 0 28px; }
+.brand-home-wordmark {
+  display: block;
+  flex: 0 0 78px;
+  width: 78px !important;
+  height: 31px !important;
+  object-fit: contain;
+  opacity: .82;
+  transform: translateX(-3px);
+  transition: opacity 520ms cubic-bezier(.22,1,.36,1), transform 520ms cubic-bezier(.22,1,.36,1), filter var(--solar-transition) ease;
+}
+.brand-home:hover .brand-home-wordmark,
+.brand-home:focus-visible .brand-home-wordmark { opacity: 1; transform: translateX(0); }
+.app-shell[data-time-mode="night"] .brand-home-wordmark { filter: invert(1); }
+@media (max-width: 760px) {
+  .brand-home { width: 124px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-home, .brand-home-wordmark { transition: none !important; }
+}
