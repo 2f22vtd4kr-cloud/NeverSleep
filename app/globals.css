@@ -1255,7 +1255,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .event-row,
 .activity-pulse,
 .stage-note {
-  transition-property: border-color, box-shadow, transform, opacity !important;
+  transition-property: box-shadow, transform, opacity !important;
   transition-duration: 1.4s, 1.4s, 220ms, 220ms !important;
   transition-timing-function: ease, ease, cubic-bezier(.22,1,.36,1), ease !important;
 }
@@ -1689,7 +1689,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell { transition-property: background-color, color !important; }
 .atmosphere-layer { transition-property: opacity !important; }
 .globe-land-side, .globe-land-face { transition-property: opacity !important; }
-.globe-ocean { transition-property: border-color, box-shadow !important; }
+.globe-ocean { transition-property: box-shadow !important; }
 .globe-panel, .globe-canvas { transition-property: border-color, box-shadow !important; }
 .feed-panel, .stage-heading, .stage-note, .event-row, .insight-card,
 .activity-pulse, .map-key, .detail-panel, .detail-panel.detail-quick-look[role="dialog"] {
