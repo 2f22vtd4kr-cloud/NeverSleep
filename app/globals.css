@@ -1853,3 +1853,43 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel,
 body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   background:#18243b !important;
 }
+
+
+/* Mobile globe is an opaque, rounded viewport above the independently scrolling feed.
+   The previous translucent panel let feed text bleed through the lower edge, making
+   the rounded window appear to have a straight rectangular cut-off. */
+.globe-panel {
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-stage);
+  clip-path: inset(0 round var(--radius-stage));
+}
+.globe-panel::before,
+.globe-panel::after {
+  border-radius: inherit;
+}
+.globe-footer { display: none !important; }
+
+@media (max-width: 760px) {
+  .main-stage { isolation: isolate; }
+  .main-stage > .globe-panel {
+    position: relative;
+    z-index: 5;
+    background: var(--bg) !important;
+    overflow: clip !important;
+    clip-path: inset(0 round 24px) !important;
+    border-radius: 24px !important;
+    contain: paint;
+  }
+  .main-stage > .globe-panel > .globe-canvas {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+  }
+  .main-stage > .supporting-scroll {
+    position: relative;
+    z-index: 0;
+    min-width: 0;
+  }
+}
