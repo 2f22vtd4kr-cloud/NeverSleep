@@ -145,9 +145,15 @@ try {
     "removed explanatory overlays must stay absent");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
-  for (const selector of [".app-shell", ".atmosphere-layer", ".globe-land-face", ".globe-ocean", ".feed-panel"]) {
-    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "2.4s",
-      "desktop solar surface " + selector + " must use the final 3.2-second coordinated theme transition");
+  for (const [selector, expectedDuration] of [
+    [".app-shell", "2.4s"],
+    [".atmosphere-layer", "3.2s"],
+    [".globe-land-face", "3.2s"],
+    [".globe-ocean", "3.2s"],
+    [".feed-panel", "3.2s"],
+  ]) {
+    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), expectedDuration,
+      "desktop solar surface " + selector + " must use its coordinated theme transition");
   }
   await assertNoIdleEmerald(desktop, "desktop resting state");
   await captureVisualVariants(desktop, "desktop-visual");
