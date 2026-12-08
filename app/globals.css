@@ -1708,3 +1708,38 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .stage-note, .event-row, .insight-card, .activity-pulse, .map-key, .detail-panel,
   .key-control, .filter-toggle { transition-duration: 0.01ms !important; }
 }
+
+
+/* Clean editorial pass: remove redundant page furniture and give category markers
+   a restrained, warm archival palette that remains distinct in day and night. */
+:root {
+  --event-funding: #9a6d57;
+  --event-acquisition: #85805f;
+  --event-deal: #66858a;
+  --event-launch: #94778c;
+}
+.app-shell[data-time-mode="night"] {
+  --event-funding: #bd8c70;
+  --event-acquisition: #a7a17a;
+  --event-deal: #88a9ad;
+  --event-launch: #b397aa;
+}
+.brand-home {
+  top: max(18px, env(safe-area-inset-top) + 8px) !important;
+  left: 18px !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+.brand-home-eye { width: 28px !important; height: 28px !important; }
+@media (max-width: 760px) {
+  .brand-home {
+    top: max(18px, env(safe-area-inset-top) + 8px) !important;
+    left: 18px !important;
+  }
+}
+.stage-heading, .stage-note, .stage-footnote, .topbar { display: none !important; }
+.globe-footer, .globe-instruction { display: none !important; }
+.feed-subheading { display: none !important; }
+.feed-bottom { justify-content: flex-end; }
+.observatory-heading, .observatory-foot { display: none !important; }
+.observatory { margin-top: 14px; }
