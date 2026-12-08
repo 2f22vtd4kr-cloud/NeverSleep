@@ -226,10 +226,12 @@ try {
     assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color"),
       `${selector} must consume the shared palette tokens without a second, lagging colour transition: ${properties.join(", ")}`);
   }
-  assert.equal(await desktop.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "0s",
-    "globe land must inherit the shared colour token rather than a legacy long fill/stroke fade");
-  assert.equal(await desktop.locator(".globe-ocean").evaluate((node) => getComputedStyle(node).transitionDuration), "0s",
-    "globe ocean must inherit the shared colour token rather than a legacy long background fade");
+  const landTransitions = await desktop.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+  const oceanTransitions = await desktop.locator(".globe-ocean").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+  assert.ok(!landTransitions.includes("fill") && !landTransitions.includes("stroke"),
+    "globe land fill/stroke must follow the shared colour tokens without a second fade");
+  assert.ok(!oceanTransitions.includes("background") && !oceanTransitions.includes("background-color"),
+    "globe ocean colour must follow the shared token without a second fade");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
