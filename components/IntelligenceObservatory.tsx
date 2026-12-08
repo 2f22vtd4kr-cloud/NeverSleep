@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
 import useSWR from "swr";
 import { ExternalLink, X } from "lucide-react";
-import { ActivityPulseChart } from "@/components/ActivityPulseChart";
 import type { IntelligenceStats } from "@/lib/intelligence-stats";
 
 const fetcher = async (url: string): Promise<IntelligenceStats> => {
@@ -15,7 +14,7 @@ const fetcher = async (url: string): Promise<IntelligenceStats> => {
 };
 
 type WidgetId = "theme" | "deal" | "unusual" | "founder";
-type Widget = { id: WidgetId; eyebrow: string; title: string; value: string; note: string; detail: string; accent?: boolean };
+type Widget = { id: WidgetId; eyebrow: string; title: string; value: string; detail: string; accent?: boolean };
 
 function money(value: number, currency: string, kind: "disclosed" | "estimated"): string {
   const formatted = new Intl.NumberFormat("en-US", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(value);
@@ -35,30 +34,25 @@ export function IntelligenceObservatory() {
     const theme = data?.hottestTheme;
     const deal = data?.largestDeal;
     const unusual = data?.unusualSignal;
-    const storeNote = data?.storeStatus === "unavailable" ? "Research store unavailable" : data?.storeStatus === "not_configured" ? "Live research not configured" : null;
     return [
       {
         id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
-        value: theme ? theme.label : "Awaiting accepted activity",
-        note: theme ? `${theme.count} accepted ${theme.count === 1 ? "event" : "events"} · ${theme.sharePercent}% of the 24h sample` : storeNote ?? "No accepted events in this window",
+        value: theme ? theme.label : "—",
         detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : data?.storeStatus === "unavailable" ? "The research store is currently unavailable, so no live category ranking can be calculated." : data?.storeStatus === "not_configured" ? "Live research is not configured in this environment. No fixture data is substituted for accepted events." : "This signal appears when accepted research events are available in the last 24 hours.",
       },
       {
         id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
-        value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "Not reported",
-        note: deal ? `${deal.title} · ${deal.amountKind === "estimated" ? "Estimated amount" : "Disclosed amount"}` : storeNote ?? "No comparable deal value accepted in 24h",
+        value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "—",
         detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated funding, acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
-        value: unusual ? unusual.title : "No outlier detected",
-        note: unusual ? unusual.label : data?.storeStatus === "available" ? "Needs more accepted events to compare" : storeNote ?? "Needs more accepted events to compare",
+        value: unusual ? unusual.title : "—",
         detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
       },
       {
         id: "founder", eyebrow: "PEOPLE & FINANCE", title: "Youngest money-maker",
-        value: "Not yet measured",
-        note: "Verified ages are not collected in the event schema",
+        value: "—",
         detail: data?.youngestPersonAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
       },
     ];
@@ -112,7 +106,6 @@ export function IntelligenceObservatory() {
 
   const selected = widgets.find((widget) => widget.id === expanded);
   return <section className="observatory" aria-label="Financial insights">
-    {data && <ActivityPulseChart stats={data} />}
     <div className="observatory-grid">
       {widgets.map((widget) => <motion.article
         key={widget.id}
@@ -129,7 +122,6 @@ export function IntelligenceObservatory() {
         transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
       >
         <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading || !data ? "—" : widget.value}</div>
-        {data && <p className="insight-note">{widget.note}</p>}
       </motion.article>)}
     </div>
     {selected && createPortal(<AnimatePresence>
