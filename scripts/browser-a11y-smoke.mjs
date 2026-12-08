@@ -49,7 +49,7 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.app-shell button { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle, .app-shell button,.brand-home-wordmark { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -69,6 +69,10 @@ async function captureVisualVariants(page, prefix) {
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    if (phase === "night") {
+      const wordmarkFilter = await page.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).filter);
+      assert.match(wordmarkFilter, /invert/, "the wordmark must switch to a light treatment in night mode");
+    }
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
     await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
     await audit(page, `${prefix} ${phase}`);
