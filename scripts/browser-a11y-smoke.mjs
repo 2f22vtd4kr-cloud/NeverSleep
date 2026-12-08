@@ -65,16 +65,7 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-live-card h3").count(), 4, "each live metric card must identify its underlying fact");
-  const shellPalette = await page.locator(".app-shell").evaluate((node) => ({
-    properties: getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()),
-    durations: getComputedStyle(node).transitionDuration.split(",").map((value) => value.trim()),
-    token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
-  }));
-  assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
-  assert.ok(["--surface", "--ink", "--muted", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
-    "all major UI and globe colours must interpolate at the token source");
-  assert.ok(shellPalette.durations.every((duration) => duration === "3.2s"),
-    "all registered solar colour tokens must share the same transition duration");
+
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
@@ -189,6 +180,16 @@ try {
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   assert.equal(await desktop.locator(".atmosphere-layer").first().evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s",
     "atmosphere opacity must crossfade on the same solar clock");
+  const shellPalette = await desktop.locator(".app-shell").evaluate((node) => ({
+    properties: getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()),
+    durations: getComputedStyle(node).transitionDuration.split(",").map((value) => value.trim()),
+    token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
+  }));
+  assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
+  assert.ok(["--surface", "--ink", "--muted", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
+    "all major UI and globe colours must interpolate at the token source");
+  assert.ok(shellPalette.durations.every((duration) => duration === "3.2s"),
+    "all registered solar colour tokens must share the same transition duration");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
