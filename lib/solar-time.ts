@@ -39,8 +39,7 @@ export function solarPhaseForView(date: Date, view: Pick<GlobeView, "latitude" |
 }
 
 
-/** A soft city-light ramp: lights begin to show in civil twilight and reach full strength at night. */
+/** City lights are binary: a city illuminates only after its local sun is below the night threshold. */
 export function nightLightIntensity(date: Date, latitude: number, longitude: number): number {
-  const elevation = solarElevation(date, latitude, longitude);
-  return clamp((-elevation - 1) / 14, 0, 1);
+  return solarElevation(date, latitude, longitude) < -15 ? 1 : 0;
 }
