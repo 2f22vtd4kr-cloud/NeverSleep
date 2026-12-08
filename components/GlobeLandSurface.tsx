@@ -39,13 +39,33 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
   const cityLights = useMemo(() => {
     const projection = geoOrthographic().translate([center.x, center.y]).scale(radius)
       .rotate([-view.longitude, -view.latitude, 0]).clipAngle(90);
-    return CITIES.flatMap(([longitude, latitude, intensity], index) => {
-      if (geoDistance([longitude, latitude], [view.longitude, view.latitude]) > Math.PI / 2) return [];
-      const point = projection([longitude, latitude]);
-      if (!point) return [];
-      const night = nightLightIntensity(now, latitude, longitude);
-      return [{ x: point[0], y: point[1], intensity: intensity * night, radius: 1.8 + intensity * 1.4, key: index }];
-    });
+    // Each metro is rendered as a compact cluster rather than a lone pin.
+    // The cluster stays geographically tight, with a bright urban core and
+    // smaller surrounding districts. Every point uses its own local solar night.
+    const districtOffsets = [
+      [0, 0, 1],
+      [0.72, 0.28, 0.48],
+      [-0.58, 0.62, 0.36],
+      [0.34, -0.86, 0.32],
+      [-0.92, -0.38, 0.26],
+    ] as const;
+    return CITIES.flatMap(([longitude, latitude, intensity], index) =>
+      districtOffsets.flatMap(([dx, dy, strength], district) => {
+        const angle = index * 2.399963229728653;
+        const localLongitude = longitude + dx * Math.cos(angle) - dy * Math.sin(angle);
+        const localLatitude = Math.max(-85, Math.min(85, latitude + dx * Math.sin(angle) + dy * Math.cos(angle)));
+        if (geoDistance([localLongitude, localLatitude], [view.longitude, view.latitude]) > Math.PI / 2) return [];
+        if (nightLightIntensity(now, localLatitude, localLongitude) === 0) return [];
+        const point = projection([localLongitude, localLatitude]);
+        if (!point) return [];
+        const brightness = intensity * strength;
+        return [{
+          x: point[0], y: point[1], intensity: brightness,
+          radius: district === 0 ? 2.15 + intensity * 1.35 : 1.35 + brightness * 0.85,
+          key: `${index}-${district}`,
+        }];
+      }),
+    );
   }, [center.x, center.y, radius, view.latitude, view.longitude, now]);
 
   return <svg className="globe-land-svg" viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} aria-hidden="true">
