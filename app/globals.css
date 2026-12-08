@@ -2221,18 +2221,13 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
    the exact same animated --ink value as every other text element. */
 .key-glass-host { position:relative; z-index:5; }
 
-/* Subtle city-light clusters appear through the land at night and fade away with dawn.
-   Their brightness is independent of the globe's material tint and follows the same
-   registered solar theme transition as the rest of the interface. */
-.night-city-lights { opacity:0; transition:opacity 3.2s cubic-bezier(.4,0,.2,1); pointer-events:none; }
-.night-city-lights circle {
-  fill:#ffe9a6;
-  opacity:var(--city-intensity,.7);
-  filter:drop-shadow(0 0 2px rgba(255,220,135,.95)) drop-shadow(0 0 5px rgba(255,190,95,.55));
-}
-.app-shell[data-time-mode="night"] .night-city-lights { opacity:.92; }
-@media (prefers-reduced-motion:reduce) { .night-city-lights { transition:none !important; } }
-
+/* Per-city night lights: independent of the globe-centre theme. Day and twilight cities have zero strength. */
+.night-city-lights { opacity:1; pointer-events:none; }
+.city-light circle { pointer-events:none; }
+.city-light-glow { fill:#ffd783; opacity:calc(var(--city-strength,0) * .2); filter:blur(2.4px) drop-shadow(0 0 5px rgba(255,205,112,.9)); transition:opacity 1.2s ease; }
+.city-light-halo { fill:#ffc96e; opacity:calc(var(--city-strength,0) * .34); filter:drop-shadow(0 0 3px rgba(255,197,103,.85)); transition:opacity 1.2s ease; }
+.city-light-core { fill:#fff3c9; opacity:calc(var(--city-strength,0) * .96); filter:drop-shadow(0 0 2px rgba(255,235,181,.95)); transition:opacity 1.2s ease; }
+@media (prefers-reduced-motion:reduce) { .city-light circle { transition:none !important; } }
 /* Glisse owns the Key and map-legend glass. Keep legacy app selectors from painting
    over its optical material; the scene itself is the marked refraction backdrop. */
 .app-shell .key-control.lg-button {
