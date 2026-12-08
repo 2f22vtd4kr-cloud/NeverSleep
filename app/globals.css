@@ -1725,7 +1725,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   --event-launch: #b397aa;
 }
 .brand-home {
-  top: max(18px, env(safe-area-inset-top) + 8px) !important;
+  top: max(18px, calc(env(safe-area-inset-top) + 8px)) !important;
   left: 18px !important;
   width: 36px !important;
   height: 36px !important;
@@ -1733,7 +1733,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .brand-home-eye { width: 28px !important; height: 28px !important; }
 @media (max-width: 760px) {
   .brand-home {
-    top: max(18px, env(safe-area-inset-top) + 8px) !important;
+    top: max(18px, calc(env(safe-area-inset-top) + 8px)) !important;
     left: 18px !important;
   }
 }
