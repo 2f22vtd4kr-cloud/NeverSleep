@@ -142,6 +142,16 @@ try {
 
   // Desktop: feed, filters, details, keyboard dismissal and focus restoration.
   const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+  // Freeze desktop QA at an instant when the visible western hemisphere is genuinely night-side.
+  await desktopContext.addInitScript(() => {
+    const NativeDate = Date;
+    const fixedNow = new NativeDate("2026-12-08T03:00:00Z").valueOf();
+    class FixedDate extends NativeDate {
+      constructor(...args) { if (args.length === 0) super(fixedNow); else super(...args); }
+      static now() { return fixedNow; }
+    }
+    window.Date = FixedDate;
+  });
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
