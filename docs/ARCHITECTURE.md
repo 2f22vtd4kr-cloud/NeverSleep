@@ -236,3 +236,12 @@ The source registry does not change the canonical event contract. Individual can
 - Added tests for solar phases and event signal classification.
 - Current verification in the Higgsfield browser sandbox: production build succeeded; typecheck and lint succeeded; 139 tests passed and 1 environment-dependent Postgres integration test was skipped. Desktop 1440×1000 and mobile 390×844 browser checks found no horizontal page overflow or console errors; the globe remained pinned at 8px desktop and 6px mobile after scrolling.
 - Remaining integration boundary: AI product detection is supported by the LLM launch classifier and emerald presentation, but the current approved source registry still enables only its existing approved financial source(s). Official AI product RSS sources must remain candidates until their terms, attribution, rate limits and retention are reviewed; no unapproved feeds are silently activated.
+
+
+## December 8 corrective contracts — solar time and Observatory
+
+- Solar elevation is calculated from UTC timestamps, longitude and the equation of time. The browser/device timezone is not added: longitude already converts UTC into local solar time. Do not apply a global minute offset to move sunrise or sunset.
+- Dawn versus dusk is determined by the sign of a short solar-elevation finite difference. Day begins above the 2.5° daylight threshold; night begins below -15°. This yields both sunrise and sunset phases at every longitude without a local-clock midpoint assumption.
+- The app's registered solar colour tokens and visible theme surfaces share one 3.2-second transition clock. Phase-specific hard-coded text colours must not bypass those tokens.
+- The Intelligence Observatory reads `GET /api/intelligence-stats` and displays only the verified rolling 24-hour pipeline projection. It must never substitute fixture values. The four insight concepts are largest comparable financial event, youngest money-maker, most active event category, and measurable rare-category signal.
+- Person age remains unavailable until the canonical event model can retain a permitted, explicitly stated age claim with provenance and the person's documented financial role. Never infer age from a name, photo, biography guess, or model output.
