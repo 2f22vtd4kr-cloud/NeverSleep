@@ -1815,8 +1815,8 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
 /* Demo fixtures keep their event facts and metadata, but never expose placeholder prose. */
 .feed-panel[data-feed-mode="demo"] .event-ticker { display: none !important; }
 
-/* One solar timing contract: 38.4s is 20% faster than the original 48s globe-material timing. */
-:root { --solar-transition: 38.4s !important; }
+/* Solar palette changes are a short, shared crossfade. Long inherited durations caused interrupted transitions to wash the UI out. */
+:root { --solar-transition: 2.4s !important; }
 .app-shell,.atmosphere-layer,.globe-panel,.globe-canvas,.globe-footer,
 .globe-land-side,.globe-land-face,.globe-ocean,.globe-ocean::before,
 .globe-ocean::after,.globe-glass-reflection,.feed-panel,.stage-heading,
