@@ -14,49 +14,33 @@ const fetcher = async (url: string): Promise<IntelligenceStats> => {
 };
 
 type WidgetId = "theme" | "deal" | "unusual" | "founder";
-type Widget = { id: WidgetId; eyebrow: string; title: string; value: string; detail: string; accent?: boolean };
+type Widget = { id: WidgetId; value: string; change: string; detail: string };
 
-function money(value: number, currency: string, kind: "disclosed" | "estimated"): string {
-  const formatted = new Intl.NumberFormat("en-US", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(value);
-  return kind === "estimated" ? `${formatted} est.` : formatted;
+const sampleWidgets: Widget[] = [
+  { id: "theme", value: "$2.84B", change: "+12.8%", detail: "Illustrative 24-hour capital movement series. Sample values are for visual preview only and are not live financial intelligence." },
+  { id: "deal", value: "184", change: "+8.3%", detail: "Illustrative reported transaction count over the last 12 periods. Sample values are not live research." },
+  { id: "unusual", value: "7.4×", change: "+2.1×", detail: "Illustrative outlier intensity compared with a sample baseline. This is not a live anomaly score." },
+  { id: "founder", value: "38", change: "regions", detail: "Illustrative cross-border activity distribution across selected regions. This is sample data, not a live geographic measurement." },
+];
+
+function MiniVisual({ id }: { id: WidgetId }) {
+  if (id === "theme") return <svg className="insight-visual insight-visual-area" viewBox="0 0 300 92" preserveAspectRatio="none" role="img" aria-label="Illustrative rising area trend">
+    <defs><linearGradient id="sample-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity=".24"/><stop offset="100%" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
+    <path className="insight-area-fill" d="M0 73 C18 70 22 58 40 62 S65 49 82 55 S108 40 126 47 S150 30 169 39 S196 24 214 31 S245 16 260 23 S286 9 300 12 L300 92 L0 92Z"/>
+    <path className="insight-area-line" d="M0 73 C18 70 22 58 40 62 S65 49 82 55 S108 40 126 47 S150 30 169 39 S196 24 214 31 S245 16 260 23 S286 9 300 12"/>
+    <path className="insight-chart-baseline" d="M0 91H300"/>
+  </svg>;
+  if (id === "deal") return <svg className="insight-visual insight-visual-bars" viewBox="0 0 300 92" preserveAspectRatio="none" role="img" aria-label="Illustrative transaction volume bars">
+    {[35,48,42,61,53,72,58,67,81,64,88,76,91,72,84,68,95,79,87,73].map((h,i)=><rect key={i} x={i*15+2} y={92-h} width="9" height={h} rx="3" className={i>14?"insight-bar insight-bar-strong":"insight-bar"}/>)}
+    <path className="insight-chart-baseline" d="M0 91H300"/>
+  </svg>;
+  if (id === "unusual") return <div className="insight-heatmap" role="img" aria-label="Illustrative activity intensity heatmap">
+    {[2,1,3,4,2,1,0,2,3,4,3,1,2,4,5,3,2,1,3,4,5,4,2,1,1,2,4,5,3,2,1,0,2,3,4,5,4,2,1,2,3,4,3,2,1,0,1,2,3,4,5,4,3,2,1,2,3,4,3,2,1,1,2,3,4,5,3,2,1,0,1,2].map((v,i)=><span key={i} data-intensity={v}/>)}
+  </div>;
+  return <div className="insight-regions" role="img" aria-label="Illustrative regional activity distribution">
+    {[["NA",82],["EU",68],["APAC",56],["ME",34],["LATAM",26]].map(([label,width])=><div className="insight-region" key={label}><span>{label}</span><i><b style={{width:width+"%"}}/></i></div>)}
+  </div>;
 }
-
-export function IntelligenceObservatory() {
-  const { data, isLoading } = useSWR<IntelligenceStats>("/api/intelligence-stats", fetcher, {
-    refreshInterval: 60_000, revalidateOnFocus: true, revalidateOnReconnect: true, refreshWhenHidden: false,
-  });
-  const [expanded, setExpanded] = useState<WidgetId | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const reduceMotion = useReducedMotion();
-  const returnFocus = useRef<HTMLElement | null>(null);
-
-  const widgets = useMemo<Widget[]>(() => {
-    const theme = data?.hottestTheme;
-    const deal = data?.largestDeal;
-    const unusual = data?.unusualSignal;
-    return ([
-      {
-        id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
-        value: theme ? theme.label : "No live category data",
-        detail: theme ? `Most accepted records in the current 24-hour sample are ${theme.label.toLowerCase()}.` : data?.storeStatus === "unavailable" ? "Live category data is temporarily unavailable." : data?.storeStatus === "not_configured" ? "Live research is not connected in this environment." : "Category data will appear when live research records are available.",
-      },
-      {
-        id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
-        value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "No reported deal",
-        detail: deal ? `${deal.summary} Amount: ${deal.amountKind === "estimated" ? "estimated" : "reported"} in ${deal.currency}. Currency values are not converted when a reliable rate is unavailable.` : "No comparable reported transaction is available in the current live data.",
-      },
-      {
-        id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
-        value: unusual ? unusual.title : "No unusual signal",
-        detail: unusual ? `${unusual.summary} Its category is the least frequent in the current sample, with enough records available for comparison.` : "There is not enough live event data to identify an outlier yet.",
-      },
-      {
-        id: "founder", eyebrow: "PEOPLE & FINANCE", title: "Youngest money-maker",
-        value: "Not collected",
-        detail: data?.youngestPersonAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
-      },
-    ] as Widget[]);
-  }, [data]);
 
   const openExpanded = useCallback((id: WidgetId) => { returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setExpanded(id); }, []);
   const closeExpanded = useCallback(() => { setExpanded(null); requestAnimationFrame(() => returnFocus.current?.focus()); }, []);
@@ -106,7 +90,7 @@ export function IntelligenceObservatory() {
 
   const selected = widgets.find((widget) => widget.id === expanded);
   if (widgets.length === 0) return null;
-  return <section className="observatory" aria-label="Financial insights">
+  return <section className="observatory" aria-label="Illustrative financial visualisations">
     <div className="observatory-grid">
       {widgets.map((widget) => <motion.article
         key={widget.id}
@@ -122,11 +106,12 @@ export function IntelligenceObservatory() {
         whileTap={reduceMotion ? undefined : { scale: 0.985 }}
         transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
       >
-        <div className="insight-copy">
-          <span className="insight-eyebrow">{widget.eyebrow}</span>
-          <h3>{widget.title}</h3>
-          <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Loading…" : widget.value}</div>
+        <div className="insight-metric-row">
+          <div className="insight-value">{widget.value}</div>
+          <span className="insight-change">{widget.change}</span>
         </div>
+        <MiniVisual id={widget.id} />
+        <span className="sr-only">Illustrative sample data, not live</span>
       </motion.article>)}
     </div>
     {selected && createPortal(<AnimatePresence>
