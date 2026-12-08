@@ -2226,6 +2226,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell[data-time-mode="dawn"] .night-city-lights,
 .app-shell[data-time-mode="day"] .night-city-lights,
 .app-shell[data-time-mode="dusk"] .night-city-lights { opacity:0; }
+/* Night emission is intentionally off in dawn/day/dusk, even if another longitude is dark. */
 .app-shell[data-time-mode="night"] .night-city-lights { opacity:1; }
 .city-light { pointer-events:none; }
 .city-light circle { pointer-events:none; }
