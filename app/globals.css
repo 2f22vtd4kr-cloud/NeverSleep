@@ -1827,17 +1827,6 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
   transition-duration:var(--solar-transition) !important;
   transition-timing-function:cubic-bezier(.4,0,.2,1) !important;
 }
-.app-shell { transition-property:background,background-color,color !important; }
-.atmosphere-layer { transition-property:opacity !important; }
-.globe-land-side,.globe-land-face { transition-property:fill,opacity,stroke !important; }
-.globe-ocean,.globe-glass-reflection { transition-property:background,background-color,border-color,box-shadow,opacity !important; }
-.globe-panel,.globe-canvas { transition-property:background,background-color,border-color,box-shadow !important; }
-.globe-ocean::before,.globe-ocean::after { transition-property:background,background-color,opacity,box-shadow !important; }
-.feed-panel,.stage-heading,.stage-note,.event-row,.insight-card,.activity-pulse,
-.map-key,.detail-panel,.detail-panel.detail-quick-look[role="dialog"],
-.key-control,.filter-toggle,.insight-modal,.insight-modal * {
-  transition-property:background,background-color,color,border-color,box-shadow,fill,stroke !important;
-}
 @media (prefers-reduced-motion:reduce) {
   .app-shell,.atmosphere-layer,.globe-panel,.globe-canvas,.globe-footer,
   .globe-land-side,.globe-land-face,.globe-ocean,.globe-ocean::before,
