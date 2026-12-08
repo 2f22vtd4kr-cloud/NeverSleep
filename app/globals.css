@@ -2395,3 +2395,12 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell .insight-event-context a {
   -webkit-text-fill-color: var(--accent) !important;
 }
+
+
+/* Do not pin Observatory cards to a fixed night-only fill: that made the text
+   interpolate toward dawn while the card stayed dark. Keep both on the same
+   registered surface and border tokens throughout the full crossfade. */
+.app-shell[data-time-mode="night"] .insight-live-card {
+  background: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+}
