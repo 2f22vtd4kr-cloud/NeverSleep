@@ -80,10 +80,6 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
     await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
     "Key and Filter must share the same low-cost glass material");
-  assert.equal(await page.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
-    "the eye mark must hold and alternate on a 60-second cycle");
-  assert.equal(await page.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
-    "the wordmark must share the eye's 60-second alternating cycle");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
   assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
@@ -188,6 +184,10 @@ try {
       "desktop solar surface " + selector + " must use its coordinated theme transition");
   }
   await assertNoIdleEmerald(desktop, "desktop resting state");
+  assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the eye mark must hold and alternate on a 60-second cycle");
+  assert.equal(await desktop.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the wordmark must share the eye's 60-second alternating cycle");
   await captureVisualVariants(desktop, "desktop-visual");
   await captureResponseVariants(desktop, "desktop");
   for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
