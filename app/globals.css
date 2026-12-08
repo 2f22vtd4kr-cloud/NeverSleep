@@ -2213,10 +2213,13 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
+  /* --ink is already interpolated on .app-shell. Do not transition its consumer again. */
   color: var(--ink) !important;
-  transition: color 3.2s cubic-bezier(.4,0,.2,1) !important;
 }
 .key-glass-host .key-control .disclosure-chevron { color: currentColor; }
+/* Keep the Key's material optical layer above the globe scene while its label inherits
+   the exact same animated --ink value as every other text element. */
+.key-glass-host { position:relative; z-index:5; }
 
 /* Subtle city-light clusters appear through the land at night and fade away with dawn.
    Their brightness is independent of the globe's material tint and follows the same
