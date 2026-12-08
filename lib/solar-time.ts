@@ -53,7 +53,7 @@ export function solarPhaseForView(date: Date, view: Pick<GlobeView, "latitude" |
   return solarPhaseAt(date, view.latitude, view.longitude);
 }
 
-/** A city illuminates only after its local sun is below the astronomical-night threshold. */
+/** A city illuminates only after its local sun is below the night threshold. */
 export function nightLightIntensity(date: Date, latitude: number, longitude: number): number {
   return solarElevation(date, latitude, longitude) < NIGHT_ELEVATION ? 1 : 0;
 }
