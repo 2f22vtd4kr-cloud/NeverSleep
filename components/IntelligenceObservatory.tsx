@@ -38,17 +38,17 @@ export function IntelligenceObservatory() {
       {
         id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
         value: theme ? theme.label : "—",
-        detail: theme ? `${theme.label} is the most frequently observed event category in the accepted 24-hour sample. The current canonical taxonomy measures event types rather than industry sectors or investment themes; this is a count of accepted records, not a prediction, market-size estimate or investment recommendation.` : data?.storeStatus === "unavailable" ? "The research store is currently unavailable, so no live category ranking can be calculated." : data?.storeStatus === "not_configured" ? "Live research is not configured in this environment. No fixture data is substituted for accepted events." : "This signal appears when accepted research events are available in the last 24 hours.",
+        detail: theme ? `Most accepted records in the current 24-hour sample are ${theme.label.toLowerCase()}.` : data?.storeStatus === "unavailable" ? "Live category data is temporarily unavailable." : data?.storeStatus === "not_configured" ? "Live research is not connected in this environment." : "Category data will appear when live research records are available.",
       },
       {
         id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
         value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "—",
-        detail: deal ? `${deal.summary} The amount is ${deal.amountKind === "estimated" ? "an estimate" : "disclosed by the cited record"}. Values are compared in USD where available; otherwise only within a single common currency. No foreign-exchange conversion is guessed.` : "Only disclosed or explicitly estimated funding, acquisition and commercial-deal amounts are eligible. If currencies cannot be compared reliably, the widget stays empty rather than ranking unlike values.",
+        detail: deal ? `${deal.summary} Amount: ${deal.amountKind === "estimated" ? "estimated" : "reported"} in ${deal.currency}. Currency values are not converted when a reliable rate is unavailable.` : "No comparable reported transaction is available in the current live data.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
         value: unusual ? unusual.title : "—",
-        detail: unusual ? `${unusual.summary} This is a transparent rarity signal: its event category is the least frequent among accepted pipeline events in the current 24-hour window, with at least four records across two or more categories. It is not a subjective AI score.` : "The observatory identifies an unusual signal by looking for the least frequent accepted event category in the current window. No category can be called unusual until there is enough evidence to compare.",
+        detail: unusual ? `${unusual.summary} Its category is the least frequent in the current sample, with enough records available for comparison.` : "There is not enough live event data to identify an outlier yet.",
       },
       {
         id: "founder", eyebrow: "PEOPLE & FINANCE", title: "Youngest money-maker",
@@ -135,7 +135,7 @@ export function IntelligenceObservatory() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
           transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.8 }}>
-          <div className="insight-modal-top"><span>Signal detail</span><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
+          <div className="insight-modal-top"><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
           <h3 id="insight-modal-title">{selected.title}</h3>
           <div className="insight-modal-value">{selected.value}</div>
           <p style={{ color: "#3d4246", transition: "none" }}>{selected.detail}</p>
@@ -144,22 +144,20 @@ export function IntelligenceObservatory() {
             {data.hottestTheme.events.map((event) => <article key={event.id} className="insight-event">
               <strong>{event.title}</strong>
               <span>{event.companies.join(" · ")}</span>
-              <small>{event.publishedAt ? new Date(event.publishedAt).toLocaleDateString() : "Publication date not supplied"} · {event.evidenceStatus}</small>
+              {event.publishedAt && <small>{new Date(event.publishedAt).toLocaleDateString()}</small>}
               {event.source && <a href={event.source.url} target="_blank" rel="noreferrer">Source: {event.source.publisher} <ExternalLink size={12} /></a>}
             </article>)}
           </div>}
           {selected.id === "deal" && data?.largestDeal && <div className="insight-evidence">
-            <span>Evidence status: {data.largestDeal.evidenceStatus}</span>
-            <span>Parties: {data.largestDeal.companies.join(" · ") || "Not specified"}</span>
-            <span>Announced: {data.largestDeal.publishedAt ? new Date(data.largestDeal.publishedAt).toLocaleDateString() : "Date not supplied"}</span>
+            {data.largestDeal.companies.length > 0 && <span>Parties: {data.largestDeal.companies.join(" · ")}</span>}
+            {data.largestDeal.publishedAt && <span>Announced: {new Date(data.largestDeal.publishedAt).toLocaleDateString()}</span>}
           </div>}
           {selected.id === "unusual" && data?.unusualSignal && <div className="insight-evidence">
-            <span>Evidence status: {data.unusualSignal.evidenceStatus}</span>
-            <span>Observed: {data.unusualSignal.publishedAt ? new Date(data.unusualSignal.publishedAt).toLocaleDateString() : "Date not supplied"}</span>
+            {data.unusualSignal.publishedAt && <span>Observed: {new Date(data.unusualSignal.publishedAt).toLocaleDateString()}</span>}
           </div>}
           {selected.id === "deal" && data?.largestDeal?.source && <a className="insight-source" href={data.largestDeal.source.url} target="_blank" rel="noreferrer">Source: {data.largestDeal.source.publisher}<ExternalLink size={14} /></a>}
           {selected.id === "unusual" && data?.unusualSignal?.source && <a className="insight-source" href={data.unusualSignal.source.url} target="_blank" rel="noreferrer">Source: {data.unusualSignal.source.publisher}<ExternalLink size={14} /></a>}
-          <div className="insight-modal-foot"><span style={{ color: "#3d4246", transition: "none" }}>Accepted pipeline records only</span><button type="button" onClick={closeExpanded} style={{ color: "#2f3944", backgroundColor: "#f8fafc", transition: "none" }}>Close</button></div>
+          <div className="insight-modal-foot"><button type="button" onClick={closeExpanded} aria-label="Close insight" style={{ color: "#2f3944", backgroundColor: "#f8fafc", transition: "none" }}>Close</button></div>
         </motion.div>
       </motion.div>
     </AnimatePresence>, document.body)}
