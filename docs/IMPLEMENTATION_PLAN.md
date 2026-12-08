@@ -694,9 +694,16 @@ Record durable decisions here so new agents do not reopen settled questions with
 **Verification**
 - Solar calculations were independently checked against the Kyiv 2026-12-08 14:52 EET regression case (12:52 UTC; solar elevation remains above the daylight threshold).
 - Repository CI, TypeScript, lint, full unit suite, production build, Playwright and axe checks are pending on the pull request. No local build or visual screenshot inspection is claimed from this GitHub editing session.
-- Figma is not connected in this session; the Figma connection request has been surfaced and requires the user to connect the workspace before design-file inspection can occur.
+- Figma is now connected. The authenticated team seat is View-only; visual inspection can proceed once the user shares the existing NeverSleep Figma file URL with view access. The current account seat cannot edit that file.
 
 **Remaining acceptance gates**
-- Confirm CI passes, inspect uploaded desktop/mobile screenshots, and correct any visual or accessibility regressions.
+- Confirm the latest browser interaction and axe checks pass; inspect the resulting desktop/mobile screenshots and correct any visual or accessibility regressions.
 - Review the design in the connected Figma workspace once access is available.
 - Extend the canonical event schema and source pipeline for attributed public age claims only after privacy/source-policy review; until then the youngest-person metric must remain unavailable.
+
+
+### External preview / Figma status update
+
+- Vercel preview deployment checks currently fail because the linked account has exceeded its daily deployment quota (`api-deployments-free-per-day`). This is an infrastructure limit, not a build failure; no live deployment is claimed.
+- Figma connection is active, but the authenticated seat is View-only. The user must share the existing NeverSleep Figma file URL with view permission before a design-file session can be opened and the live UI compared against the design.
+- The youngest-money-maker tile is intentionally marked unavailable. The canonical event schema v1 and research extraction contract do not contain a structured, source-attributed person-age record. Adding this correctly requires a privacy-reviewed schema version and end-to-end ingestion/provenance work; the UI must not infer ages from names or biographies.
