@@ -28,199 +28,305 @@ async function noHorizontalOverflow(page, label) {
 }
 
 async function assertNoIdleEmerald(page, label) {
-  const idleRows = await page.locator(".eveÕÈZ®Ëkºwµçkz»§Â+a…æş
-Ş§ûZŠWè­û¥–‹­¦ë]ØZ]\ÚİÜœÙ]šY]ÜÜÚ^™JÈÚYˆMZYÚˆLJNÂ‚ˆËÈØœÙ\˜]ÜNˆ[Ù[Ù[X[XÜË˜XÚÙÜ›İ[™\ÛÛ][Û‹ØÜ›ÛØÚÚ[™È[™›Øİ\È™\İÜ˜][Û‹‚ˆÛÛœİ[œÚYÚ]ÛˆH\ÚİÜ›ØØ]ÜŠ‹š[œÚYÚXØ\™ŠK™š\œİ
+  const idleRows = await page.locator(".event-row.is-emerald:not(.is-new)").evaluateAll((nodes) => nodes.map((node) => ({
+    background: getComputedStyle(node).backgroundColor,
+    backgroundImage: getComputedStyle(node).backgroundImage,
+    symbol: getComputedStyle(node.querySelector(".event-symbol")).backgroundColor,
+    symbolShadow: getComputedStyle(node.querySelector(".event-symbol")).boxShadow,
+  })));
+  if (idleRows.length) {
+    for (const row of idleRows) {
+      assert.equal(row.backgroundImage, "none", `${label}: no permanent animated gradient on resting event cards`);
+      assert.equal(row.symbolShadow, "none", `${label}: no idle emerald dot glow`);
+      assert.notEqual(row.symbol, "rgb(28, 157, 105)", `${label}: no idle green event dot`);
+    }
+  }
+  const fills = await page.locator(".marker-shape > circle:not(.marker-selection-ring)").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fill));
+  assert.ok(!fills.includes("rgb(21, 155, 101)"), `${label}: no persistent green globe marker fill`);
+  const markerFilters = await page.locator(".map-marker .marker-shape").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).filter));
+  assert.ok(!markerFilters.some((filter) => filter.includes("27, 179, 115")), `${label}: no green globe marker glow`);
+}
 
-NÂˆ]ØZ][œÚYÚ]Û‹˜ÛXÚÊ
-NÂˆÛÛœİ[œÚYÚX[ÙÈH\ÚİÜ™Ù]T›ÛJ™X[ÙÈ‹È˜[YNˆ“[ÜİXİ]™H]™[Ø]YÛÜHˆJNÂˆ]ØZ][œÚYÚX[ÙËØZ]›ÜŠ
-NÂˆ]ØZ]\ÚİÜØZ]›Ü‘[˜İ[ÛŠ
+async function captureVisualVariants(page, prefix) {
+  await page.addStyleTag({ content: `
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
+    .event-ticker-track { animation:none !important; }
+  ` });
+  // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
+  assert.equal(await page.locator(".globe-glass-reflection").count(), 0, `${prefix}: sampled Liquid Glass lens must not mount`);
+  assert.equal(await page.locator(".globe-depth-blur").count(), 0, `${prefix}: globe blur overlay must not mount`);
+  const panel = page.locator(".globe-panel");
+  await page.locator(".globe-land-face").waitFor({ state: "visible" });
+  assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
+  assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
+  assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
+  assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
+  assert.match(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), /2\.4s/, "land illumination must share the coordinated solar transition");
+  assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
+    `${prefix}: globe panel must not apply backdrop filtering`);
+  assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
+    `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
+  for (const phase of ["dawn", "day", "dusk", "night"]) {
+    await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    await noHorizontalOverflow(page, `${prefix} ${phase}`);
+    await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
+    await audit(page, `${prefix} ${phase}`);
+    await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
+  }
+  await page.evaluate(() => document.querySelector(".app-shell")?.setAttribute("data-time-mode", "day"));
+}
 
-HOˆÈÛÛœİ[Ù[HØİ[Y[œ]Y\TÙ[XİÜŠ‹š[œÚYÚ[[Ù[ŠNÈ™]\›ˆH[[Ù[	‰ˆ[X™\ŠÙ]ÛÛ\]Yİ[J[Ù[
-K›ÜXÚ]JHHNNNÈJNÂˆ\ÜÙ\™\]X[
-]ØZ]\ÚİÜ›ØØ]ÜŠ˜›ÙHŠK™]˜[X]J
-›ÙJHOˆ›ÙKœİ[K›İ™\™›İÊKšY[ˆ‹ˆ›Ü[š[™È[ˆØœÙ\˜]ÜHX[ÙÈ]\İØÚÈ˜XÚÙÜ›İ[™ØÜ›Û[™ÈŠNÂˆ\ÜÙ\™\]X[
-]ØZ]\ÚİÜ›ØØ]ÜŠ‹›ØœÙ\˜]ÜKZXY[™ÈŠK™]˜[X]J
-›ÙJHOˆ›ÙKš[™\
-KYKˆHØœÙ\˜]ÜH˜XÚÙÜ›İ[™]\İ™H[™\Ú[H]ÈX[ÙÈ\ÈÜ[ˆŠNÂˆ]ØZ]›ÒÜš^›Û[İ™\™›İÊ\ÚİÜ™\ÚİÜØœÙ\˜]ÜHX[ÙÈŠNÂˆ]ØZ]]Y]
-\ÚİÜ™\ÚİÜØœÙ\˜]ÜHX[ÙÈŠNÂˆ]ØZ]\ÚİÜœØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÙ\ÚİÜ[ØœÙ\˜]ÜKYX[ÙËœ™È‹[YÙNˆ˜[ÙHJNÂˆ]ØZ]\ÚİÜšÙ^X›Ø\™œ™\ÜÊ‘\ØØ\HŠNÂˆ]ØZ][œÚYÚX[ÙËØZ]›ÜŠÈİ]Nˆ™]XÚYˆJNÂˆ]ØZ]\ÚİÜØZ]›Ü‘[˜İ[ÛŠ
+async function captureResponseVariants(page, prefix) {
+  // Use a disposable DOM fixture: directly mutating a React-owned event row is
+  // immediately reconciled away and does not exercise the arrival selectors.
+  for (const variant of ["soft", "deep"]) {
+    const fixtureId = `response-fixture-${prefix}-${variant}`;
+    const styles = await page.evaluate(({ fixtureId, variant }) => {
+      const host = document.querySelector(".app-shell");
+      if (!host) throw new Error("app shell missing for arrival fixture");
+      const node = document.createElement("button");
+      node.id = fixtureId;
+      node.type = "button";
+      node.setAttribute("aria-hidden", "true");
+      node.tabIndex = -1;
+      node.className = "event-row is-emerald is-new";
+      node.setAttribute("data-fresh-rank", "1");
+      node.setAttribute("data-response-variant", variant);
+      node.style.cssText = "position:fixed;left:24px;bottom:24px;width:340px;height:84px;z-index:9999;display:flex;align-items:center;padding:18px;pointer-events:none;--arrival-strength:" + (variant === "deep" ? ".95" : ".45");
+      node.textContent = variant === "deep" ? "Deep glass arrival response" : "Soft glass arrival response";
+      node.insertAdjacentHTML("afterbegin", '<span class="event-arrival-bloom"></span><span class="event-arrival-rim"></span>');
+      host.appendChild(node);
+      const before = getComputedStyle(node, "::before");
+      const after = getComputedStyle(node, "::after");
+      return { animationName: before.animationName, filter: before.filter, content: before.content, afterAnimation: after.animationName,
+        bloomAnimation: getComputedStyle(node.querySelector(".event-arrival-bloom"))?.animationName,
+        rimAnimation: getComputedStyle(node.querySelector(".event-arrival-rim"))?.animationName };
+    }, { fixtureId, variant });
+    assert.equal(styles.animationName, "event-green-arrival", `${prefix} ${variant}: qualifying arrival must use the one-shot green light wave`);
+    assert.notEqual(styles.content, "none", `${prefix} ${variant}: wave pseudo-element must be present`);
+    assert.equal(styles.filter, "none", `${prefix} ${variant}: arrival response must not run a costly backdrop blur filter`);
+    assert.equal(styles.bloomAnimation, "event-arrival-bloom", `${prefix} ${variant}: arrival bloom must run once`);
+    assert.equal(styles.rimAnimation, "event-rim-travel", `${prefix} ${variant}: highlight must travel the rounded card rim`);
+    assert.equal(styles.afterAnimation, "none", `${prefix} ${variant}: green priority arrivals must not also receive the blue sweep`);
+    await page.screenshot({ path: `artifacts/${prefix}-response-${variant}.png`, fullPage: false });
+    await page.locator(`#${fixtureId}`).evaluate((node) => node.remove());
+  }
+}
 
-HOˆØİ[Y[˜Xİ]™Q[[Y[Ë˜Û\ÜÓ\İ˜ÛÛZ[œÊš[œÚYÚXØ\™ŠJNÂ‚ˆËÈH[\™HØœÙ\˜]ÜHØ\™\È›İÈH[\˜Xİ]™Hİ\™˜XÙNÈ›ÈXÛÜ˜]]™H˜YÈ\ÚXÜÈ\™H\ÙY‚ˆ\ÜÙ\™\]X[
-]ØZ]\ÚİÜ›ØØ]ÜŠ‹š[œÚYÚXØ\™Ü›ÛOIØ]Û‰×HŠK˜Ûİ[
+try {
+  await mkdir("artifacts", { recursive: true });
 
-Kˆ˜[›İ\ˆØœÙ\˜]ÜHØ\™È]\İ™H\™XİH[\˜Xİ]™HŠNÂ‚ˆÛÛœİš[\ˆH\ÚİÜ™Ù]T›ÛJ˜]Ûˆ‹È˜[YNˆÑš[\‹ÈJNÂˆÛÛœİÛÛ›ÛYYH]ØZ]š[\‹™Ù]]šX]J˜\šXKXÛÛ›ÛÈŠNÂˆ\ÜÙ\›ÚÊÛÛ›ÛYY™š[\ˆ\ØÛÜİ\™H]\İY[YH]ÈÛÛ›ÛY[™[ŠNÂˆÛÛœİš[\”[™[H\ÚİÜ›ØØ]ÜŠÚYH‰ØÛÛ›ÛYYH—X
-NÂˆ\ÜÙ\›ÚÊ]ØZ]š[\”[™[˜Ûİ[
+  // Desktop: feed, filters, details, keyboard dismissal and focus restoration.
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+  const desktop = await desktopContext.newPage();
+  await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
+  await desktop.locator(".event-row").first().waitFor();
+  // Let the first solar phase settle before measuring the final palette contrast.
+  await desktop.waitForTimeout(2700);
+  await noHorizontalOverflow(desktop, "desktop default");
+  await audit(desktop, "desktop default");
+  await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
+  await assertNoIdleEmerald(desktop, "desktop resting state");
+  await captureVisualVariants(desktop, "desktop-visual");
+  await captureResponseVariants(desktop, "desktop");
+  for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await desktop.setViewportSize({ width, height });
+    await noHorizontalOverflow(desktop, `desktop ${width}x${height}`);
+  }
+  await desktop.setViewportSize({ width: 1440, height: 900 });
 
-K™š[\ˆ\ØÛÜİ\™H\™Ù]]\İ™[XZ[ˆ[İ[YÚ[HÛÛ\ÙYŠNÂˆ\ÜÙ\™\]X[
-]ØZ]š[\”[™[š\Õš\ÚX›J
-K˜[ÙK™š[\ˆÜ[ÛœÈÚİ[İ\ÛÛ\ÙYŠNÂˆËÈHÛØ™H\È[[[Û˜[HİXÚŞNÈXÙH™YYÛÛ›ÛÈ[ˆHš\ÚX›Hİš\™[İÈ]ˆËÈ[œİXYÙˆ[İÚ[™È^]ÜšYÚ	ÜÈY˜][Ü[YÛ›Y[ÈØÜ›Û[H[™\›™X]HÛØ™K‚ˆ]ØZ]š[\‹™]˜[X]J
-›ÙJHOˆ›ÙKœØÜ›Û[ÕšY]ÊÈ›ØÚÎˆ™[™‹™Z]š[Üˆš[œİ[ˆJJNÂˆ]ØZ]\ÚİÜØZ]›Ü•[Y[İ]
-LŒ
-NÂˆÛÛœİš[\›ŞH]ØZ]š[\‹˜›İ[™[™Ğ›Ş
+  // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
+  const insightButton = desktop.locator(".insight-card").first();
+  await insightButton.click();
+  const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
+  await insightDialog.waitFor();
+  await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
+  assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "opening an Observatory dialog must lock background scrolling");
+  assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "the Observatory background must be inert while its dialog is open");
+  await noHorizontalOverflow(desktop, "desktop Observatory dialog");
+  await audit(desktop, "desktop Observatory dialog");
+  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
+  await desktop.keyboard.press("Escape");
+  await insightDialog.waitFor({ state: "detached" });
+  await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
 
-NÂˆÛÛœİÛØ™P›ŞH]ØZ]\ÚİÜ›ØØ]ÜŠ‹™ÛØ™K\[™[ŠK˜›İ[™[™Ğ›Ş
+  // The entire Observatory card is now the interactive surface; no decorative drag physics are used.
+  assert.equal(await desktop.locator(".insight-card[role='button']").count(), 4,
+    "all four Observatory cards must be directly interactive");
 
-NÂˆ\ÜÙ\›ÚÊš[\›Ş	‰ˆÛØ™P›Ş	‰ˆš[\›ŞHHÛØ™P›ŞH
-ÈÛØ™P›ŞšZYÚˆ™\ÚİÜ™YYÛÛ›ÛÈ]\İ™H™XXÚX›H™[İÈHİXÚŞHÛØ™HŠNÂˆ]ØZ]š[\‹™›Øİ\Ê
-NÂˆ]ØZ]\ÚİÜšÙ^X›Ø\™œ™\ÜÊ‘[\ˆŠNÂˆ\ÜÙ\™\]X[
-]ØZ]š[\”[™[š\Õš\ÚX›J
-KYK™š[\ˆÜ[ÛœÈÚİ[Ü[ˆŠNÂˆ]ØZ]\ÚİÜšÙ^X›Ø\™œ™\ÜÊ‘[\ˆŠNÂ‚ˆÛÛœİš\œİ]™[H\ÚİÜ›ØØ]ÜŠ‹™]™[\›İÎš\ÚX›HŠK™š\œİ
+  const filter = desktop.getByRole("button", { name: /Filter/ });
+  const controlledId = await filter.getAttribute("aria-controls");
+  assert.ok(controlledId, "filter disclosure must identify its controlled panel");
+  const filterPanel = desktop.locator(`[id="${controlledId}"]`);
+  assert.ok(await filterPanel.count(), "filter disclosure target must remain mounted while collapsed");
+  assert.equal(await filterPanel.isVisible(), false, "filter options should start collapsed");
+  // The globe is intentionally sticky; place feed controls in the visible strip below it
+  // instead of allowing Playwright's default top alignment to scroll them underneath the globe.
+  await filter.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
+  const filterBox = await filter.boundingBox();
+  const globeBox = await desktop.locator(".globe-panel").boundingBox();
+  assert.ok(filterBox && globeBox && filterBox.y >= globeBox.y + globeBox.height,
+    "desktop feed controls must be reachable below the sticky globe");
+  await filter.focus();
+  await desktop.keyboard.press("Enter");
+  assert.equal(await filterPanel.isVisible(), true, "filter options should open");
+  await desktop.keyboard.press("Enter");
 
-NÂˆ]ØZ]š\œİ]™[™]˜[X]J
-›ÙJHOˆ›ÙKœØÜ›Û[ÕšY]ÊÈ›ØÚÎˆ™[™‹™Z]š[Üˆš[œİ[ˆJJNÂˆ]ØZ]\ÚİÜØZ]›Ü•[Y[İ]
-LŒ
-NÂˆ]ØZ]š\œİ]™[™›Øİ\Ê
-NÂˆ]ØZ]\ÚİÜšÙ^X›Ø\™œ™\ÜÊ‘[\ˆŠNÂˆ]ØZ]\ÚİÜ›ØØ]ÜŠ‹™]Z[\[™[ŠKØZ]›ÜŠ
-NÂˆ]ØZ]\ÚİÜšÙ^X›Ø\™œ™\ÜÊ‘\ØØ\HŠNÂˆ\ÜÙ\™\]X[
-]ØZ]š\œİ]™[™]˜[X]J
-›ÙJHOˆØİ[Y[˜Xİ]™Q[[Y[OOH›ÙJKYKˆ™\ÚİÜ\ØØ\HÚİ[ÛÜÙH]Z[È[™™\İÜ™H›Øİ\ÈÈHÙ[XİY™YY›İÈŠNÂ‚ˆËÈ[Øš[Nˆ[›[™HÛË\›İÈ™YY™[İÈHİXÚŞHÛØ™K]Z[ÚY][™›Øİ\È™\İÜ˜][Û‹‚ˆÛÛœİ[Øš[PÛÛ^H]ØZ]œ›İÜÙ\‹›™]ĞÛÛ^
-ÈšY]ÜÜˆÈÚYˆÎLZYÚˆK\Ó[Øš[NˆYK\ÕİXÚˆYK™YXÙY[İ[Ûˆ››Ë\™Y™\™[˜ÙHˆJNÂˆÛÛœİ[Øš[HH]ØZ][Øš[PÛÛ^›™]ÔYÙJ
-NÂˆ]ØZ][Øš[K™ÛİÊ˜\ÙUT“ÈØZ][[ˆ™ÛXÛÛ[ØYYˆJNÂˆ]ØZ][Øš[K›ØØ]ÜŠ‹™]™[\›İÈŠK™š\œİ
+  const firstEvent = desktop.locator(".event-row:visible").first();
+  await firstEvent.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await desktop.waitForTimeout(120);
+  await firstEvent.focus();
+  await desktop.keyboard.press("Enter");
+  await desktop.locator(".detail-panel").waitFor();
+  await desktop.keyboard.press("Escape");
+  assert.equal(await firstEvent.evaluate((node) => document.activeElement === node), true,
+    "desktop Escape should close details and restore focus to the selected feed row");
 
-KØZ]›ÜŠÈİ]Nˆ˜]XÚYˆJNÂˆ]ØZ][Øš[KØZ]›Ü•[Y[İ]
-Ì
-NÂˆÛÛœİÛØ™UšY]ÜÜH[Øš[K›ØØ]ÜŠ‹™ÛØ™K\[™[ŠNÂˆÛÛœİİ\Ü[™ÔØÜ›ÛH[Øš[K›ØØ]ÜŠ‹œİ\Ü[™Ë\ØÜ›ÛŠNÂˆÛÛœİÛØ™UšY]ÜÜ›ŞH]ØZ]ÛØ™UšY]ÜÜ˜›İ[™[™Ğ›Ş
+  // Mobile: inline two-row feed below a sticky globe, detail sheet and focus restoration.
+  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
+  const mobile = await mobileContext.newPage();
+  await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
+  await mobile.locator(".event-row").first().waitFor({ state: "attached" });
+  await mobile.waitForTimeout(2700);
+  const globeViewport = mobile.locator(".globe-panel");
+  const supportingScroll = mobile.locator(".supporting-scroll");
+  const globeViewportBox = await globeViewport.boundingBox();
+  const supportingScrollBox = await supportingScroll.boundingBox();
+  assert.ok(globeViewportBox && supportingScrollBox &&
+    supportingScrollBox.y >= globeViewportBox.y + globeViewportBox.height - 1,
+    "mobile supporting content must occupy a separate row below the globe");
+  const globeTopBeforeScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
+  await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+  await mobile.waitForTimeout(80);
+  const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
+  assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
+    "scrolling activity and Observatory content must not move or cover the globe");
+  assert.ok(await supportingScroll.evaluate((node) => node.scrollHeight > node.clientHeight),
+    "supporting content must scroll inside its own viewport");
+  await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
+  const inlineFeed = mobile.locator("#activity-feed");
+  assert.equal(await inlineFeed.isVisible(), true,
+    "the activity feed must be visible inline beneath the globe");
+  assert.equal(await inlineFeed.evaluate((node) => node.inert), false,
+    "the inline activity feed must remain available to assistive technology");
+  const feedRows = await mobile.locator(".event-items").evaluate((node) =>
+    getComputedStyle(node).gridTemplateRows.trim().split(/\s+/).length);
+  assert.equal(feedRows, 2, "mobile activity cards must be arranged in two rows");
+  await noHorizontalOverflow(mobile, "mobile default");
+  await audit(mobile, "mobile default");
+  await mobile.screenshot({ path: "artifacts/mobile-default.png", fullPage: false });
+  await assertNoIdleEmerald(mobile, "mobile resting state");
+  await captureVisualVariants(mobile, "mobile-visual");
+  await captureResponseVariants(mobile, "mobile");
+  for (const width of [320, 360, 375, 393, 430]) {
+    await mobile.setViewportSize({ width, height: 844 });
+    await noHorizontalOverflow(mobile, `mobile ${width}x844`);
+  }
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.locator(".event-row").first().scrollIntoViewIfNeeded();
+  const globeTop = await mobile.locator(".globe-panel").evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  assert.ok(globeTop <= 8, `mobile globe must remain sticky while the feed scrolls; top was ${globeTop}px`);
+  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
 
-NÂˆÛÛœİİ\Ü[™ÔØÜ›Û›ŞH]ØZ]İ\Ü[™ÔØÜ›Û˜›İ[™[™Ğ›Ş
+  // Touch users can open, inspect and dismiss the Observatory without navigating away.
+  const mobileInsightButton = mobile.locator(".insight-card").first();
+  await mobileInsightButton.tap();
+  const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
+  await mobileInsightDialog.waitFor();
+  await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
+  assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
+    "mobile Observatory dialogs must lock background scrolling");
+  assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
+    "mobile Observatory dialogs must isolate the background");
+  await noHorizontalOverflow(mobile, "mobile Observatory dialog");
+  await audit(mobile, "mobile Observatory dialog");
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
+  await mobile.keyboard.press("Escape");
+  await mobileInsightDialog.waitFor({ state: "detached" });
+  await mobile.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
 
-NÂˆ\ÜÙ\›ÚÊÛØ™UšY]ÜÜ›Ş	‰ˆİ\Ü[™ÔØÜ›Û›Ş	‰‚ˆİ\Ü[™ÔØÜ›Û›ŞHHÛØ™UšY]ÜÜ›ŞH
-ÈÛØ™UšY]ÜÜ›ŞšZYÚHKˆ›[Øš[Hİ\Ü[™ÈÛÛ[]\İØØİ\HHÙ\\˜]H›İÈ™[İÈHÛØ™HŠNÂˆÛÛœİÛØ™UÜ™Y›Ü™TØÜ›ÛH]ØZ]ÛØ™UšY]ÜÜ™]˜[X]J
-›ÙJHOˆ›ÙK™Ù]›İ[™[™ĞÛY[™Xİ
+  // Mobile cards remain tap-first and open the same accessible detail surface.
+  assert.equal(await mobile.locator(".insight-card[role='button']").count(), 4,
+    "mobile Observatory cards must remain directly interactive");
 
-KÜ
-NÂˆ]ØZ]İ\Ü[™ÔØÜ›Û™]˜[X]J
-›ÙJHOˆÈ›ÙKœØÜ›ÛÜH›ÙKœØÜ›ÛZYÚÈJNÂˆ]ØZ][Øš[KØZ]›Ü•[Y[İ]
-
-NÂˆÛÛœİÛØ™UÜY\”ØÜ›ÛH]ØZ]ÛØ™UšY]ÜÜ™]˜[X]J
-›ÙJHOˆ›ÙK™Ù]›İ[™[™ĞÛY[™Xİ
+  // Selecting a visible inline feed item opens the compact detail sheet over the globe.
+  const mobileEvent = mobile.locator(".event-row:visible").first();
+  await mobileEvent.click();
+  const detailDialog = mobile.locator(".detail-panel[role='dialog'][aria-modal='true']");
+  await detailDialog.waitFor();
+  const detailBox = await detailDialog.boundingBox();
+  const mobileViewport = mobile.viewportSize();
+  assert.ok(detailBox && mobileViewport && detailBox.y >= 12 && detailBox.y + detailBox.height <= mobileViewport.height - 12,
+    `mobile event detail must remain fully inside the viewport: ${JSON.stringify({ detailBox, mobileViewport })}`);
+  assert.equal(await mobile.locator(".main-stage").getAttribute("inert") !== null, true,
+    "the background stage must be inert while the detail sheet is open");
+  assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
+    "opening mobile details should focus the event heading");
+  await noHorizontalOverflow(mobile, "mobile detail sheet");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).overflowX), "hidden", "event detail must never scroll horizontally");
+  assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).clipPath.includes("round")), true, "event detail must clip its glass capture to rounded corners");
+  assert.equal(await detailDialog.locator(".detail-content").evaluate((node) => getComputedStyle(node).overflowY), "auto", "event detail content must scroll vertically inside the fixed window");
+  const detailClose = mobile.locator(".close-detail");
+  await detailClose.focus();
+  await mobile.keyboard.press("Shift+Tab");
+  assert.equal(await detailDialog.evaluate((dialog) => dialog.contains(document.activeElement)), true,
+    "Shift+Tab from the first mobile detail control must wrap inside the modal");
+  await mobile.keyboard.press("Tab");
+  assert.equal(await detailClose.evaluate((node) => document.activeElement === node), true,
+    "Tab from the last mobile detail control must wrap to the first control");
+  await audit(mobile, "mobile detail dialog");
+  await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: false });
+  await mobile.keyboard.press("Escape");
+  assert.equal(await mobileEvent.evaluate((node) => document.activeElement === node), true,
+    "closing mobile details should restore focus to the selected inline feed row");
 
-KÜ
-NÂˆ\ÜÙ\›ÚÊX]˜XœÊÛØ™UÜY\”ØÜ›ÛHÛØ™UÜ™Y›Ü™TØÜ›Û
-HHKˆœØÜ›Û[™ÈXİ]š]H[™ØœÙ\˜]ÜHÛÛ[]\İ›İ[İ™HÜˆÛİ™\ˆHÛØ™HŠNÂˆ\ÜÙ\›ÚÊ]ØZ]İ\Ü[™ÔØÜ›Û™]˜[X]J
-›ÙJHOˆ›ÙKœØÜ›ÛZYÚˆ›ÙK˜ÛY[ZYÚ
-Kˆœİ\Ü[™ÈÛÛ[]\İØÜ›Û[œÚYH]ÈİÛˆšY]ÜÜŠNÂˆ]ØZ]İ\Ü[™ÔØÜ›Û™]˜[X]J
-›ÙJHOˆÈ›ÙKœØÜ›ÛÜHÈJNÂˆÛÛœİ[›[™Q™YYH[Øš[K›ØØ]ÜŠˆØXİ]š]KY™YYŠNÂˆ\ÜÙ\™\]X[
-]ØZ][›[™Q™YYš\Õš\ÚX›J
-KYKˆHXİ]š]H™YY]\İ™Hš\ÚX›H[›[™H™[™X]HÛØ™HŠNÂˆ\ÜÙ\™\]X[
-]ØZ][›[™Q™YY™]˜[X]J
-›ÙJHOˆ›ÙKš[™\
-K˜[ÙKˆH[›[™HXİ]š]H™YY]\İ™[XZ[ˆ]˜Z[X›HÈ\ÜÚ\İ]™HXÚ›ÛÙŞHŠNÂˆÛÛœİ™YY›İÜÈH]ØZ][Øš[K›ØØ]ÜŠ‹™]™[Z][\ÈŠK™]˜[X]J
-›ÙJHO‚ˆÙ]ÛÛ\]Yİ[J›ÙJK™ÜšY[\]T›İÜËš[J
-KœÜ]
-×ÊËÊK›[™İ
-NÂˆ\ÜÙ\™\]X[
-™YY›İÜË‹›[Øš[HXİ]š]HØ\™È]\İ™H\œ˜[™ÙY[ˆÛÈ›İÜÈŠNÂˆ]ØZ]›ÒÜš^›Û[İ™\™›İÊ[Øš[K›[Øš[HY˜][ŠNÂˆ]ØZ]]Y]
-[Øš[K›[Øš[HY˜][ŠNÂˆ]ØZ][Øš[KœØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÛ[Øš[KYY˜][œ™È‹[YÙNˆ˜[ÙHJNÂˆ]ØZ]\ÜÙ\›ÒYQ[Y\˜[
-[Øš[K›[Øš[H™\İ[™Èİ]HŠNÂˆ]ØZ]Ø\\™Uš\İX[˜\šX[Ê[Øš[K›[Øš[K]š\İX[ŠNÂˆ]ØZ]Ø\\™T™\ÜÛœÙU˜\šX[Ê[Øš[K›[Øš[HŠNÂˆ›Üˆ
-ÛÛœİÚYÙˆÌÌŒÍŒÍÍKÎLËÌJHÂˆ]ØZ][Øš[KœÙ]šY]ÜÜÚ^™JÈÚYZYÚˆJNÂˆ]ØZ]›ÒÜš^›Û[İ™\™›İÊ[Øš[K[Øš[H	İÚY^
-NÂˆBˆ]ØZ][Øš[KœÙ]šY]ÜÜÚ^™JÈÚYˆÎLZYÚˆJNÂˆ]ØZ][Øš[K›ØØ]ÜŠ‹™]™[\›İÈŠK™š\œİ
+  // Developer animation lab: both buttons must drive the same event row and globe marker paths.
+  const labContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const lab = await labContext.newPage();
+  await lab.goto(`${baseURL}/dev/animations`, { waitUntil: "domcontentloaded" });
+  await lab.getByRole("button", { name: "Simulate blue event" }).click();
+  await lab.locator(".event-row.is-new:not(.is-emerald)").first().waitFor();
+  await lab.locator(".map-marker.marker-arrival-blue").first().waitFor({ state: "attached" });
+  const blueSweep = await lab.locator(".event-row.is-new:not(.is-emerald)").first().evaluate((node) => getComputedStyle(node, "::after").animationName);
+  assert.equal(blueSweep, "event-blue-arrival", "standard events must receive only the blue-white sweep");
+  await lab.getByRole("button", { name: "Simulate green event" }).click();
+  await lab.locator(".event-row.is-emerald.is-new").first().waitFor();
+  await lab.locator(".map-marker.marker-arrival-green").first().waitFor({ state: "attached" });
+  const greenRow = lab.locator(".event-row.is-emerald.is-new").first();
+  const greenSweeps = await greenRow.evaluate((node) => ({ green: getComputedStyle(node, "::before").animationName, blue: getComputedStyle(node, "::after").animationName }));
+  assert.equal(greenSweeps.green, "event-green-arrival", "priority events must receive the green sweep");
+  assert.equal(greenSweeps.blue, "none", "priority events must not receive a blue sweep");
+  await audit(lab, "developer event animation lab");
+  await lab.screenshot({ path: "artifacts/desktop-event-animation-lab.png", fullPage: false });
+  await labContext.close();
 
-KœØÜ›Û[ÕšY]ÒY“™YYY
+  // Reduced-motion preference keeps the interface usable while suppressing one-shot arrival travel.
+  const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  const reduced = await reducedContext.newPage();
+  await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
+  await reduced.locator(".insight-card").first().waitFor();
+  const reducedWave = await reduced.evaluate(() => {
+    const node = document.createElement("button");
+    node.className = "event-row is-emerald is-new";
+    node.setAttribute("data-response-variant", "deep");
+    node.setAttribute("data-fresh-rank", "1");
+    node.style.cssText = "position:fixed;left:24px;bottom:24px;width:320px;height:80px;--arrival-strength:.95";
+    document.querySelector(".app-shell")?.appendChild(node);
+    const animationName = getComputedStyle(node, "::before").animationName;
+    node.remove();
+    return animationName;
+  });
+  assert.equal(reducedWave, "none", "reduced motion must suppress the emerald glass wave");
+  await reducedContext.close();
 
-NÂˆÛÛœİÛØ™UÜH]ØZ][Øš[K›ØØ]ÜŠ‹™ÛØ™K\[™[ŠK™]˜[X]J
-›ÙJHOˆX]œ›İ[™
-›ÙK™Ù]›İ[™[™ĞÛY[™Xİ
-
-KÜ
-JNÂˆ\ÜÙ\›ÚÊÛØ™UÜH[Øš[HÛØ™H]\İ™[XZ[ˆİXÚŞHÚ[HH™YYØÜ›ÛÎÈÜØ\È	ÙÛØ™UÜ\
-NÂˆ]ØZ][Øš[K›ØØ]ÜŠ‹›ØœÙ\˜]ÜHŠKœØÜ›Û[ÕšY]ÒY“™YYY
-
-NÂˆ]ØZ][Øš[KœØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÛ[Øš[K[ØœÙ\˜]ÜKYÜšYœ™È‹[YÙNˆ˜[ÙHJNÂ‚ˆËÈİXÚ\Ù\œÈØ[ˆÜ[‹[œÜXİ[™\ÛZ\ÜÈHØœÙ\˜]ÜHÚ]İ]˜]šYØ][™È]Ø^K‚ˆÛÛœİ[Øš[R[œÚYÚ]ÛˆH[Øš[K›ØØ]ÜŠ‹š[œÚYÚXØ\™ŠK™š\œİ
-
-NÂˆ]ØZ][Øš[R[œÚYÚ]Û‹\
-
-NÂˆÛÛœİ[Øš[R[œÚYÚX[ÙÈH[Øš[K™Ù]T›ÛJ™X[ÙÈ‹È˜[YNˆ“[ÜİXİ]™H]™[Ø]YÛÜHˆJNÂˆ]ØZ][Øš[R[œÚYÚX[ÙËØZ]›ÜŠ
-NÂˆ]ØZ][Øš[KØZ]›Ü‘[˜İ[ÛŠ
-
-HOˆÈÛÛœİ[Ù[HØİ[Y[œ]Y\TÙ[XİÜŠ‹š[œÚYÚ[[Ù[ŠNÈ™]\›ˆH[[Ù[	‰ˆ[X™\ŠÙ]ÛÛ\]Yİ[J[Ù[
-K›ÜXÚ]JHHNNNÈJNÂˆ\ÜÙ\™\]X[
-]ØZ][Øš[K›ØØ]ÜŠ˜›ÙHŠK™]˜[X]J
-›ÙJHOˆ›ÙKœİ[K›İ™\™›İÊKšY[ˆ‹ˆ›[Øš[HØœÙ\˜]ÜHX[ÙÜÈ]\İØÚÈ˜XÚÙÜ›İ[™ØÜ›Û[™ÈŠNÂˆ\ÜÙ\™\]X[
-]ØZ][Øš[K›ØØ]ÜŠ‹›ØœÙ\˜]ÜKZXY[™ÈŠK™]˜[X]J
-›ÙJHOˆ›ÙKš[™\
-KYKˆ›[Øš[HØœÙ\˜]ÜHX[ÙÜÈ]\İ\ÛÛ]HH˜XÚÙÜ›İ[™ŠNÂˆ]ØZ]›ÒÜš^›Û[İ™\™›İÊ[Øš[K›[Øš[HØœÙ\˜]ÜHX[ÙÈŠNÂˆ]ØZ]]Y]
-[Øš[K›[Øš[HØœÙ\˜]ÜHX[ÙÈŠNÂˆ]ØZ][Øš[KœØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÛ[Øš[K[ØœÙ\˜]ÜKYX[ÙËœ™È‹[YÙNˆ˜[ÙHJNÂˆ]ØZ][Øš[KšÙ^X›Ø\™œ™\ÜÊ‘\ØØ\HŠNÂˆ]ØZ][Øš[R[œÚYÚX[ÙËØZ]›ÜŠÈİ]Nˆ™]XÚYˆJNÂˆ]ØZ][Øš[KØZ]›Ü‘[˜İ[ÛŠ
-
-HOˆØİ[Y[˜Xİ]™Q[[Y[Ë˜Û\ÜÓ\İ˜ÛÛZ[œÊš[œÚYÚXØ\™ŠJNÂ‚ˆËÈ[Øš[HØ\™È™[XZ[ˆ\Yš\œİ[™Ü[ˆHØ[YHXØÙ\ÜÚX›H]Z[İ\™˜XÙK‚ˆ\ÜÙ\™\]X[
-]ØZ][Øš[K›ØØ]ÜŠ‹š[œÚYÚXØ\™Ü›ÛOIØ]Û‰×HŠK˜Ûİ[
-
-Kˆ›[Øš[HØœÙ\˜]ÜHØ\™È]\İ™[XZ[ˆ\™XİH[\˜Xİ]™HŠNÂ‚ˆËÈÙ[Xİ[™ÈHš\ÚX›H[›[™H™YY][HÜ[œÈHÛÛ\Xİ]Z[ÚY]İ™\ˆHÛØ™K‚ˆÛÛœİ[Øš[Q]™[H[Øš[K›ØØ]ÜŠ‹™]™[\›İÎš\ÚX›HŠK™š\œİ
-
-NÂˆ]ØZ][Øš[Q]™[˜ÛXÚÊ
-NÂˆÛÛœİ]Z[X[ÙÈH[Øš[K›ØØ]ÜŠ‹™]Z[\[™[Ü›ÛOIÙX[ÙÉ×VØ\šXK[[Ù[IİYI×HŠNÂˆ]ØZ]]Z[X[ÙËØZ]›ÜŠ
-NÂˆÛÛœİ]Z[›ŞH]ØZ]]Z[X[ÙË˜›İ[™[™Ğ›Ş
-
-NÂˆÛÛœİ[Øš[UšY]ÜÜH[Øš[KšY]ÜÜÚ^™J
-NÂˆ\ÜÙ\›ÚÊ]Z[›Ş	‰ˆ[Øš[UšY]ÜÜ	‰ˆ]Z[›ŞHHLˆ	‰ˆ]Z[›ŞH
-È]Z[›ŞšZYÚH[Øš[UšY]ÜÜšZYÚHL‹ˆ[Øš[H]™[]Z[]\İ™[XZ[ˆ[H[œÚYHHšY]ÜÜˆ	Ò”ÓÓ‹œİš[™ÚYJÈ]Z[›Ş[Øš[UšY]ÜÜJ_X
-NÂˆ\ÜÙ\™\]X[
-]ØZ][Øš[K›ØØ]ÜŠ‹›XZ[‹\İYÙHŠK™Ù]]šX]Jš[™\ŠHOOH[YKˆH˜XÚÙÜ›İ[™İYÙH]\İ™H[™\Ú[HH]Z[ÚY]\ÈÜ[ˆŠNÂˆ\ÜÙ\™\]X[
-]ØZ][Øš[K›ØØ]ÜŠˆÙ]™[Y]Z[]]HŠK™]˜[X]J
-›ÙJHOˆØİ[Y[˜Xİ]™Q[[Y[OOH›ÙJKYKˆ›Ü[š[™È[Øš[H]Z[ÈÚİ[›Øİ\ÈH]™[XY[™ÈŠNÂˆ]ØZ]›ÒÜš^›Û[İ™\™›İÊ[Øš[K›[Øš[H]Z[ÚY]ŠNÂˆ\ÜÙ\™\]X[
-]ØZ]]Z[X[ÙË™]˜[X]J
-›ÙJHOˆÙ]ÛÛ\]Yİ[J›ÙJK›İ™\™›İÖ
-KšY[ˆ‹™]™[]Z[]\İ™]™\ˆØÜ›ÛÜš^›Û[HŠNÂˆ\ÜÙ\™\]X[
-]ØZ]]Z[X[ÙË™]˜[X]J
-›ÙJHOˆÙ]ÛÛ\]Yİ[J›ÙJK˜Û\]š[˜ÛY\Êœ›İ[™ŠJKYK™]™[]Z[]\İÛ\]ÈÛ\ÜÈØ\\™HÈ›İ[™YÛÜ›™\œÈŠNÂˆ\ÜÙ\™\]X[
-]ØZ]]Z[X[ÙË›ØØ]ÜŠ‹™]Z[XÛÛ[ŠK™]˜[X]J
-›ÙJHOˆÙ]ÛÛ\]Yİ[J›ÙJK›İ™\™›İÖJK˜]]È‹™]™[]Z[ÛÛ[]\İØÜ›Û™\XØ[H[œÚYHHš^YÚ[™İÈŠNÂˆÛÛœİ]Z[ÛÜÙHH[Øš[K›ØØ]ÜŠ‹˜ÛÜÙKY]Z[ŠNÂˆ]ØZ]]Z[ÛÜÙK™›Øİ\Ê
-NÂˆ]ØZ][Øš[KšÙ^X›Ø\™œ™\ÜÊ”ÚY
-ÕXˆŠNÂˆ\ÜÙ\™\]X[
-]ØZ]]Z[X[ÙË™]˜[X]J
-X[ÙÊHOˆX[ÙË˜ÛÛZ[œÊØİ[Y[˜Xİ]™Q[[Y[
-JKYKˆ”ÚY
-ÕXˆœ›ÛHHš\œİ[Øš[H]Z[ÛÛ›Û]\İÜ˜\[œÚYHH[Ù[ŠNÂˆ]ØZ][Øš[KšÙ^X›Ø\™œ™\ÜÊ•XˆŠNÂˆ\ÜÙ\™\]X[
-]ØZ]]Z[ÛÜÙK™]˜[X]J
-›ÙJHOˆØİ[Y[˜Xİ]™Q[[Y[OOH›ÙJKYKˆ•Xˆœ›ÛHH\İ[Øš[H]Z[ÛÛ›Û]\İÜ˜\ÈHš\œİÛÛ›ÛŠNÂˆ]ØZ]]Y]
-[Øš[K›[Øš[H]Z[X[ÙÈŠNÂˆ]ØZ][Øš[KœØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÛ[Øš[KY]Z[œ™È‹[YÙNˆ˜[ÙHJNÂˆ]ØZ][Øš[KšÙ^X›Ø\™œ™\ÜÊ‘\ØØ\HŠNÂˆ\ÜÙ\™\]X[
-]ØZ][Øš[Q]™[™]˜[X]J
-›ÙJHOˆØİ[Y[˜Xİ]™Q[[Y[OOH›ÙJKYKˆ˜ÛÜÚ[™È[Øš[H]Z[ÈÚİ[™\İÜ™H›Øİ\ÈÈHÙ[XİY[›[™H™YY›İÈŠNÂ‚ˆËÈ]™[Ü\ˆ[š[X][ÛˆXˆ›İ]ÛœÈ]\İš]™HHØ[YH]™[›İÈ[™ÛØ™HX\šÙ\ˆ]Ë‚ˆÛÛœİXÛÛ^H]ØZ]œ›İÜÙ\‹›™]ĞÛÛ^
-ÈšY]ÜÜˆÈÚYˆMZYÚˆLHJNÂˆÛÛœİXˆH]ØZ]XÛÛ^›™]ÔYÙJ
-NÂˆ]ØZ]X‹™ÛİÊ	Ø˜\ÙUT“KÙ]‹Ø[š[X][ÛœØÈØZ][[ˆ™ÛXÛÛ[ØYYˆJNÂˆ]ØZ]X‹™Ù]T›ÛJ˜]Ûˆ‹È˜[YNˆ”Ú[][]H›YH]™[ˆJK˜ÛXÚÊ
-NÂˆ]ØZ]X‹›ØØ]ÜŠ‹™]™[\›İËš\Ë[™]Î››İ
-š\ËY[Y\˜[
-HŠK™š\œİ
-
-KØZ]›ÜŠ
-NÂˆ]ØZ]X‹›ØØ]ÜŠ‹›X\[X\šÙ\‹›X\šÙ\‹X\œš]˜[X›YHŠK™š\œİ
-
-KØZ]›ÜŠÈİ]Nˆ˜]XÚYˆJNÂˆÛÛœİ›YTİÙY\H]ØZ]X‹›ØØ]ÜŠ‹™]™[\›İËš\Ë[™]Î››İ
-š\ËY[Y\˜[
-HŠK™š\œİ
-
-K™]˜[X]J
-›ÙJHOˆÙ]ÛÛ\]Yİ[J›ÙK˜Y\ˆŠK˜[š[X][Û“˜[YJNÂˆ\ÜÙ\™\]X[
-›YTİÙY\™]™[X›YKX\œš]˜[‹œİ[™\™]™[È]\İ™XÙZ]™HÛ›HH›YK]Ú]HİÙY\ŠNÂˆ]ØZ]X‹™Ù]T›ÛJ˜]Ûˆ‹È˜[YNˆ”Ú[][]HÜ™Y[ˆ]™[ˆJK˜ÛXÚÊ
-NÂˆ]ØZ]X‹›ØØ]ÜŠ‹™]™[\›İËš\ËY[Y\˜[š\Ë[™]ÈŠK™š\œİ
-
-KØZ]›ÜŠ
-NÂˆ]ØZ]X‹›ØØ]ÜŠ‹›X\[X\šÙ\‹›X\šÙ\‹X\œš]˜[YÜ™Y[ˆŠK™š\œİ
-
-KØZ]›ÜŠÈİ]Nˆ˜]XÚYˆJNÂˆÛÛœİÜ™Y[”›İÈHX‹›ØØ]ÜŠ‹™]™[\›İËš\ËY[Y\˜[š\Ë[™]ÈŠK™š\œİ
-
-NÂˆÛÛœİÜ™Y[”İÙY\ÈH]ØZ]Ü™Y[”›İË™]˜[X]J
-›ÙJHOˆ
-ÈÜ™Y[ˆÙ]ÛÛ\]Yİ[J›ÙK˜™Y›Ü™HŠK˜[š[X][Û“˜[YK›YNˆÙ]ÛÛ\]Yİ[J›ÙK˜Y\ˆŠK˜[š[X][Û“˜[YHJJNÂˆ\ÜÙ\™\]X[
-Ü™Y[”İÙY\Ë™Ü™Y[‹™]™[YÜ™Y[‹X\œš]˜[‹œš[Üš]H]™[È]\İ™XÙZ]™HHÜ™Y[ˆİÙY\ŠNÂˆ\ÜÙ\™\]X[
-Ü™Y[”İÙY\Ë˜›YK››Û™H‹œš[Üš]H]™[È]\İ›İ™XÙZ]™HH›YHİÙY\ŠNÂˆ]ØZ]]Y]
-X‹™]™[Ü\ˆ]™[[š[X][ÛˆXˆŠNÂˆ]ØZ]X‹œØÜ™Y[œÚİ
-È]ˆ˜\Y˜XİËÙ\ÚİÜY]™[X[š[X][Û‹[X‹œ™È‹[YÙNˆ˜[ÙHJNÂˆ]ØZ]XÛÛ^˜ÛÜÙJ
-NÂ‚ˆËÈ™YXÙY[[İ[Ûˆ™Y™\™[˜ÙHÙY\ÈH[\™˜XÙH\ØX›HÚ[Hİ\™\ÜÚ[™ÈÛ™K\Úİ\œš]˜[˜]™[‚ˆÛÛœİ™YXÙYÛÛ^H]ØZ]œ›İÜÙ\‹›™]ĞÛÛ^
-ÈšY]ÜÜˆÈÚYˆLZYÚˆK™YXÙY[İ[Ûˆœ™YXÙHˆJNÂˆÛÛœİ™YXÙYH]ØZ]™YXÙYÛÛ^›™]ÔYÙJ
-NÂˆ]ØZ]™YXÙY™ÛİÊ˜\ÙUT“ÈØZ][[ˆ™ÛXÛÛ[ØYYˆJNÂˆ]ØZ]™YXÙY›ØØ]ÜŠ‹š[œÚYÚXØ\™ŠK™š\œİ
-
-KØZ]›ÜŠ
-NÂˆÛÛœİ™YXÙYØ]™HH]ØZ]™YXÙY™]˜[X]J
-
-HOˆÂˆÛÛœİ›ÙHHØİ[Y[˜Ü™X]Q[[Y[
-˜]ÛˆŠNÂˆ›ÙK˜Û\ÜÓ˜[YHH™]™[\›İÈ\ËY[Y\˜[\Ë[™]ÈÂˆ›ÙKœÙ]]šX]J™]K\™\ÜÛœÙK]˜\šX[‹™Y\ŠNÂˆ›ÙKœÙ]]šX]J™]KYœ™\Ú\˜[šÈ‹ŒHŠNÂˆ›ÙKœİ[K˜ÜÜÕ^HœÜÚ][Û™š^YÛYŒØ›İÛNŒİÚYŒÌŒÚZYÚËKX\œš]˜[\İ™[™İ‹MHÂˆØİ[Y[œ]Y\TÙ[XİÜŠ‹˜\\Ú[ŠOË˜\[™Ú[
-›ÙJNÂˆÛÛœİ[š[X][Û“˜[YHHÙ]ÛÛ\]Yİ[J›ÙK˜™Y›Ü™HŠK˜[š[X][Û“˜[YNÂˆ›ÙKœ™[[İ™J
-NÂˆ™]\›ˆ[š[X][Û“˜[YNÂˆJNÂˆ\ÜÙ\™\]X[
-™YXÙYØ]™K››Û™H‹œ™YXÙY[İ[Ûˆ]\İİ\™\ÜÈH[Y\˜[Û\ÜÈØ]™HŠNÂˆ]ØZ]™YXÙYÛÛ^˜ÛÜÙJ
-NÂ‚ˆÛÛœÛÛK›ÙÊ”ÓÓ‹œİš[™ÚYJÈİ]\Îˆœ\ÜÙY‹™\İ[ÈK[ŠJNÂŸHØ]Ú
-\œ›ÜŠHÂˆÛÛœÛÛK™\œ›ÜŠ”ÓÓ‹œİš[™ÚYJÈİ]\Îˆ™˜Z[Y‹™\İ[ÈK[ŠJNÂˆ›İÈ\œ›ÜÂŸHš[˜[HÂˆ]ØZ]œ›İÜÙ\‹˜ÛÜÙJ
-NÂŸB
+  console.log(JSON.stringify({ status: "passed", results }, null, 2));
+} catch (error) {
+  console.error(JSON.stringify({ status: "failed", results }, null, 2));
+  throw error;
+} finally {
+  await browser.close();
+}
