@@ -80,6 +80,13 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
     await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
     "Key and Filter must share the same low-cost glass material");
+  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).transitionDuration),
+    await keyHost.evaluate((node) => getComputedStyle(node).transitionDuration),
+    "Key and Filter must share the same synchronized material transition");
+  assert.equal(await page.locator(".insight-live-card").first().evaluate((node) => getComputedStyle(node).transitionDuration),
+    "3.2s, 3.2s, 3.2s", "Observatory surfaces must share the global solar transition clock");
+  assert.equal(await page.locator(".city-light").first().evaluate((node) => getComputedStyle(node).transitionDuration),
+    "3.2s", "local city illumination must fade on the global solar transition clock");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
   assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
