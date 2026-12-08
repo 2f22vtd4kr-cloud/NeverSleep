@@ -37,22 +37,22 @@ export function IntelligenceObservatory() {
     return ([
       {
         id: "theme", eyebrow: "MARKET PULSE", title: "Most active event category",
-        value: theme ? theme.label : "—",
+        value: theme ? theme.label : "No live category data",
         detail: theme ? `Most accepted records in the current 24-hour sample are ${theme.label.toLowerCase()}.` : data?.storeStatus === "unavailable" ? "Live category data is temporarily unavailable." : data?.storeStatus === "not_configured" ? "Live research is not connected in this environment." : "Category data will appear when live research records are available.",
       },
       {
         id: "deal", eyebrow: "CAPITAL MOVEMENT", title: "Largest reported transaction",
-        value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "—",
+        value: deal ? money(deal.amount, deal.currency, deal.amountKind) : "No reported deal",
         detail: deal ? `${deal.summary} Amount: ${deal.amountKind === "estimated" ? "estimated" : "reported"} in ${deal.currency}. Currency values are not converted when a reliable rate is unavailable.` : "No comparable reported transaction is available in the current live data.",
       },
       {
         id: "unusual", eyebrow: "OUTLIER RADAR", title: "Most unusual signal",
-        value: unusual ? unusual.title : "—",
+        value: unusual ? unusual.title : "No unusual signal",
         detail: unusual ? `${unusual.summary} Its category is the least frequent in the current sample, with enough records available for comparison.` : "There is not enough live event data to identify an outlier yet.",
       },
       {
         id: "founder", eyebrow: "PEOPLE & FINANCE", title: "Youngest money-maker",
-        value: "—",
+        value: "Not collected",
         detail: data?.youngestPersonAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
       },
     ] as Widget[]);
@@ -122,7 +122,11 @@ export function IntelligenceObservatory() {
         whileTap={reduceMotion ? undefined : { scale: 0.985 }}
         transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
       >
-        <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading || !data ? "—" : widget.value}</div>
+        <div className="insight-copy">
+          <span className="insight-eyebrow">{widget.eyebrow}</span>
+          <h3>{widget.title}</h3>
+          <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Loading…" : widget.value}</div>
+        </div>
       </motion.article>)}
     </div>
     {selected && createPortal(<AnimatePresence>
