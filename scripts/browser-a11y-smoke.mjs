@@ -237,6 +237,12 @@ try {
     "the eye mark must hold and alternate on a 60-second cycle");
   assert.equal(await desktop.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the wordmark must share the eye's 60-second alternating cycle");
+  assert.equal(await desktop.locator(".brand-home").evaluate((node) => getComputedStyle(node).width), "162px",
+    "the animated brand must preserve the original 162px lockup footprint");
+  assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).width), "28px",
+    "the eye mark must preserve its original size");
+  assert.equal(await desktop.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).width), "116px",
+    "the wordmark must preserve its original size");
   await captureVisualVariants(desktop, "desktop-visual");
   await captureResponseVariants(desktop, "desktop");
   for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
