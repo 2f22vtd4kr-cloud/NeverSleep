@@ -2403,3 +2403,10 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
   border-color: var(--line-strong) !important;
   color: var(--ink) !important;
 }
+
+
+/* Observatory cards must follow the interpolated theme tokens directly. The
+   legacy 32-second .insight-card transition otherwise re-animates each frame. */
+.app-shell .insight-live-card {
+  transition: none !important;
+}
