@@ -329,17 +329,26 @@ try {
     const detailPalette = await detailDialog.evaluate((node) => {
       const shell = document.querySelector(".app-shell");
       const button = node.querySelector("button");
-      const shellStyle = getComputedStyle(shell);
-      return {
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--surface);color:var(--ink);border:1px solid var(--line-strong);";
+      const strongSurfaceProbe = document.createElement("span");
+      strongSurfaceProbe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--surface-strong);";
+      shell.append(probe, strongSurfaceProbe);
+      const probeStyle = getComputedStyle(probe);
+      const strongSurface = getComputedStyle(strongSurfaceProbe).backgroundColor;
+      const result = {
         background: getComputedStyle(node).backgroundColor,
         ink: getComputedStyle(node).color,
         border: getComputedStyle(node).borderTopColor,
-        surface: shellStyle.getPropertyValue("--surface").trim(),
-        inkToken: shellStyle.getPropertyValue("--ink").trim(),
-        line: shellStyle.getPropertyValue("--line-strong").trim(),
+        surface: probeStyle.backgroundColor,
+        inkToken: probeStyle.color,
+        line: probeStyle.borderTopColor,
         buttonBackground: button ? getComputedStyle(button).backgroundColor : null,
-        buttonSurface: shellStyle.getPropertyValue("--surface-strong").trim(),
+        buttonSurface: strongSurface,
       };
+      probe.remove();
+      strongSurfaceProbe.remove();
+      return result;
     });
     assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
     assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
