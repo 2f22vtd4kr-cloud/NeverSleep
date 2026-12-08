@@ -1444,13 +1444,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .event-lab-feed .event-row { min-height:96px; }
 @media(max-width:760px) { .event-lab-workspace { padding:10px 8px 24px; } .event-lab-heading { grid-template-columns:1fr; padding:14px; } .event-lab-actions { display:grid; grid-template-columns:1fr 1fr; } .event-lab-trigger { padding:0 8px; font-size:11px; } .event-lab-stage > .globe-panel { height:52dvh; min-height:320px; } .event-lab-feed { max-height:none; } }
 
-/* Palette changes: interpolate real surfaces briefly while the atmospheric gradients crossfade. */
-.app-shell { transition:background-color 1.8s ease,color 1.2s ease; }
-.globe-panel,.feed-panel,.stage-heading,.insight-card,.insight-modal,.activity-pulse,.stage-note,.event-row,.key-control,.map-key {
-  transition-property:background-color,color,border-color,box-shadow;
-  transition-duration:1.5s,900ms,1.5s,1.5s;
-  transition-timing-function:ease,ease,ease,ease;
-}
 .event-row.is-new { animation:event-row-arrive 420ms cubic-bezier(.16,1,.3,1) both; }
 @keyframes event-row-arrive { from { opacity:.55;transform:translate3d(0,8px,0) scale(.985); } to { opacity:1;transform:translate3d(0,0,0) scale(1); } }
 .insight-card { width:100%; text-align:left; cursor:pointer; outline-offset:4px; }
@@ -1686,7 +1679,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   transition-duration: var(--solar-transition) !important;
   transition-timing-function: cubic-bezier(.22,1,.36,1) !important;
 }
-.app-shell { transition-property: background-color, color !important; }
 .atmosphere-layer { transition-property: opacity !important; }
 .globe-land-side, .globe-land-face { transition-property: opacity !important; }
 .globe-ocean { transition-property: box-shadow !important; }
