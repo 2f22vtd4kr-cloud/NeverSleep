@@ -34,7 +34,7 @@ interface ActivityFeedProps {
   newEventIds?: string[];
 }
 
-export function ActivityFeed({ events, totalCount, categoryCounts, selectedId, onSelect, query, onQueryChange, category, onCategoryChange, onResetFilters, open, onClose, modal = false, inert = false, feedMode = "demo", newEventIds = [] }: ActivityFeedProps) {
+export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, query, onQueryChange, category, onCategoryChange, onResetFilters, open, onClose, modal = false, inert = false, feedMode = "demo", newEventIds = [] }: ActivityFeedProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (modal) closeRef.current?.focus(); }, [modal]);
   const filtered = hasActiveFilters({ category, query });
