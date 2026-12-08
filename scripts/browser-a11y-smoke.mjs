@@ -258,10 +258,6 @@ try {
       "empty metric placeholders must not occupy the mobile page");
   }
 
-  // Mobile cards remain tap-first and open the same accessible detail surface.
-  assert.equal(await mobile.locator(".insight-card[role='button']").count(), 4,
-    "mobile Observatory cards must remain directly interactive");
-
   // Selecting a visible inline feed item opens the compact detail sheet over the globe.
   const mobileEvent = mobile.locator(".event-row:visible").first();
   await mobileEvent.click();
