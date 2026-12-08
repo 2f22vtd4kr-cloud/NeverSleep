@@ -1814,3 +1814,36 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
 
 /* Demo fixtures keep their event facts and metadata, but never expose placeholder prose. */
 .feed-panel[data-feed-mode="demo"] .event-ticker { display: none !important; }
+
+/* One solar timing contract: 36s is 20% slower than the former 30s UI timing.
+   Atmosphere, globe materials, cards, controls and dialogs now crossfade together. */
+:root { --solar-transition: 36s !important; }
+.app-shell,.atmosphere-layer,.globe-panel,.globe-canvas,.globe-footer,
+.globe-land-side,.globe-land-face,.globe-ocean,.globe-ocean::before,
+.globe-ocean::after,.globe-glass-reflection,.feed-panel,.stage-heading,
+.stage-note,.event-row,.insight-card,.activity-pulse,.map-key,.detail-panel,
+.detail-panel.detail-quick-look[role="dialog"],.key-control,.filter-toggle,
+.insight-modal,.insight-modal * {
+  transition-duration:36s !important;
+  transition-timing-function:cubic-bezier(.22,1,.36,1) !important;
+}
+.app-shell { transition-property:background,background-color,color !important; }
+.atmosphere-layer { transition-property:opacity !important; }
+.globe-land-side,.globe-land-face { transition-property:fill,opacity,stroke !important; }
+.globe-ocean,.globe-glass-reflection { transition-property:background,background-color,border-color,box-shadow,opacity !important; }
+.globe-panel,.globe-canvas { transition-property:background,background-color,border-color,box-shadow !important; }
+.globe-ocean::before,.globe-ocean::after { transition-property:background,background-color,opacity,box-shadow !important; }
+.feed-panel,.stage-heading,.stage-note,.event-row,.insight-card,.activity-pulse,
+.map-key,.detail-panel,.detail-panel.detail-quick-look[role="dialog"],
+.key-control,.filter-toggle,.insight-modal,.insight-modal * {
+  transition-property:background,background-color,color,border-color,box-shadow,fill,stroke !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell,.atmosphere-layer,.globe-panel,.globe-canvas,.globe-footer,
+  .globe-land-side,.globe-land-face,.globe-ocean,.globe-ocean::before,
+  .globe-ocean::after,.globe-glass-reflection,.feed-panel,.stage-heading,
+  .stage-note,.event-row,.insight-card,.activity-pulse,.map-key,.detail-panel,
+  .key-control,.filter-toggle,.insight-modal,.insight-modal * {
+    transition-duration:.01ms !important;
+  }
+}
