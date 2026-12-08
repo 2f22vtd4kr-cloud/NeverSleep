@@ -77,8 +77,8 @@ export function frameCenter(frame: GlobeFrame = DEFAULT_FRAME): { x: number; y: 
 export const COMPACT_STAGE_WIDTH = 640;
 
 /**
- * Places the globe inside a measured stage. Wide stages keep the whole globe visible on the right so the
- * heading has clear space on the left; compact stages crop about a quarter of it at the right edge.
+ * Places the globe inside a measured stage. Wide stages centre the globe; compact stages crop it
+ * slightly at the right edge to preserve the mobile composition.
  */
 export function composeFrame(width: number, height: number, referenceHeight = height): GlobeFrame {
   if (width < COMPACT_STAGE_WIDTH) {
@@ -86,7 +86,7 @@ export function composeFrame(width: number, height: number, referenceHeight = he
     return { width, height, radius, centerX: width - radius * 0.52, centerY: height / 2 };
   }
   const radius = Math.max(120, Math.min(height * 0.43, width * 0.4));
-  return { width, height, radius, centerX: width - radius - Math.max(32, width * 0.06), centerY: height / 2 + 16 };
+  return { width, height, radius, centerX: width / 2, centerY: height / 2 };
 }
 
 /** Unit vectors of the view: screen-right (east), screen-up (north) and towards the viewer, in Earth-fixed coordinates. */

@@ -6,7 +6,7 @@ import { ChevronDown, Menu } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { formatCategory } from "@/lib/event-format";
 import {
-  DEFAULT_FRAME, DEFAULT_VIEW, composeFrame, interpolateView, isInView, normalizeView,
+  DEFAULT_FRAME, DEFAULT_VIEW, composeFrame, interpolateView, normalizeView,
   type GlobeView,
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -139,7 +139,6 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
     if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current);
   }, []);
 
-  const visibleCount = events.filter((event) => isInView(event, view, frame)).length;
   const routesPlaying = !reducedMotion;
 
   // Time-of-day palette follows the globe centre, but only after the gesture settles.
@@ -177,12 +176,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
           routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} />
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No {demoEvents ? "demo events" : "accepted events"} match the current search or filter.</p>}
-      <p id="globe-help" className="globe-instruction">Drag to rotate · click a marker to inspect</p>
       <MapKey visible={showKey} demo={demoEvents} />
-    </div>
-    <div className="globe-footer">
-      <span>{visibleCount} of {events.length} {demoEvents ? "demo events" : "accepted events"} in view</span>
-      <span>Zoom {view.zoom.toFixed(1)}× · {demoEvents ? "fixture" : "reported"} coordinates</span>
     </div>
   </section>;
 }

@@ -1708,3 +1708,109 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .stage-note, .event-row, .insight-card, .activity-pulse, .map-key, .detail-panel,
   .key-control, .filter-toggle { transition-duration: 0.01ms !important; }
 }
+
+
+/* Clean editorial pass: remove redundant page furniture and give category markers
+   a restrained, warm archival palette that remains distinct in day and night. */
+:root {
+  --event-funding: #9a6d57;
+  --event-acquisition: #85805f;
+  --event-deal: #66858a;
+  --event-launch: #94778c;
+}
+.app-shell[data-time-mode="night"] {
+  --event-funding: #bd8c70;
+  --event-acquisition: #a7a17a;
+  --event-deal: #88a9ad;
+  --event-launch: #b397aa;
+}
+.brand-home {
+  top: max(18px, calc(env(safe-area-inset-top) + 8px)) !important;
+  left: 18px !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+.brand-home-eye { width: 28px !important; height: 28px !important; }
+@media (max-width: 760px) {
+  .brand-home {
+    top: max(18px, calc(env(safe-area-inset-top) + 8px)) !important;
+    left: 18px !important;
+  }
+}
+.stage-heading, .stage-note, .stage-footnote, .topbar { display: none !important; }
+.globe-footer, .globe-instruction { display: none !important; }
+.feed-subheading { display: none !important; }
+.feed-bottom { justify-content: flex-end; }
+.observatory-heading, .observatory-foot { display: none !important; }
+.observatory { margin-top: 14px; }
+
+
+/* Complete the eye-to-wordmark lockup without crowding the globe. */
+.brand-home {
+  width: 124px !important;
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 22px;
+  transition: background-color 420ms cubic-bezier(.22,1,.36,1), transform 420ms cubic-bezier(.22,1,.36,1);
+}
+.brand-home-eye { flex: 0 0 28px; }
+.brand-home-wordmark {
+  display: block;
+  flex: 0 0 78px;
+  width: 78px !important;
+  height: 31px !important;
+  object-fit: contain;
+  opacity: .82;
+  transform: translateX(-3px);
+  transition: opacity 520ms cubic-bezier(.22,1,.36,1), transform 520ms cubic-bezier(.22,1,.36,1), filter var(--solar-transition) ease;
+}
+.brand-home:hover .brand-home-wordmark,
+.brand-home:focus-visible .brand-home-wordmark { opacity: 1; transform: translateX(0); }
+.app-shell[data-time-mode="night"] .brand-home-wordmark { filter: invert(1); }
+@media (max-width: 760px) {
+  .brand-home { width: 124px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-home, .brand-home-wordmark { transition: none !important; }
+}
+
+
+/* The event taxonomy stays vintage-toned across every solar phase, not only at night. */
+.app-shell[data-time-mode="dawn"],
+.app-shell[data-time-mode="day"],
+.app-shell[data-time-mode="dusk"] {
+  --event-funding: #9a6d57;
+  --event-acquisition: #85805f;
+  --event-deal: #66858a;
+  --event-launch: #94778c;
+}
+.app-shell[data-time-mode="night"] .brand-home-wordmark,
+body:has(.app-shell[data-time-mode="night"]) .brand-home-wordmark { filter: invert(1); }
+.brand-home-wordmark {
+  flex-basis: 116px !important;
+  width: 116px !important;
+  height: 46px !important;
+}
+.brand-home { width: 162px !important; }
+.event-ticker {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  mask-image: none !important;
+}
+
+body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
+  filter: brightness(0) invert(1) !important;
+}
+
+.app-shell[data-time-mode="night"] .brand-home-wordmark {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* Demo fixtures keep their event facts and metadata, but never expose placeholder prose. */
+.feed-panel[data-feed-mode="demo"] .event-ticker { display: none !important; }

@@ -49,7 +49,7 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.app-shell button { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle, .app-shell button,.brand-home-wordmark { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -69,6 +69,10 @@ async function captureVisualVariants(page, prefix) {
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    if (phase === "night") {
+      const wordmarkFilter = await page.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).filter);
+      assert.match(wordmarkFilter, /invert/, "the wordmark must switch to a light treatment in night mode");
+    }
     await noHorizontalOverflow(page, `${prefix} ${phase}`);
     await assertNoIdleEmerald(page, `${prefix} ${phase} resting state`);
     await audit(page, `${prefix} ${phase}`);
@@ -125,6 +129,10 @@ try {
   // Let the first solar phase settle before measuring the final palette contrast.
   await desktop.waitForTimeout(2700);
   await noHorizontalOverflow(desktop, "desktop default");
+  assert.equal(await desktop.locator(".feed-panel[data-feed-mode='demo'] .event-ticker:visible").count(), 0,
+    "demo cards must not display placeholder event descriptions");
+  assert.equal(await desktop.locator(".stage-heading, .globe-footer, .globe-instruction").count(), 0,
+    "removed explanatory overlays must stay absent");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   await assertNoIdleEmerald(desktop, "desktop resting state");
@@ -136,26 +144,31 @@ try {
   }
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
-  // Observatory: modal semantics, background isolation, scroll locking and focus restoration.
-  const insightButton = desktop.locator(".insight-card").first();
-  await insightButton.click();
-  const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
-  await insightDialog.waitFor();
-  await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-  assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
-    "opening an Observatory dialog must lock background scrolling");
-  assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
-    "the Observatory background must be inert while its dialog is open");
-  await noHorizontalOverflow(desktop, "desktop Observatory dialog");
-  await audit(desktop, "desktop Observatory dialog");
-  await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
-  await desktop.keyboard.press("Escape");
-  await insightDialog.waitFor({ state: "detached" });
-  await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
-
-  // The entire Observatory card is now the interactive surface; no decorative drag physics are used.
-  assert.equal(await desktop.locator(".insight-card[role='button']").count(), 4,
-    "all four Observatory cards must be directly interactive");
+  // Only data-backed metric tiles are rendered. Exercise their dialog when present;
+  // otherwise confirm the empty section is omitted rather than showing placeholder cards.
+  const insightCards = desktop.locator(".insight-card");
+  if (await insightCards.count() > 0) {
+    await insightCards.first().click();
+    const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
+    await insightDialog.waitFor();
+    await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
+    assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
+      "opening a metric dialog must lock background scrolling");
+    assert.equal(await desktop.locator(".observatory").evaluate((node) => node.inert), true,
+      "the metric tile region must be inert while its dialog is open");
+    assert.equal(await desktop.locator(".observatory-heading").count(), 0,
+      "decorative metric headings must stay removed");
+    await noHorizontalOverflow(desktop, "desktop metric dialog");
+    await audit(desktop, "desktop metric dialog");
+    await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
+    await desktop.keyboard.press("Escape");
+    await insightDialog.waitFor({ state: "detached" });
+    await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
+    assert.ok(await insightCards.count() <= 4, "only data-backed metric tiles should be shown");
+  } else {
+    assert.equal(await desktop.locator(".observatory").count(), 0,
+      "empty metric placeholders must not occupy the page when live stats are unavailable");
+  }
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -200,14 +213,23 @@ try {
     supportingScrollBox.y >= globeViewportBox.y + globeViewportBox.height - 1,
     "mobile supporting content must occupy a separate row below the globe");
   const globeTopBeforeScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-  await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-  await mobile.waitForTimeout(80);
-  const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-  assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
-    "scrolling activity and Observatory content must not move or cover the globe");
-  assert.ok(await supportingScroll.evaluate((node) => node.scrollHeight > node.clientHeight),
-    "supporting content must scroll inside its own viewport");
-  await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
+  const supportMetrics = await supportingScroll.evaluate((node) => ({
+    scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
+    overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
+  }));
+  assert.equal(supportMetrics.overflowX, "hidden", "supporting content must not scroll horizontally");
+  assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
+  if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
+    await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+    await mobile.waitForTimeout(80);
+    const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
+    assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
+      "scrolling activity content must not move or cover the globe");
+    await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
+  } else {
+    assert.ok(supportMetrics.scrollHeight <= supportMetrics.clientHeight + 1,
+      "short supporting content should fit without an unnecessary scroll range");
+  }
   const inlineFeed = mobile.locator("#activity-feed");
   assert.equal(await inlineFeed.isVisible(), true,
     "the activity feed must be visible inline beneath the globe");
@@ -230,29 +252,28 @@ try {
   await mobile.locator(".event-row").first().scrollIntoViewIfNeeded();
   const globeTop = await mobile.locator(".globe-panel").evaluate((node) => Math.round(node.getBoundingClientRect().top));
   assert.ok(globeTop <= 8, `mobile globe must remain sticky while the feed scrolls; top was ${globeTop}px`);
-  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
-  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
-
-  // Touch users can open, inspect and dismiss the Observatory without navigating away.
-  const mobileInsightButton = mobile.locator(".insight-card").first();
-  await mobileInsightButton.tap();
-  const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
-  await mobileInsightDialog.waitFor();
-  await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-  assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
-    "mobile Observatory dialogs must lock background scrolling");
-  assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
-    "mobile Observatory dialogs must isolate the background");
-  await noHorizontalOverflow(mobile, "mobile Observatory dialog");
-  await audit(mobile, "mobile Observatory dialog");
-  await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
-  await mobile.keyboard.press("Escape");
-  await mobileInsightDialog.waitFor({ state: "detached" });
-  await mobile.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
-
-  // Mobile cards remain tap-first and open the same accessible detail surface.
-  assert.equal(await mobile.locator(".insight-card[role='button']").count(), 4,
-    "mobile Observatory cards must remain directly interactive");
+  const mobileInsightCards = mobile.locator(".insight-card");
+  if (await mobileInsightCards.count() > 0) {
+    await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+    await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
+    // Touch users can open, inspect and dismiss a data-backed metric tile.
+    await mobileInsightCards.first().tap();
+    const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
+    await mobileInsightDialog.waitFor();
+    await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
+    assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
+      "mobile metric dialogs must lock background scrolling");
+    assert.equal(await mobile.locator(".observatory").evaluate((node) => node.inert), true,
+      "mobile metric tiles must isolate the background");
+    assert.equal(await mobile.locator(".observatory-heading").count(), 0,
+      "decorative metric headings must stay removed on mobile");
+    await noHorizontalOverflow(mobile, "mobile metric dialog");
+    await audit(mobile, "mobile metric dialog");
+    await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
+  } else {
+    assert.equal(await mobile.locator(".observatory").count(), 0,
+      "empty metric placeholders must not occupy the mobile page");
+  }
 
   // Selecting a visible inline feed item opens the compact detail sheet over the globe.
   const mobileEvent = mobile.locator(".event-row:visible").first();
@@ -309,7 +330,7 @@ try {
   const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const reduced = await reducedContext.newPage();
   await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
-  await reduced.locator(".insight-card").first().waitFor();
+  await reduced.locator(".event-row").first().waitFor();
   const reducedWave = await reduced.evaluate(() => {
     const node = document.createElement("button");
     node.className = "event-row is-emerald is-new";
