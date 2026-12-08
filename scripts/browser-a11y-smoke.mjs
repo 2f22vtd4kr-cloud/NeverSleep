@@ -187,6 +187,19 @@ try {
   await desktop.locator(".event-row").first().waitFor();
   // Let the first solar phase settle before measuring the final palette contrast.
   await desktop.waitForTimeout(3600);
+  const themeDebug = await desktop.locator(".app-shell").evaluate((node) => {
+    const card = node.querySelector(".insight-live-card");
+    const description = card?.querySelector(".insight-card-description");
+    const shellStyle = getComputedStyle(node);
+    return {
+      mode: node.getAttribute("data-time-mode"),
+      surfaceToken: shellStyle.getPropertyValue("--surface").trim(),
+      mutedToken: shellStyle.getPropertyValue("--muted").trim(),
+      cardBackground: card ? getComputedStyle(card).backgroundColor : null,
+      descriptionColor: description ? getComputedStyle(description).color : null,
+    };
+  });
+  console.log("solar theme debug", JSON.stringify(themeDebug));
   await noHorizontalOverflow(desktop, "desktop default");
   assert.equal(await desktop.locator(".feed-panel[data-feed-mode='demo'] .event-ticker:visible").count(), 0,
     "demo cards must not display placeholder event descriptions");
