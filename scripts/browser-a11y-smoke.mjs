@@ -144,8 +144,10 @@ try {
   await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
   assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
     "opening an Observatory dialog must lock background scrolling");
-  assert.equal(await desktop.locator(".observatory-heading").evaluate((node) => node.inert), true,
-    "the Observatory background must be inert while its dialog is open");
+  assert.equal(await desktop.locator(".observatory").evaluate((node) => node.inert), true,
+    "the metric tile region must be inert while its dialog is open");
+  assert.equal(await desktop.locator(".observatory-heading").count(), 0,
+    "decorative Observatory headings must stay removed");
   await noHorizontalOverflow(desktop, "desktop Observatory dialog");
   await audit(desktop, "desktop Observatory dialog");
   await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
