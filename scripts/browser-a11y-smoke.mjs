@@ -51,6 +51,7 @@ async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .app-shell .insight-live-card,.app-shell .insight-live-card * { transition:none !important; }
+    .app-shell .atmosphere-layer,.app-shell[data-time-mode] .brand-home-wordmark { transition:none !important; }
     .brand-home-eye,.brand-home-wordmark { animation:none !important; }
     .brand-home-eye { opacity:1 !important; transform:translateY(-50%) !important; }
     .brand-home-wordmark { opacity:0 !important; transform:translateY(-50%) !important; }
