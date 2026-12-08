@@ -40,9 +40,7 @@ export function EventRow({ event, selected, onSelect, freshRank }: EventRowProps
       <span>{formatCategory(event.category)}{aiProduct ? " · AI product" : ""}</span>
       <span>{event.location}</span>
     </span>
-    <span className="event-ticker" aria-label={ticker}>
-      <span className="event-ticker-track"><span>{ticker}</span><span aria-hidden="true">{ticker}</span></span>
-    </span>
+    <span className="event-ticker" aria-label={ticker}>{ticker}</span>
     <span className="event-card-time">{event.timeAgo}</span>
   </button>;
 }
