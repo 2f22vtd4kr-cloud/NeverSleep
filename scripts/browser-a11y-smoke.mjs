@@ -322,7 +322,7 @@ try {
   const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const reduced = await reducedContext.newPage();
   await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
-  await reduced.locator(".insight-card").first().waitFor();
+  await reduced.locator(".event-row").first().waitFor();
   const reducedWave = await reduced.evaluate(() => {
     const node = document.createElement("button");
     node.className = "event-row is-emerald is-new";
