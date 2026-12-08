@@ -2223,9 +2223,9 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition-property: background-color, color, box-shadow !important;
-  transition-duration: 200ms, var(--solar-transition), 200ms !important;
-  transition-timing-function: ease, cubic-bezier(.4,0,.2,1), ease !important;
+  transition-property: background-color, box-shadow !important;
+  transition-duration: 200ms, 200ms !important;
+  transition-timing-function: ease, ease !important;
 }
 .app-shell .map-key.lg-glass {
   background-color: var(--lg-glass) !important;
@@ -2243,7 +2243,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell .search-field input::placeholder {
   color: var(--ink) !important;
   -webkit-text-fill-color: var(--ink) !important;
-  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 .app-shell .insight-live-card,
 .app-shell .insight-live-card .insight-copy,
@@ -2356,11 +2355,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 }
 
 
-/* Keep the globe container's background transition active in every phase so
-   entering and leaving night use the same interpolated surface token. */
-.app-shell .globe-panel,
-.app-shell .globe-canvas {
-}
 .app-shell .insight-event-context a {
   -webkit-text-fill-color: var(--accent) !important;
 }
