@@ -676,3 +676,27 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Local verification: `npm run typecheck`, `npm run lint`, `npm test` (139 passed, 1 skipped before removing the obsolete dot-mask test), and `npm run build` passed. Production Playwright review at 1440×900, 390×844 and 320×740 reported no horizontal overflow or page errors. Quick-look measured inside the mobile viewport; both dialogs use rounded clip paths. The actual screenshots were reviewed: desktop continents are continuous, mobile globe is cropped at the shorter stage while retaining its diameter, and both popup surfaces remain inside rounded viewport bounds.
 - Solar regression test added for later dusk at the equator on the March equinox. Browser acceptance updated to assert continuous SVG land, no dot canvas, hidden widget title/ordinal rows, slow land interpolation and fixed rounded mobile detail.
 - Next: complete axe-enabled Playwright suite, inspect all four palettes and button press feedback at desktop/mobile, then commit, open PR, wait for CI, and merge only after the checks are green.
+
+
+## December 8 corrective pass — solar phases, Observatory, glass and brand
+
+**Status: partial — implementation committed to a focused branch; CI/browser verification and Figma review pending.**
+
+**Changes**
+- Corrected `lib/solar-time.ts`: removed the artificial 24-minute solar shift, lowered the daylight transition threshold to avoid switching Kyiv to dusk while the sun is still clearly above the horizon, and classified dawn/dusk by solar elevation direction so sunrise is a first-class phase.
+- Added solar regression tests for sunrise, sunset, local-night city lights and Kyiv at 14:52 EET.
+- Replaced the four hard-coded Observatory sample charts/values with the four source-grounded 24-hour metrics from `/api/intelligence-stats`. Removed the illustrative-data note. The youngest-money-maker card stays explicitly unavailable until the data model can retain an attributable public age claim; no age is guessed.
+- Replaced Filter's separate sampled Liquid Glass button with the same native Glisse glass Button implementation used by Key. Both controls now share one CSS glass material and avoid an extra WebGL/DOM backdrop-capture instance.
+- Added a 60-second alternating eye/wordmark animation, with approximately 30 seconds per mark and a short eased hand-off; reduced-motion users retain the static eye.
+- Unified the registered solar token and visible surface transition timing at 3.2 seconds, removed phase-specific hard-coded search/stat text colours, and changed the night globe panel to use the interpolated registered surface token.
+- Updated browser QA to assert the data-backed Observatory, shared Key/Filter material, synchronized solar timing and brand cycle.
+
+**Verification**
+- Solar calculations were independently checked against the Kyiv 2026-12-08 14:52 EET regression case (12:52 UTC; solar elevation remains above the daylight threshold).
+- Repository CI, TypeScript, lint, full unit suite, production build, Playwright and axe checks are pending on the pull request. No local build or visual screenshot inspection is claimed from this GitHub editing session.
+- Figma is not connected in this session; the Figma connection request has been surfaced and requires the user to connect the workspace before design-file inspection can occur.
+
+**Remaining acceptance gates**
+- Confirm CI passes, inspect uploaded desktop/mobile screenshots, and correct any visual or accessibility regressions.
+- Review the design in the connected Figma workspace once access is available.
+- Extend the canonical event schema and source pipeline for attributed public age claims only after privacy/source-policy review; until then the youngest-person metric must remain unavailable.
