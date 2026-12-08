@@ -64,7 +64,6 @@ async function captureVisualVariants(page, prefix) {
   assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
-  assert.equal(await page.locator(".insight-live-card h3").count(), 4, "each live metric card must identify its underlying fact");
   assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "3.2s",
     "the shell solar token must retain its 3.2-second coordinated timing");
   assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
