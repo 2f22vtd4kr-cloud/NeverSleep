@@ -2374,3 +2374,13 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   .brand-home { left: 18px !important; }
   .insight-live-card { min-height: 142px !important; }
 }
+
+
+/* The night globe uses the same registered panel token as the other phases.
+   Avoid the former hard-coded night-only background snap. */
+.app-shell[data-time-mode="night"] { --globe-panel-surface: #18243b; }
+body:has(main.app-shell[data-time-mode="night"]) .globe-panel,
+body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
+  background-color: var(--globe-panel-surface) !important;
+  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
