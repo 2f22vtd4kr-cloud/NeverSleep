@@ -2192,6 +2192,10 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .insight-sample-note { margin:7px 3px 0; color:var(--muted); font:500 9px/1.3 var(--sans); letter-spacing:.045em; text-align:right; }
 .app-shell[data-time-mode="night"] .insight-visual-card { background:var(--surface) !important; border-color:var(--line-strong) !important; }
 .app-shell[data-time-mode="night"] .insight-visual-card .insight-value { color:var(--ink) !important; }
+.app-shell[data-time-mode="dawn"] .insight-visual-card,
+.app-shell[data-time-mode="dusk"] .insight-visual-card { background-color:rgba(255,250,252,.97) !important; }
+.app-shell[data-time-mode="dawn"] .insight-visual-card .insight-value,
+.app-shell[data-time-mode="dusk"] .insight-visual-card .insight-value { color:#25202b !important; }
 @media(max-width:760px) {
   .insight-visual-card { min-height:146px !important; padding:13px 13px 11px !important; }
   .insight-visual { height:58px; }
