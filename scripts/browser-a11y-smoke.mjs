@@ -243,8 +243,10 @@ try {
   await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
   assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
     "mobile Observatory dialogs must lock background scrolling");
-  assert.equal(await mobile.locator(".observatory-heading").evaluate((node) => node.inert), true,
-    "mobile Observatory dialogs must isolate the background");
+  assert.equal(await mobile.locator(".observatory").evaluate((node) => node.inert), true,
+    "mobile metric tile region must be inert while its dialog is open");
+  assert.equal(await mobile.locator(".observatory-heading").count(), 0,
+    "decorative Observatory headings must stay removed on mobile");
   await noHorizontalOverflow(mobile, "mobile Observatory dialog");
   await audit(mobile, "mobile Observatory dialog");
   await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
