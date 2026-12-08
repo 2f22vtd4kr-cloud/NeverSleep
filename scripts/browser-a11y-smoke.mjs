@@ -48,6 +48,8 @@ async function assertNoIdleEmerald(page, label) {
 }
 
 async function captureVisualVariants(page, prefix) {
+  const originalMode = await page.locator(".app-shell").getAttribute("data-time-mode") ?? "day";
+  const originalTheme = await page.locator(".app-shell").getAttribute("data-theme") ?? "light";
   await page.addStyleTag({ content: `
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .app-shell .insight-live-card,.app-shell .insight-live-card * { transition:none !important; }
@@ -127,7 +129,7 @@ async function captureVisualVariants(page, prefix) {
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }
-  await page.evaluate(() => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", "day"); shell?.setAttribute("data-theme", "light"); });
+  await page.evaluate(({ mode, theme }) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", theme); }, { mode: originalMode, theme: originalTheme });
 }
 
 async function captureResponseVariants(page, prefix) {
@@ -186,7 +188,7 @@ try {
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
   // Let the first solar phase settle before measuring the final palette contrast.
-  await desktop.waitForTimeout(3600);
+  await desktop.waitForTimeout(5000);
   const themeDebug = await desktop.locator(".app-shell").evaluate((node) => {
     const card = node.querySelector(".insight-live-card");
     const description = card?.querySelector(".insight-card-description");
@@ -217,8 +219,17 @@ try {
     token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
   }));
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
-  assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
+  assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card"].every((name) => shellPalette.properties.includes(name)),
     `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
+  for (const selector of [".event-row", ".insight-live-card"]) {
+    const properties = await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+    assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color"),
+      `${selector} must consume the shared palette tokens without a second, lagging colour transition: ${properties.join(", ")}`);
+  }
+  assert.equal(await desktop.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "0s",
+    "globe land must inherit the shared colour token rather than a legacy long fill/stroke fade");
+  assert.equal(await desktop.locator(".globe-ocean").evaluate((node) => getComputedStyle(node).transitionDuration), "0s",
+    "globe ocean must inherit the shared colour token rather than a legacy long background fade");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
