@@ -11,7 +11,7 @@ import {
 } from "@/lib/globe-geometry";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MapKey } from "./MapKey";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { Button as GlisseButton } from "glisse";
 import type { SolarPhase } from "@/lib/solar-time";
 import { solarPhaseForView } from "@/lib/solar-time";
 
@@ -169,9 +169,9 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-canvas" ref={canvasRef}>
       <div className="globe-toolbar">
-      <GlassButton asChild size="md" pull={false} live tint={0.16} className="key-glass-host">
-        <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
-      </GlassButton>
+      <GlisseButton size="lg" variant="glass" className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">
+        Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" />
+      </GlisseButton>
       <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
