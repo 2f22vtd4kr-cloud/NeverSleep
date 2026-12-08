@@ -2289,6 +2289,9 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
+  transition-property: background-color, box-shadow !important;
+  transition-duration: 200ms, 200ms !important;
+  transition-timing-function: ease, ease !important;
 }
 
 /* The brand alternates between the eye and the wordmark in the same footprint.
