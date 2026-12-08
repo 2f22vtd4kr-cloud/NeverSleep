@@ -1803,3 +1803,7 @@ body:has(.app-shell[data-time-mode="night"]) .brand-home-wordmark { filter: inve
   white-space: nowrap;
   mask-image: none !important;
 }
+
+body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
+  filter: brightness(0) invert(1) !important;
+}
