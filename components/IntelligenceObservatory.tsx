@@ -125,7 +125,7 @@ function MiniVisual({ id }: { id: WidgetId }) {
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
           transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.8 }}>
           <div className="insight-modal-top"><button ref={closeRef} type="button" onClick={closeExpanded} aria-label="Close insight"><X size={20} /></button></div>
-          <h3 id="insight-modal-title">{selected.title}</h3>
+          <h3 id="insight-modal-title">Financial signal</h3>
           <div className="insight-modal-value">{selected.value}</div>
           <p style={{ color: "#3d4246", transition: "none" }}>{selected.detail}</p>
           {selected.id === "theme" && data?.hottestTheme && <div className="insight-event-list">
