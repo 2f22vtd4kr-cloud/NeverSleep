@@ -1847,3 +1847,9 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
     transition-duration:.01ms !important;
   }
 }
+
+/* Keep the night globe shell a single solid surface even under the atmospheric layers. */
+body:has(main.app-shell[data-time-mode="night"]) .globe-panel,
+body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
+  background:#18243b !important;
+}
