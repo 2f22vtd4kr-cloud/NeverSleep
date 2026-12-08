@@ -2266,6 +2266,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   -webkit-text-fill-color: var(--muted) !important;
 }
 .app-shell .insight-live-card h3 { font-size: 12px; line-height: 1.35; font-weight: 550; }
+.app-shell .insight-live-card .insight-card-description { font-size: 11px; line-height: 1.45; }
 .insight-live-card { min-height: 164px !important; }
 .insight-value-empty { color: var(--muted) !important; font-size: 18px !important; }
 .insight-event-context {
@@ -2347,6 +2348,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 @media (max-width: 760px) {
   .brand-home { left: 18px !important; }
   .insight-live-card { min-height: 142px !important; }
+  .app-shell .insight-live-card .insight-card-description { font-size: 10px; }
 }
 
 
