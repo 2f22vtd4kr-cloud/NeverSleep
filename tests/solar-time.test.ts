@@ -31,3 +31,13 @@ test("Kyiv and Moscow remain in daylight at local lunchtime on a winter day", ()
   assert.equal(solarPhaseAt(kyivNoon, 50.45, 30.52), "day");
   assert.equal(solarPhaseAt(moscowNoon, 55.75, 37.62), "day");
 });
+
+test("city lights fade in across local twilight rather than waiting for the globe centre to enter night", async () => {
+  const { nightLightIntensity } = await import("../lib/solar-time.ts");
+  const day = new Date("2026-03-20T12:00:00Z");
+  const twilight = new Date("2026-03-20T19:15:00Z");
+  const night = new Date("2026-03-20T23:00:00Z");
+  assert.equal(nightLightIntensity(day, 0, 0), 0);
+  assert.ok(nightLightIntensity(twilight, 0, 0) > 0);
+  assert.equal(nightLightIntensity(night, 0, 0), 1);
+});
