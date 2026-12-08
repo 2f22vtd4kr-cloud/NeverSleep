@@ -2201,3 +2201,31 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   .insight-change { font-size:10px; }
   .insight-sample-note { margin-top:6px; font-size:8px; }
 }
+
+/* The Key is clear liquid glass, not a theme-tinted pill. Keep the optical layer live
+   so the scene beneath it refracts continuously; only its label follows the solar ink. */
+.key-glass-host .key-control,
+.key-glass-host .key-control:hover,
+.key-glass-host .key-control.is-active,
+.app-shell[data-time-mode="night"] .key-glass-host .key-control,
+.app-shell[data-time-mode="night"] .key-glass-host .key-control:hover,
+.app-shell[data-time-mode="night"] .key-glass-host .key-control.is-active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  transition: color 3.2s cubic-bezier(.4,0,.2,1) !important;
+}
+.key-glass-host .key-control .disclosure-chevron { color: currentColor; }
+
+/* Subtle city-light clusters appear through the land at night and fade away with dawn.
+   Their brightness is independent of the globe's material tint and follows the same
+   registered solar theme transition as the rest of the interface. */
+.night-city-lights { opacity:0; transition:opacity 3.2s cubic-bezier(.4,0,.2,1); pointer-events:none; }
+.night-city-lights circle {
+  fill:#ffe9a6;
+  opacity:var(--city-intensity,.7);
+  filter:drop-shadow(0 0 2px rgba(255,220,135,.95)) drop-shadow(0 0 5px rgba(255,190,95,.55));
+}
+.app-shell[data-time-mode="night"] .night-city-lights { opacity:.92; }
+@media (prefers-reduced-motion:reduce) { .night-city-lights { transition:none !important; } }
