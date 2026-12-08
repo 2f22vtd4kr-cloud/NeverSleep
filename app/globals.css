@@ -2086,8 +2086,9 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 /* Do not let the browser switch native controls to dark mode ahead of the scene. */
 .app-shell[data-time-mode] { color-scheme: light !important; }
 
-/* Interpolate theme tokens at their source so every consumer receives the same
-   continuous colour at the same instant, including SVG globe materials. */
+/* Interpolate registered theme tokens at their source. Consumers use those
+   tokens directly; do not add a second transition to their background/text/fill
+   properties or they lag behind the palette and can lose contrast mid-crossfade. */
 .app-shell {
   transition:
     --bg var(--solar-transition) cubic-bezier(.4,0,.2,1),
@@ -2114,40 +2115,16 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     --globe-inner-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-card var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-card-hover var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    --globe-panel-surface var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    background-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    color var(--solar-transition) cubic-bezier(.4,0,.2,1);
+    --globe-panel-surface var(--solar-transition) cubic-bezier(.4,0,.2,1);
 }
 
-/* Every visible surface and every text-bearing control follows the same crossfade.
-   Keep transform/interaction animations independent from the solar palette. */
-.app-shell :where(
-  .globe-panel, .globe-canvas, .globe-ocean, .globe-ocean::before, .globe-ocean::after,
-  .globe-glass-reflection, .globe-land-face, .globe-land-side,
-  .feed-panel, .stage-heading, .stage-note, .event-row, .event-main, .event-heading,
-  .event-description, .event-location, .event-meta, .event-amount,
-  .observatory, .insight-card, .insight-copy, .insight-eyebrow, .insight-card h3, .insight-value,
-  .detail-panel, .insight-modal, .map-key, .key-control, .filter-toggle,
-  .search-field, .search-field input, .search-field input::placeholder,
-  .filter-options, .filter-options button, .icon-control, .globe-footer,
-  .brand-home-wordmark, .event-symbol, .type-glyph, .cluster-disc, .cluster-count
-) {
-  transition-property: background-color, color, border-color, box-shadow, fill, stroke, filter !important;
-  transition-duration: var(--solar-transition) !important;
-  transition-timing-function: cubic-bezier(.4,0,.2,1) !important;
-}
-
-/* Gradients are driven by interpolating registered globe material tokens above;
-   atmosphere layers crossfade over the same clock. */
+/* These are actual opacity/filter effects, not consumers of interpolated colours. */
 .app-shell .atmosphere-layer {
   transition: opacity var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
-.app-shell .globe-ocean {
-  transition: background var(--solar-transition) cubic-bezier(.4,0,.2,1), border-color var(--solar-transition) cubic-bezier(.4,0,.2,1), box-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+.app-shell[data-time-mode] .brand-home-wordmark {
+  transition: filter var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
-.app-shell .globe-land-face,
-.app-shell .globe-land-side { transition: fill var(--solar-transition) cubic-bezier(.4,0,.2,1), stroke var(--solar-transition) cubic-bezier(.4,0,.2,1) !important; }
-.app-shell[data-time-mode] .brand-home-wordmark { transition: filter var(--solar-transition) cubic-bezier(.4,0,.2,1) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .app-shell, .app-shell *, .app-shell *::before, .app-shell *::after {
@@ -2257,7 +2234,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 
 
@@ -2282,9 +2258,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell .insight-live-card {
   background: var(--surface) !important;
   border-color: var(--line-strong) !important;
-  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    border-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 .app-shell .insight-live-card .insight-eyebrow,
 .app-shell .insight-live-card .insight-card-description,
@@ -2317,8 +2290,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 
 /* The brand alternates between the eye and the wordmark in the same footprint.
@@ -2382,7 +2353,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 body:has(main.app-shell[data-time-mode="night"]) .globe-panel,
 body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   background-color: var(--globe-panel-surface) !important;
-  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 
 
@@ -2390,7 +2360,6 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
    entering and leaving night use the same interpolated surface token. */
 .app-shell .globe-panel,
 .app-shell .globe-canvas {
-  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 .app-shell .insight-event-context a {
   -webkit-text-fill-color: var(--accent) !important;
