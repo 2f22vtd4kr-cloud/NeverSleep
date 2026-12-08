@@ -1627,7 +1627,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* Unified mobile globe/feed geometry and one coordinated solar transition.
    Keep the sphere's measured radius untouched; only its containing row is shorter. */
-:root { --solar-transition: 8s; }
+:root { --solar-transition: 2.4s; }
 @media (max-width: 760px) {
   .main-stage {
     grid-template-rows: minmax(272px, 43.2dvh) minmax(0, 1fr) !important;
@@ -1673,7 +1673,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell[data-time-mode="night"] .globe-canvas { background: #18243b !important; }
 .app-shell[data-time-mode="night"] .globe-footer { color: #c6d3e7 !important; }
 
-/* Palette changes share one duration across the globe, atmosphere, cards and
+/* Palette changes share one 2.4-second duration across the globe, atmosphere, cards and
    selected-event window so no surface snaps ahead of the globe lighting. */
 .app-shell,
 .atmosphere-layer,
