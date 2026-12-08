@@ -2384,3 +2384,14 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   background-color: var(--globe-panel-surface) !important;
   transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
+
+
+/* Keep the globe container's background transition active in every phase so
+   entering and leaving night use the same interpolated surface token. */
+.app-shell .globe-panel,
+.app-shell .globe-canvas {
+  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
+.app-shell .insight-event-context a {
+  -webkit-text-fill-color: var(--accent) !important;
+}
