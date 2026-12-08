@@ -51,6 +51,9 @@ async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
     *,*::before,*::after { transition:none !important; }
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
+    .brand-home-eye,.brand-home-wordmark { animation:none !important; }
+    .brand-home-eye { opacity:1 !important; transform:translateY(-50%) !important; }
+    .brand-home-wordmark { opacity:0 !important; transform:translateY(-50%) !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -61,7 +64,7 @@ async function captureVisualVariants(page, prefix) {
   assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
-  assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
+  assert.equal(await page.locator(".insight-live-card h3").count(), 4, "each live metric card must identify its underlying fact");
   assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "3.2s",
     "the shell solar token must retain its 3.2-second coordinated timing");
   assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
@@ -71,7 +74,16 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
   const keyHost = page.locator(".key-control.lg-button");
+  const filterGlass = page.locator(".filter-toggle.lg-button");
   assert.equal(await keyHost.count(), 1, "Key must use Glisse's native glass Button");
+  assert.equal(await filterGlass.count(), 1, "Filter must use the same Glisse glass Button implementation");
+  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
+    await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
+    "Key and Filter must share the same low-cost glass material");
+  assert.equal(await page.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the eye mark must hold and alternate on a 60-second cycle");
+  assert.equal(await page.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the wordmark must share the eye's 60-second alternating cycle");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
   assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
@@ -167,7 +179,6 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const [selector, expectedDuration] of [
-    [".app-shell", "3.2s"],
     [".atmosphere-layer", "3.2s"],
     [".globe-land-face", "3.2s, 3.2s"],
     [".globe-ocean", "3.2s, 3.2s, 3.2s"],
