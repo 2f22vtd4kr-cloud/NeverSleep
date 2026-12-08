@@ -186,7 +186,7 @@ try {
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
   // Let the first solar phase settle before measuring the final palette contrast.
-  await desktop.waitForTimeout(2700);
+  await desktop.waitForTimeout(3600);
   await noHorizontalOverflow(desktop, "desktop default");
   assert.equal(await desktop.locator(".feed-panel[data-feed-mode='demo'] .event-ticker:visible").count(), 0,
     "demo cards must not display placeholder event descriptions");
