@@ -125,6 +125,10 @@ try {
   // Let the first solar phase settle before measuring the final palette contrast.
   await desktop.waitForTimeout(2700);
   await noHorizontalOverflow(desktop, "desktop default");
+  assert.equal(await desktop.locator(".feed-panel[data-feed-mode='demo'] .event-ticker:visible").count(), 0,
+    "demo cards must not display placeholder event descriptions");
+  assert.equal(await desktop.locator(".stage-heading, .globe-footer, .globe-instruction").count(), 0,
+    "removed explanatory overlays must stay absent");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   await assertNoIdleEmerald(desktop, "desktop resting state");
