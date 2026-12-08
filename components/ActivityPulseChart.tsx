@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import type { IntelligenceStats } from "@/lib/intelligence-stats";
 
 const SERIES = [
-  ["funding", "Funding", "#4e86b7"],
-  ["acquisition", "Acquisitions", "#7c9fb9"],
-  ["commercial_deal", "Commercial", "#a5b9c8"],
-  ["partnership", "Partnerships", "#6c9b91"],
-  ["launch", "Launches", "#b5a0c4"],
-  ["public_market", "Markets", "#c6aa83"],
-  ["other", "Other", "#9ba3aa"],
+  ["funding", "Funding", "#ef6848"],
+  ["acquisition", "Acquisitions", "#e3aa32"],
+  ["commercial_deal", "Commercial", "#20a69a"],
+  ["partnership", "Partnerships", "#3e9c68"],
+  ["launch", "Launches", "#b65a9d"],
+  ["public_market", "Markets", "#547bd4"],
+  ["other", "Other", "#87919d"],
 ] as const;
 
 export function ActivityPulseChart({ stats }: { stats: IntelligenceStats }) {
