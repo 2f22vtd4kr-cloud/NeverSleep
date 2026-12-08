@@ -82,7 +82,7 @@ async function captureVisualVariants(page, prefix) {
   assert.ok(cityLightState.some((city) => city.isNight && city.visible), "a local-night city must render a visible luminous cluster");
   assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
-    await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
+    await page.evaluate((mode) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light"); }, phase);
     assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
     if (phase === "night") {
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
@@ -98,7 +98,7 @@ async function captureVisualVariants(page, prefix) {
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }
-  await page.evaluate(() => document.querySelector(".app-shell")?.setAttribute("data-time-mode", "day"));
+  await page.evaluate(() => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", "day"); shell?.setAttribute("data-theme", "light"); });
 }
 
 async function captureResponseVariants(page, prefix) {
