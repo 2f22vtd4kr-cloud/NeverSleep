@@ -1811,3 +1811,6 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
 .app-shell[data-time-mode="night"] .brand-home-wordmark {
   filter: brightness(0) invert(1) !important;
 }
+
+/* Demo fixtures keep their event facts and metadata, but never expose placeholder prose. */
+.feed-panel[data-feed-mode="demo"] .event-ticker { display: none !important; }
