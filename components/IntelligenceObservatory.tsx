@@ -55,7 +55,7 @@ export function IntelligenceObservatory() {
         value: "—",
         detail: data?.youngestPersonAge.explanation ?? "The current canonical event schema does not collect founder ages. This widget will only become available after a permitted source explicitly states a person’s age in a meaningful financial role, the claim can be attributed, and a privacy review approves its display. No age is inferred from a name, photograph or profile.",
       },
-    ];
+    ].filter((widget) => widget.value !== "—");
   }, [data]);
 
   const openExpanded = useCallback((id: WidgetId) => { returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setExpanded(id); }, []);
@@ -105,6 +105,7 @@ export function IntelligenceObservatory() {
   }, [expanded, closeExpanded]);
 
   const selected = widgets.find((widget) => widget.id === expanded);
+  if (widgets.length === 0) return null;
   return <section className="observatory" aria-label="Financial insights">
     <div className="observatory-grid">
       {widgets.map((widget) => <motion.article
