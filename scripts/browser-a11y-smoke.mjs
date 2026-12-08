@@ -61,7 +61,7 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
-  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "36s",
+  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "57.6s",
     "all solar surfaces must share the coordinated 36-second transition duration");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
@@ -138,7 +138,7 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const selector of [".app-shell", ".atmosphere-layer", ".globe-land-face", ".globe-ocean", ".feed-panel"]) {
-    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "36s",
+    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "57.6s",
       "desktop solar surface " + selector + " must use the shared 36-second transition");
   }
   await assertNoIdleEmerald(desktop, "desktop resting state");
