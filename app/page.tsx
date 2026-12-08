@@ -4,10 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { EventDetails } from "@/components/EventDetails";
 import { GlobePanel } from "@/components/GlobePanel";
-import { StageFooter } from "@/components/StageFooter";
 import { IntelligenceObservatory } from "@/components/IntelligenceObservatory";
-import { StageHeading } from "@/components/StageHeading";
-import { TopBar } from "@/components/TopBar";
 import { DEMO_EVENTS, type ActivityEvent } from "@/lib/demo-data";
 import { toActivityEvents } from "@/lib/event-adapter";
 import { eventsResponseSchema } from "@/lib/api-contract";
@@ -149,18 +146,15 @@ export default function Home() {
       <span className="atmosphere-layer atmosphere-dusk" />
       <span className="atmosphere-layer atmosphere-night" />
     </div>
-    <TopBar feedMode={feedMode} />
     <div className="workspace">
-      <section className="main-stage" inert={detailModal} aria-label="Global activity">
+      <section className="main-stage" inert={detailModal} aria-label="Financial events">
         <GlobePanel events={filteredEvents} demoMode={feedMode === "demo"} selectedId={selected?.id ?? null} onSelect={chooseEvent}
           onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
         <div className="supporting-scroll">
-          <StageHeading feedMode={feedMode} />
           <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
             query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
             open={true} onClose={() => {}} modal={false} inert={detailModal} feedMode={feedMode} newEventIds={newEventIds} />
           <IntelligenceObservatory />
-          <StageFooter feedMode={feedMode} />
         </div>
       </section>
       {selected && <EventDetails event={selected} onClose={closeDetails} modal={detailModal} />}
