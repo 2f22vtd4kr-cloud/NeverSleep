@@ -184,7 +184,7 @@ try {
     token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
   }));
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
-  assert.ok(["--surface", "--ink", "--muted", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
+  assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
     "all major UI and globe colours must interpolate at the token source");
   assert.ok(shellPalette.durations.every((duration) => duration === "3.2s"),
     "all registered solar colour tokens must share the same transition duration");
