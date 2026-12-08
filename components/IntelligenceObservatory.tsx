@@ -111,7 +111,7 @@ export function IntelligenceObservatory() {
   }, [expanded, closeExpanded]);
 
   const selected = widgets.find((widget) => widget.id === expanded);
-  return <section className="observatory" aria-labelledby="observatory-title">
+  return <section className="observatory" aria-label="Financial insights">
     {data && <ActivityPulseChart stats={data} />}
     <div className="observatory-grid">
       {widgets.map((widget) => <motion.article
