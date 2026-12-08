@@ -2195,7 +2195,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell[data-time-mode="dawn"] .insight-visual-card,
 .app-shell[data-time-mode="dusk"] .insight-visual-card { background:rgba(255,250,252,.97) !important; }
 .app-shell[data-time-mode="dawn"] .insight-visual-card .insight-value,
-.app-shell[data-time-mode="dusk"] .insight-visual-card .insight-value { color:#25202b !important; -webkit-text-fill-color:#25202b !important; }
+.app-shell[data-time-mode="dusk"] .insight-visual-card .insight-value { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
 @media(max-width:760px) {
   .insight-visual-card { min-height:146px !important; padding:13px 13px 11px !important; }
   .insight-visual { height:58px; }
