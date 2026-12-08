@@ -2291,8 +2291,8 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition-property: background-color, box-shadow !important;
-  transition-duration: 200ms, 200ms !important;
+  transition-property: box-shadow, transform !important;
+  transition-duration: 180ms, 180ms !important;
   transition-timing-function: ease, ease !important;
 }
 
