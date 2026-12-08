@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useId, useMemo, type CSSProperties } from "react";
 import { geoDistance, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import world from "visionscarto-world-atlas/world/110m.json";
@@ -39,7 +39,7 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
     <defs><clipPath id={clipId}><circle cx={center.x} cy={center.y} r={radius} /></clipPath></defs>
     <g clipPath={`url(#${clipId})`}>
       <path d={path} className="globe-land-side" transform="translate(0 3)" />
-      <path d={path} className="globe-land-face" />\n      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.05 + city.intensity * .55} style={{ "--city-intensity": city.intensity } as React.CSSProperties} />)}</g>
+      <path d={path} className="globe-land-face" />\n      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.05 + city.intensity * .55} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
     </g>
   </svg>;
 }
