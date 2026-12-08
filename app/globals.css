@@ -2223,6 +2223,10 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 
 /* Per-city night lights: independent of the globe-centre theme. Day and twilight cities have zero strength. */
 .night-city-lights { opacity:1; pointer-events:none; }
+.app-shell[data-time-mode="dawn"] .night-city-lights,
+.app-shell[data-time-mode="day"] .night-city-lights,
+.app-shell[data-time-mode="dusk"] .night-city-lights { opacity:0; }
+.app-shell[data-time-mode="night"] .night-city-lights { opacity:1; }
 .city-light { pointer-events:none; }
 .city-light circle { pointer-events:none; }
 .city-light-glow { fill:#ffd783; opacity:.34; filter:blur(2.8px) drop-shadow(0 0 7px rgba(255,205,112,.95)); }
