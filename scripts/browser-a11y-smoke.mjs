@@ -236,24 +236,22 @@ try {
   assert.ok(globeViewportBox && supportingScrollBox &&
     supportingScrollBox.y >= globeViewportBox.y + globeViewportBox.height - 1,
     "mobile supporting content must occupy a separate row below the globe");
-  const globeTopBeforeScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-  const supportMetrics = await supportingScroll.evaluate((node) => ({
-    scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
-    overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
+  const mobileScrollMetrics = await mobile.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+    documentHeight: document.documentElement.scrollHeight,
+    viewportHeight: window.innerHeight,
+    bodyOverflowY: getComputedStyle(document.body).overflowY,
   }));
-  assert.ok(supportMetrics.scrollWidth <= supportMetrics.clientWidth + 1, "supporting content must not overflow horizontally");
-  assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
-  if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
-    await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-    await mobile.waitForTimeout(80);
-    const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-    assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
-      "scrolling activity content must not move or cover the globe");
-    await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
-  } else {
-    assert.ok(supportMetrics.scrollHeight <= supportMetrics.clientHeight + 1,
-      "short supporting content should fit without an unnecessary scroll range");
-  }
+  assert.ok(mobileScrollMetrics.documentWidth <= mobileScrollMetrics.viewportWidth + 1,
+    "mobile page must not overflow horizontally");
+  assert.ok(mobileScrollMetrics.documentHeight > mobileScrollMetrics.viewportHeight,
+    "mobile supporting content must remain reachable through natural page scrolling");
+  assert.notEqual(mobileScrollMetrics.bodyOverflowY, "hidden",
+    "mobile document scrolling must remain available");
+  await mobile.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await mobile.waitForTimeout(100);
+  await mobile.evaluate(() => window.scrollTo(0, 0));
   const inlineFeed = mobile.locator("#activity-feed");
   assert.equal(await inlineFeed.isVisible(), true,
     "the activity feed must be visible inline beneath the globe");
