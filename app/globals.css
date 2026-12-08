@@ -1623,3 +1623,88 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .detail-panel.detail-quick-look[role="dialog"] { -webkit-backdrop-filter:blur(18px) saturate(150%); }
   .quick-look-link { -webkit-backdrop-filter:blur(16px) saturate(150%); }
 }
+
+
+/* Unified mobile globe/feed geometry and one coordinated solar transition.
+   Keep the sphere's measured radius untouched; only its containing row is shorter. */
+:root { --solar-transition: 8s; }
+@media (max-width: 760px) {
+  .main-stage {
+    grid-template-rows: minmax(272px, 43.2dvh) minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+  .main-stage > .globe-panel {
+    height: 100% !important; min-height: 0 !important; max-height: none !important;
+    flex: none !important; align-self: stretch;
+  }
+  .supporting-scroll { padding-top: 10px !important; }
+}
+
+/* The filter is deliberately the same lightweight frosted material as Key.
+   Do not mount a second sampled/WebGL glass layer for this stationary control. */
+.key-control,
+.filter-toggle {
+  border: 1px solid rgba(255,255,255,.78) !important;
+  background: rgba(255,255,255,.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 5px 16px rgba(22,40,58,.09) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+}
+.key-control:hover, .filter-toggle:hover,
+.key-control.is-active, .filter-toggle.active {
+  background: rgba(255,255,255,.52) !important;
+}
+.app-shell[data-time-mode="night"] .key-control,
+.app-shell[data-time-mode="night"] .filter-toggle {
+  background: rgba(28,43,66,.48) !important;
+  border-color: rgba(220,236,255,.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 5px 16px rgba(0,0,0,.16) !important;
+}
+.app-shell[data-time-mode="night"] .key-control:hover,
+.app-shell[data-time-mode="night"] .filter-toggle:hover,
+.app-shell[data-time-mode="night"] .filter-toggle.active { background: rgba(38,56,84,.62) !important; }
+
+/* Night is a single even instrument surface, not a translucent window over a
+   differently-coloured atmospheric gradient. */
+.app-shell[data-time-mode="night"] .globe-panel {
+  background: #18243b !important;
+  border-color: rgba(220,236,255,.2) !important;
+}
+.app-shell[data-time-mode="night"] .globe-canvas { background: #18243b !important; }
+.app-shell[data-time-mode="night"] .globe-footer { color: #c6d3e7 !important; }
+
+/* Palette changes share one duration across the globe, atmosphere, cards and
+   selected-event window so no surface snaps ahead of the globe lighting. */
+.app-shell,
+.atmosphere-layer,
+.globe-panel, .globe-canvas, .globe-footer,
+.globe-land-side, .globe-land-face, .globe-ocean,
+.feed-panel, .stage-heading, .stage-note, .event-row,
+.insight-card, .activity-pulse, .map-key, .detail-panel,
+.detail-panel.detail-quick-look[role="dialog"],
+.key-control, .filter-toggle {
+  transition-duration: var(--solar-transition) !important;
+  transition-timing-function: cubic-bezier(.22,1,.36,1) !important;
+}
+.app-shell { transition-property: background-color, color !important; }
+.atmosphere-layer { transition-property: opacity !important; }
+.globe-land-side, .globe-land-face { transition-property: fill, opacity, stroke !important; }
+.globe-ocean { transition-property: background-color, border-color, box-shadow !important; transition-duration: var(--solar-transition) !important; }
+.globe-panel, .globe-canvas { transition-property: background-color, border-color, box-shadow !important; }
+.feed-panel, .stage-heading, .stage-note, .event-row, .insight-card,
+.activity-pulse, .map-key, .detail-panel, .detail-panel.detail-quick-look[role="dialog"] {
+  transition-property: background-color, color, border-color, box-shadow !important;
+}
+.key-control, .filter-toggle {
+  transition-property: background-color, color, border-color, box-shadow, transform !important;
+}
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) {
+  transition-duration: var(--solar-transition), var(--solar-transition), var(--solar-transition), var(--solar-transition), 180ms !important;
+  transition-timing-function: cubic-bezier(.22,1,.36,1), cubic-bezier(.22,1,.36,1), cubic-bezier(.22,1,.36,1), cubic-bezier(.22,1,.36,1), cubic-bezier(.22,1,.36,1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .atmosphere-layer, .globe-panel, .globe-canvas, .globe-footer,
+  .globe-land-side, .globe-land-face, .globe-ocean, .feed-panel, .stage-heading,
+  .stage-note, .event-row, .insight-card, .activity-pulse, .map-key, .detail-panel,
+  .key-control, .filter-toggle { transition-duration: 0.01ms !important; }
+}

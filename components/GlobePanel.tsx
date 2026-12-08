@@ -162,7 +162,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
       solarDebounce.current = null;
       const phase = solarPhaseForView(new Date(), viewRef.current);
       onSolarPhaseChange(phase);
-    }, 1100);
+    }, 650);
     return () => { if (solarDebounce.current !== null) window.clearTimeout(solarDebounce.current); };
   }, [view.latitude, view.longitude, onSolarPhaseChange]);
 
