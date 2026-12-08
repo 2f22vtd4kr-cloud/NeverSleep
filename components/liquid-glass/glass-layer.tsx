@@ -1050,13 +1050,13 @@ export function GlassLayer({
                     page.stale = true
                   }
                   // The page is re-painted when the glass moves over it, and at most every 120 ms otherwise.
-                  // `live` refreshes at up to about 40 Hz: fast enough for fluid refraction, while avoiding a full DOM capture on every 60 Hz frame.
+                  // `live` refreshes at up to about 83 Hz, keeping the optical backdrop responsive during globe motion.
                   // Not while the page scrolls and the glass rides along (`carried`): nothing behind it
                   // changes then, and a picture every 120 ms of a scroll is a hitch every 120 ms on a
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live ? 24 : 120)
+                  const aged = now - page.at > (live ? 12 : 120)
                   const carried = rides && byScroll
                   const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
                   clearTimeout(page.timer)
