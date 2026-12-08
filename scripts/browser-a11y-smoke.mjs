@@ -293,7 +293,7 @@ try {
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
-  await mobile.waitForTimeout(2700);
+  await mobile.waitForTimeout(5000);
   const globeViewport = mobile.locator(".globe-panel");
   const supportingScroll = mobile.locator(".supporting-scroll");
   const globeViewportBox = await globeViewport.boundingBox();
