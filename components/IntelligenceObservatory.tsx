@@ -28,7 +28,7 @@ function relativeWindow(startsAt: string): string {
 }
 
 export function IntelligenceObservatory() {
-  const { data, error, isLoading, mutate } = useSWR<IntelligenceStats>("/api/intelligence-stats", fetcher, {
+  const { data, isLoading } = useSWR<IntelligenceStats>("/api/intelligence-stats", fetcher, {
     refreshInterval: 60_000, revalidateOnFocus: true, revalidateOnReconnect: true, refreshWhenHidden: false,
   });
   const [expanded, setExpanded] = useState<WidgetId | null>(null);
@@ -116,15 +116,7 @@ export function IntelligenceObservatory() {
   }, [expanded, closeExpanded]);
 
   const selected = widgets.find((widget) => widget.id === expanded);
-  const countLabel = data?.storeStatus === "available" ? `${data.verifiedEventCount} accepted events` : data?.storeStatus === "unavailable" ? "Live data unavailable" : "Awaiting live data";
   return <section className="observatory" aria-labelledby="observatory-title">
-    <div className="observatory-heading">
-      <div><div className="observatory-kicker"><span className="observatory-live-dot" /> INTELLIGENCE OBSERVATORY</div>
-        <h2 id="observatory-title">Signals worth a closer look<span className="observatory-period">24H</span></h2>
-        <p>Four focused indicators from the accepted event stream.</p>
-      </div>
-      <div className="observatory-status"><span>{countLabel}</span><button type="button" onClick={() => void mutate()} aria-label="Refresh intelligence statistics" title="Refresh">Refresh</button></div>
-    </div>
     {data && <ActivityPulseChart stats={data} />}
     <div className="observatory-grid">
       {widgets.map((widget) => <motion.article
@@ -141,11 +133,10 @@ export function IntelligenceObservatory() {
         whileTap={reduceMotion ? undefined : { scale: 0.985 }}
         transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
       >
-        <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading ? "Reading signals…" : widget.value}</div>
-        <p className="insight-note">{isLoading ? "Checking the accepted event stream…" : error ? data ? "Refresh failed · showing last available data" : "Could not load live intelligence data" : widget.note}</p>
+        <div className={`insight-value ${widget.id === "unusual" ? "insight-value-title" : ""}`} title={widget.value}>{isLoading || !data ? "—" : widget.value}</div>
+        {data && <p className="insight-note">{widget.note}</p>}
       </motion.article>)}
     </div>
-    <div className="observatory-foot"><span>{data ? relativeWindow(data.window.startsAt) : "24-hour observation window"}</span><span>Source-grounded · Updated every minute</span></div>
     {selected && createPortal(<AnimatePresence>
       <motion.div key="insight-backdrop" className="insight-modal-backdrop"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
