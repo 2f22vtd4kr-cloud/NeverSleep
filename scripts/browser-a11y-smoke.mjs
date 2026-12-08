@@ -184,31 +184,14 @@ try {
   }
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
-  // Only data-backed metric tiles are rendered. Exercise their dialog when present;
-  // otherwise confirm the empty section is omitted rather than showing placeholder cards.
+  // The current observatory cards are explicitly illustrative sample metrics, not live data.
+  // Keep them informational and non-interactive until real, data-backed metrics exist.
   const insightCards = desktop.locator(".insight-card");
-  if (await insightCards.count() > 0) {
-    await insightCards.first().click();
-    const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
-    await insightDialog.waitFor();
-    await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-    assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
-      "opening a metric dialog must lock background scrolling");
-    assert.equal(await desktop.locator(".observatory").evaluate((node) => node.inert), true,
-      "the metric tile region must be inert while its dialog is open");
-    assert.equal(await desktop.locator(".observatory-heading").count(), 0,
-      "decorative metric headings must stay removed");
-    await noHorizontalOverflow(desktop, "desktop metric dialog");
-    await audit(desktop, "desktop metric dialog");
-    await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
-    await desktop.keyboard.press("Escape");
-    await insightDialog.waitFor({ state: "detached" });
-    await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
-    assert.ok(await insightCards.count() <= 4, "only data-backed metric tiles should be shown");
-  } else {
-    assert.equal(await desktop.locator(".observatory").count(), 0,
-      "empty metric placeholders must not occupy the page when live stats are unavailable");
-  }
+  assert.equal(await insightCards.count(), 4, "the four clearly labelled illustrative metric cards should render");
+  assert.equal(await desktop.locator(".insight-card button, .insight-card a").count(), 0,
+    "illustrative sample metrics must not masquerade as interactive live-data cards");
+  assert.equal(await desktop.getByRole("dialog", { name: "Most active event category" }).count(), 0,
+    "sample metrics must not open a data-backed insight dialog");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
