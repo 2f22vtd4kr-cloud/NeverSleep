@@ -1998,3 +1998,51 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     transition: none !important;
   }
 }
+
+
+/* Restore the four insight tiles even before the live intelligence store is configured.
+   Keep the editorial no-heading/no-index treatment while giving each tile a vivid,
+   clearly differentiated accent. */
+.observatory {
+  display: block !important;
+  width: 100%;
+  min-height: 1px;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.observatory-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.insight-card {
+  display: flex !important;
+  min-width: 0;
+  min-height: 142px !important;
+  height: auto !important;
+  justify-content: flex-end;
+  border: 1px solid color-mix(in srgb, var(--widget-accent) 38%, white) !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--widget-accent) 24%, white),
+    color-mix(in srgb, var(--widget-accent) 9%, white 91%)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 10px 26px color-mix(in srgb, var(--widget-accent) 13%, transparent) !important;
+}
+.insight-card:nth-child(1) { --widget-accent: #e45d3f; }
+.insight-card:nth-child(2) { --widget-accent: #d49a20; }
+.insight-card:nth-child(3) { --widget-accent: #168f88; }
+.insight-card:nth-child(4) { --widget-accent: #a34e91; }
+.insight-value { color: color-mix(in srgb, var(--widget-accent) 82%, #182536) !important; }
+.app-shell[data-time-mode="night"] .insight-card {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--widget-accent) 38%, #1a2638),
+    color-mix(in srgb, var(--widget-accent) 17%, #1a2638)) !important;
+  border-color: color-mix(in srgb, var(--widget-accent) 48%, #63748b) !important;
+}
+.app-shell[data-time-mode="night"] .insight-value {
+  color: color-mix(in srgb, var(--widget-accent) 70%, #fff) !important;
+}
+@media (max-width: 760px) {
+  .observatory { display: block !important; margin: 14px 0 0 !important; }
+  .observatory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .insight-card { min-height: 112px !important; padding: 13px !important; }
+}
