@@ -2116,7 +2116,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     --globe-inner-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-card var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-card-hover var(--solar-transition) cubic-bezier(.4,0,.2,1),
-    --globe-panel-surface var(--solar-transition) cubic-bezier(.4,0,.2,1);
+    --globe-panel-surface var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 
 /* These are actual opacity/filter effects, not consumers of interpolated colours. */
