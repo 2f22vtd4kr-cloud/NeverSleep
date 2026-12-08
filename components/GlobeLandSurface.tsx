@@ -39,7 +39,8 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
     <defs><clipPath id={clipId}><circle cx={center.x} cy={center.y} r={radius} /></clipPath></defs>
     <g clipPath={`url(#${clipId})`}>
       <path d={path} className="globe-land-side" transform="translate(0 3)" />
-      <path d={path} className="globe-land-face" />\n      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.6 + city.intensity * 1.25} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
+      <path d={path} className="globe-land-face" />
+      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.6 + city.intensity * 1.25} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
     </g>
   </svg>;
 }
