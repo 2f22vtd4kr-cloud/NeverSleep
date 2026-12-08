@@ -37,3 +37,10 @@ export function solarPhaseAt(date: Date, latitude: number, longitude: number): S
 export function solarPhaseForView(date: Date, view: Pick<GlobeView, "latitude" | "longitude">): SolarPhase {
   return solarPhaseAt(date, view.latitude, view.longitude);
 }
+
+
+/** A soft city-light ramp: lights begin to show in civil twilight and reach full strength at night. */
+export function nightLightIntensity(date: Date, latitude: number, longitude: number): number {
+  const elevation = solarElevation(date, latitude, longitude);
+  return clamp((-elevation - 1) / 14, 0, 1);
+}
