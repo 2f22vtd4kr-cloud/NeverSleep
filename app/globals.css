@@ -178,7 +178,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell[data-time-mode="day"] .search-field input,
 .app-shell[data-time-mode="day"] .search-field input::placeholder,
 .app-shell[data-time-mode="dusk"] .search-field input,
-.app-shell[data-time-mode="dusk"] .search-field input::placeholder { color:#000000 !important; -webkit-text-fill-color:#000000 !important; opacity:1 !important; }
+.app-shell[data-time-mode="dusk"] .search-field input::placeholder { color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important; opacity:1 !important; }
 .search-clear { display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
 .search-clear:hover { background: var(--surface-strong); color: var(--ink); }
 
@@ -1674,7 +1674,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   border-color: rgba(220,236,255,.2) !important;
 }
 .app-shell[data-time-mode="night"] .globe-canvas { background: #18243b !important; }
-.app-shell[data-time-mode="night"] .globe-footer { color: #c6d3e7 !important; }
+.app-shell[data-time-mode="night"] .globe-footer { color: var(--ink-soft) !important; }
 
 /* Palette changes share one 2.4-second duration across the globe, atmosphere, cards and
    selected-event window so no surface snaps ahead of the globe lighting. */
@@ -2358,6 +2358,9 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel,
 body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   background-color: var(--globe-panel-surface) !important;
 }
+body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
+  border-color: var(--line-strong) !important;
+}
 
 
 .app-shell .insight-event-context a {
@@ -2371,4 +2374,26 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell[data-time-mode="night"] .insight-live-card {
   background: var(--surface) !important;
   border-color: var(--line-strong) !important;
+}
+
+
+/* Hover/active treatments must not fork the two Glisse controls into separate
+   tinted pills. Keep their glass material identical in every solar phase. */
+.app-shell .key-control.lg-button:hover,
+.app-shell .key-control.lg-button.is-active,
+.app-shell .filter-toggle.lg-button:hover,
+.app-shell .filter-toggle.lg-button.active {
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.app-shell[data-time-mode="night"] .key-control.lg-button:hover,
+.app-shell[data-time-mode="night"] .key-control.lg-button.is-active,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button:hover,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button.active {
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
