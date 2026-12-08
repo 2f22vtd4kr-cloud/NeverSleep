@@ -77,7 +77,7 @@ async function captureVisualVariants(page, prefix) {
   const cityLightState = await page.locator(".night-city-lights .city-light").evaluateAll((nodes) => nodes.map((node) => ({
     isNight: node.getAttribute("data-local-night") === "true",
     strength: Number(node.style.opacity),
-    visible: [...node.querySelectorAll("circle")].some((circle) => Number(getComputedStyle(circle).opacity) > 0.05),
+    visible: Number(getComputedStyle(node).opacity) > 0.05 && [...node.querySelectorAll("circle")].some((circle) => Number(getComputedStyle(circle).opacity) > 0.05),
   })));
   assert.ok(cityLightState.some((city) => city.isNight && city.visible), "a local-night city must render a visible luminous cluster");
   assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
