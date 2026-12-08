@@ -1691,15 +1691,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .app-shell { transition-property: background-color, color !important; }
 .atmosphere-layer { transition-property: opacity !important; }
-.globe-land-side, .globe-land-face { transition-property: fill, opacity, stroke !important; }
-.globe-ocean { transition-property: background-color, border-color, box-shadow !important; transition-duration: var(--solar-transition) !important; }
-.globe-panel, .globe-canvas { transition-property: background-color, border-color, box-shadow !important; }
+.globe-land-side, .globe-land-face { transition-property: opacity !important; }
+.globe-ocean { transition-property: border-color, box-shadow !important; }
+.globe-panel, .globe-canvas { transition-property: border-color, box-shadow !important; }
 .feed-panel, .stage-heading, .stage-note, .event-row, .insight-card,
 .activity-pulse, .map-key, .detail-panel, .detail-panel.detail-quick-look[role="dialog"] {
-  transition-property: background-color, color, border-color, box-shadow !important;
+  transition-property: border-color, box-shadow, transform, opacity !important;
 }
 .key-control, .filter-toggle {
-  transition-property: background-color, color, border-color, box-shadow, transform !important;
+  transition-property: box-shadow, transform !important;
+  transition-duration: 180ms, 180ms !important;
 }
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) {
   transition-duration: var(--solar-transition), var(--solar-transition), var(--solar-transition), var(--solar-transition), 180ms !important;
@@ -2223,8 +2224,8 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition-property: background-color, box-shadow !important;
-  transition-duration: 200ms, 200ms !important;
+  transition-property: box-shadow, transform !important;
+  transition-duration: 180ms, 180ms !important;
   transition-timing-function: ease, ease !important;
 }
 .app-shell .map-key.lg-glass {
@@ -2396,4 +2397,12 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
   background-image: var(--lg-rim, none) !important;
   border-color: transparent !important;
   box-shadow: none !important;
+}
+
+
+/* The Activity Pulse is a themed surface, not a fixed white gradient. */
+.app-shell .activity-pulse {
+  background: linear-gradient(135deg, var(--surface-strong), var(--surface)) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
 }
