@@ -2232,3 +2232,32 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 }
 .app-shell[data-time-mode="night"] .night-city-lights { opacity:.92; }
 @media (prefers-reduced-motion:reduce) { .night-city-lights { transition:none !important; } }
+
+/* Glisse owns the Key and map-legend glass. Keep legacy app selectors from painting
+   over its optical material; the scene itself is the marked refraction backdrop. */
+.app-shell .key-control.lg-button {
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
+  transition-property: background-color, color, box-shadow !important;
+  transition-duration: 200ms, 3.2s, 200ms !important;
+  transition-timing-function: ease, cubic-bezier(.4,0,.2,1), ease !important;
+}
+.app-shell .map-key.lg-glass {
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
+  transition: color 3.2s cubic-bezier(.4,0,.2,1) !important;
+}
+.night-city-lights { opacity: 1 !important; pointer-events: none; }
+.night-city-lights circle {
+  fill: #ffe9a6;
+  opacity: var(--city-intensity, 0) !important;
+  filter: drop-shadow(0 0 2px rgba(255,220,135,.98)) drop-shadow(0 0 6px rgba(255,190,95,.7));
+}

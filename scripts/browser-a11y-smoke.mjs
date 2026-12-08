@@ -67,14 +67,17 @@ async function captureVisualVariants(page, prefix) {
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
-  const keyHost = page.locator(".key-glass-host");
-  assert.equal(await keyHost.getAttribute("data-glass-host"), "", "Key must mount the actual Liquid Glass host");
-  await page.waitForFunction(() => document.querySelector(".key-glass-host")?.hasAttribute("data-glass-ready"), null, { timeout: 5000 });
+  const keyHost = page.locator(".key-control.lg-button");
+  assert.equal(await keyHost.count(), 1, "Key must use Glisse's native glass Button");
+  assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
+  assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
   assert.ok(await page.locator(".night-city-lights circle").count() >= 20, "projected city-light points must exist on the globe");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     if (phase === "night") {
-      assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "0.92", "city lights must fade in with night mode");
+      assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
+      const litCities = await page.locator(".night-city-lights circle").evaluateAll((nodes) => nodes.filter((node) => Number(getComputedStyle(node).opacity) > 0.05).length);
+      assert.ok(litCities > 0, "local night-side city lights must be visibly illuminated");
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
       const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
       assert.equal(keyInk, shellInk, "Key text must inherit the shared solar ink directly, without a second lagging transition");
