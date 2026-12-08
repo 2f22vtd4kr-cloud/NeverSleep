@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { solarElevation, solarPhaseAt } from "../lib/solar-time.ts";
+import { nightLightIntensity, solarElevation, solarPhaseAt } from "../lib/solar-time.ts";
 
 test("solar elevation follows longitude and time at the globe-facing point", () => {
   const noon = new Date("2026-06-21T12:00:00Z");
@@ -32,12 +32,20 @@ test("Kyiv and Moscow remain in daylight at local lunchtime on a winter day", ()
   assert.equal(solarPhaseAt(moscowNoon, 55.75, 37.62), "day");
 });
 
-test("city lights fade in across local twilight rather than waiting for the globe centre to enter night", async () => {
-  const { nightLightIntensity } = await import("../lib/solar-time.ts");
+test("city lights are strictly local-night only, never during daylight or twilight", () => {
   const day = new Date("2026-03-20T12:00:00Z");
   const twilight = new Date("2026-03-20T19:15:00Z");
-  const night = new Date("2026-03-20T23:00:00Z");
+  const night = new Date("2026-03-20T19:45:00Z");
+  assert.equal(solarPhaseAt(day, 0, 0), "day");
+  assert.equal(solarPhaseAt(twilight, 0, 0), "dusk");
+  assert.equal(solarPhaseAt(night, 0, 0), "night");
   assert.equal(nightLightIntensity(day, 0, 0), 0);
-  assert.ok(nightLightIntensity(twilight, 0, 0) > 0);
+  assert.equal(nightLightIntensity(twilight, 0, 0), 0);
   assert.equal(nightLightIntensity(night, 0, 0), 1);
+});
+
+test("city lights use each city solar elevation, not the globe-centre time mode", () => {
+  const date = new Date("2026-12-08T10:28:00Z");
+  assert.equal(nightLightIntensity(date, 50.45, 30.52), 0, "Kyiv daytime stays unlit");
+  assert.equal(nightLightIntensity(date, 35.68, 139.69), 1, "Tokyo local night illuminates");
 });
