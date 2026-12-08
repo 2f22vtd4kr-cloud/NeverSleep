@@ -22,11 +22,6 @@ function money(value: number, currency: string, kind: "disclosed" | "estimated")
   return kind === "estimated" ? `${formatted} est.` : formatted;
 }
 
-function relativeWindow(startsAt: string): string {
-  const date = new Date(startsAt);
-  return Number.isNaN(date.getTime()) ? "Last 24 hours" : `Since ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-}
-
 export function IntelligenceObservatory() {
   const { data, isLoading } = useSWR<IntelligenceStats>("/api/intelligence-stats", fetcher, {
     refreshInterval: 60_000, revalidateOnFocus: true, revalidateOnReconnect: true, refreshWhenHidden: false,
