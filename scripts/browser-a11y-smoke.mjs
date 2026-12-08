@@ -221,7 +221,7 @@ try {
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
   assert.ok(["--surface", "--ink", "--muted", "--line", "--line-strong", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card", "--event-card-hover"].every((name) => shellPalette.properties.includes(name)),
     `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
-  for (const selector of [".event-row", ".insight-live-card"]) {
+  for (const selector of [".app-shell .event-row", ".app-shell .insight-live-card"]) {
     const properties = await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
     assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color") && !properties.includes("border-color"),
       `${selector} must consume the shared palette tokens without a second, lagging colour transition: ${properties.join(", ")}`);
