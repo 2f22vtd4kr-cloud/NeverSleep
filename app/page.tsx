@@ -140,7 +140,7 @@ export default function Home() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [selected, closeDetails]);
 
-  return <main className="app-shell" data-time-mode={timeMode}>
+  return <main className="app-shell" data-time-mode={timeMode} data-theme={timeMode === "night" ? "dark" : "light"}>
     <BrandHome />
     <div className="atmosphere-backdrop" aria-hidden="true">
       <span className="atmosphere-layer atmosphere-dawn" />
