@@ -1631,7 +1631,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* Unified mobile globe/feed geometry and one coordinated solar transition.
    Keep the sphere's measured radius untouched; only its containing row is shorter. */
-:root { --solar-transition: 2.4s; }
+:root { --solar-transition: 3.2s; }
 @media (max-width: 760px) {
   .main-stage {
     grid-template-rows: minmax(272px, 43.2dvh) minmax(0, 1fr) !important;
@@ -1820,7 +1820,7 @@ body:has(main.app-shell[data-time-mode="night"]) .brand-home-wordmark {
 .feed-panel[data-feed-mode="demo"] .event-ticker { display: none !important; }
 
 /* Solar palette changes are a short, shared crossfade. Long inherited durations caused interrupted transitions to wash the UI out. */
-:root { --solar-transition: 2.4s !important; }
+:root { --solar-transition: 3.2s !important; }
 .app-shell,.atmosphere-layer,.globe-panel,.globe-canvas,.globe-footer,
 .globe-land-side,.globe-land-face,.globe-ocean,.globe-ocean::before,
 .globe-ocean::after,.globe-glass-reflection,.feed-panel,.stage-heading,
@@ -2090,33 +2090,33 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
    continuous colour at the same instant, including SVG globe materials. */
 .app-shell {
   transition:
-    --bg 3.2s cubic-bezier(.4,0,.2,1),
-    --surface 3.2s cubic-bezier(.4,0,.2,1),
-    --surface-strong 3.2s cubic-bezier(.4,0,.2,1),
-    --ink 3.2s cubic-bezier(.4,0,.2,1),
-    --ink-soft 3.2s cubic-bezier(.4,0,.2,1),
-    --muted 3.2s cubic-bezier(.4,0,.2,1),
-    --line 3.2s cubic-bezier(.4,0,.2,1),
-    --line-strong 3.2s cubic-bezier(.4,0,.2,1),
-    --accent 3.2s cubic-bezier(.4,0,.2,1),
-    --event-funding 3.2s cubic-bezier(.4,0,.2,1),
-    --event-acquisition 3.2s cubic-bezier(.4,0,.2,1),
-    --event-deal 3.2s cubic-bezier(.4,0,.2,1),
-    --event-launch 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-disc 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-disc-highlight 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-disc-shadow 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-land 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-land-side 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-rim 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-specular 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-inner-light 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-inner-shadow 3.2s cubic-bezier(.4,0,.2,1),
-    --event-card 3.2s cubic-bezier(.4,0,.2,1),
-    --event-card-hover 3.2s cubic-bezier(.4,0,.2,1),
-    --globe-panel-surface 3.2s cubic-bezier(.4,0,.2,1),
-    background-color 3.2s cubic-bezier(.4,0,.2,1),
-    color 3.2s cubic-bezier(.4,0,.2,1);
+    --bg var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --surface var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --surface-strong var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --ink var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --ink-soft var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --muted var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --line var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --line-strong var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --accent var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-funding var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-acquisition var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-deal var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-launch var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-disc var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-disc-highlight var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-disc-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-land var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-land-side var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-rim var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-specular var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-inner-light var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-inner-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-card var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --event-card-hover var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --globe-panel-surface var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    background-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    color var(--solar-transition) cubic-bezier(.4,0,.2,1);
 }
 
 /* Every visible surface and every text-bearing control follows the same crossfade.
@@ -2133,21 +2133,21 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   .brand-home-wordmark, .event-symbol, .type-glyph, .cluster-disc, .cluster-count
 ) {
   transition-property: background-color, color, border-color, box-shadow, fill, stroke, filter !important;
-  transition-duration: 3.2s !important;
+  transition-duration: var(--solar-transition) !important;
   transition-timing-function: cubic-bezier(.4,0,.2,1) !important;
 }
 
 /* Gradients are driven by interpolating registered globe material tokens above;
    atmosphere layers crossfade over the same clock. */
 .app-shell .atmosphere-layer {
-  transition: opacity 3.2s cubic-bezier(.4,0,.2,1) !important;
+  transition: opacity var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 .app-shell .globe-ocean {
-  transition: background 3.2s cubic-bezier(.4,0,.2,1), border-color 3.2s cubic-bezier(.4,0,.2,1), box-shadow 3.2s cubic-bezier(.4,0,.2,1) !important;
+  transition: background var(--solar-transition) cubic-bezier(.4,0,.2,1), border-color var(--solar-transition) cubic-bezier(.4,0,.2,1), box-shadow var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
 }
 .app-shell .globe-land-face,
-.app-shell .globe-land-side { transition: fill 3.2s cubic-bezier(.4,0,.2,1), stroke 3.2s cubic-bezier(.4,0,.2,1) !important; }
-.app-shell[data-time-mode] .brand-home-wordmark { transition: filter 3.2s cubic-bezier(.4,0,.2,1) !important; }
+.app-shell .globe-land-side { transition: fill var(--solar-transition) cubic-bezier(.4,0,.2,1), stroke var(--solar-transition) cubic-bezier(.4,0,.2,1) !important; }
+.app-shell[data-time-mode] .brand-home-wordmark { transition: filter var(--solar-transition) cubic-bezier(.4,0,.2,1) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .app-shell, .app-shell *, .app-shell *::before, .app-shell *::after {
@@ -2247,7 +2247,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
   transition-property: background-color, color, box-shadow !important;
-  transition-duration: 200ms, 3.2s, 200ms !important;
+  transition-duration: 200ms, var(--solar-transition), 200ms !important;
   transition-timing-function: ease, cubic-bezier(.4,0,.2,1), ease !important;
 }
 .app-shell .map-key.lg-glass {
@@ -2257,5 +2257,120 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   color: var(--ink) !important;
   backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
-  transition: color 3.2s cubic-bezier(.4,0,.2,1) !important;
+  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
+
+
+/* Keep every visible solar surface on one clock, including controls and text that
+   previously had phase-specific hard-coded colours. */
+.app-shell .search-field input,
+.app-shell .search-field input::placeholder {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
+.app-shell .insight-live-card,
+.app-shell .insight-live-card .insight-copy,
+.app-shell .insight-live-card .insight-eyebrow,
+.app-shell .insight-live-card h3,
+.app-shell .insight-live-card .insight-value,
+.app-shell .insight-live-card .insight-card-description,
+.app-shell .insight-live-card .insight-event-context {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+.app-shell .insight-live-card {
+  background: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+  transition: background-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    border-color var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
+.app-shell .insight-live-card .insight-eyebrow,
+.app-shell .insight-live-card .insight-card-description,
+.app-shell .insight-live-card .insight-event-context {
+  color: var(--muted) !important;
+  -webkit-text-fill-color: var(--muted) !important;
+}
+.app-shell .insight-live-card h3 { font-size: 12px; line-height: 1.35; font-weight: 550; }
+.insight-live-card { min-height: 164px !important; }
+.insight-value-empty { color: var(--muted) !important; font-size: 18px !important; }
+.insight-event-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.insight-event-context a { color: var(--accent) !important; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Key and Filter are the same native Glisse material. Keep its inexpensive, static
+   CSS refraction; no per-frame DOM snapshots or extra WebGL capture loop. */
+.app-shell .key-control.lg-button,
+.app-shell .filter-toggle.lg-button {
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish)) !important;
+  transition: color var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    background-color var(--solar-transition) cubic-bezier(.4,0,.2,1) !important;
+}
+
+/* The brand alternates between the eye and the wordmark in the same footprint.
+   Each mark holds for ~30 seconds; the hand-off itself is a quick, eased motion. */
+.brand-home {
+  position: fixed !important;
+  display: block !important;
+  width: 116px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+.brand-home-eye,
+.brand-home-wordmark {
+  position: absolute !important;
+  left: 0;
+  top: 50%;
+  margin: 0 !important;
+  object-fit: contain;
+  animation-duration: 60s;
+  animation-timing-function: cubic-bezier(.4,0,.2,1);
+  animation-iteration-count: infinite;
+}
+.brand-home-eye {
+  width: 32px !important;
+  height: 32px !important;
+  transform-origin: 50% 50%;
+  animation-name: brand-eye-cycle;
+}
+.brand-home-wordmark {
+  width: 116px !important;
+  height: 42px !important;
+  flex: none !important;
+  transform-origin: 0 50%;
+  animation-name: brand-wordmark-cycle;
+}
+@keyframes brand-eye-cycle {
+  0%, 49.1% { opacity: 1; transform: translateY(-50%) scale(1); }
+  50%, 99.1% { opacity: 0; transform: translateY(-50%) scale(.86); }
+  100% { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+@keyframes brand-wordmark-cycle {
+  0%, 49.1% { opacity: 0; transform: translateY(-50%) translateX(-7px) scale(.96); }
+  50%, 99.1% { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-50%) translateX(-7px) scale(.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-home-eye, .brand-home-wordmark { animation: none !important; }
+  .brand-home-eye { opacity: 1 !important; transform: translateY(-50%) !important; }
+  .brand-home-wordmark { opacity: 0 !important; transform: translateY(-50%) !important; }
+}
+@media (max-width: 760px) {
+  .brand-home { left: 18px !important; }
+  .insight-live-card { min-height: 142px !important; }
 }
