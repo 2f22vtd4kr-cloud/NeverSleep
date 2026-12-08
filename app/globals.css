@@ -2048,3 +2048,105 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   .insight-card h3 { font-size:11px; }
   .insight-value { font-size:15px; }
 }
+
+
+/* One solar theme engine: interpolate the actual colour tokens, not just a subset
+   of components. This keeps globe materials, glass, controls, text and windows in phase. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f1f4f7; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.64); }
+@property --surface-strong { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.9); }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #17191b; }
+@property --ink-soft { syntax: "<color>"; inherits: true; initial-value: #3d4246; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #686e73; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: rgba(20,24,28,.1); }
+@property --line-strong { syntax: "<color>"; inherits: true; initial-value: rgba(20,24,28,.18); }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #456f9d; }
+@property --event-funding { syntax: "<color>"; inherits: true; initial-value: #245f85; }
+@property --event-acquisition { syntax: "<color>"; inherits: true; initial-value: #3d7da2; }
+@property --event-deal { syntax: "<color>"; inherits: true; initial-value: #5e96b7; }
+@property --event-launch { syntax: "<color>"; inherits: true; initial-value: #7eacc5; }
+@property --glass-highlight { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.88); }
+@property --globe-disc { syntax: "<color>"; inherits: true; initial-value: #e5eef5; }
+@property --globe-disc-highlight { syntax: "<color>"; inherits: true; initial-value: #fbfdff; }
+@property --globe-disc-shadow { syntax: "<color>"; inherits: true; initial-value: #a9bfd1; }
+@property --globe-land { syntax: "<color>"; inherits: true; initial-value: #e1e8ed; }
+@property --globe-land-side { syntax: "<color>"; inherits: true; initial-value: #8294a5; }
+@property --globe-rim { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.78); }
+@property --globe-specular { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.62); }
+@property --globe-inner-light { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.22); }
+@property --globe-inner-shadow { syntax: "<color>"; inherits: true; initial-value: rgba(18,35,56,.22); }
+@property --event-card { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.66); }
+@property --event-card-hover { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.9); }
+@property --globe-panel-surface { syntax: "<color>"; inherits: true; initial-value: rgba(249,252,255,.78); }
+
+/* Do not let the browser switch native controls to dark mode ahead of the scene. */
+.app-shell[data-time-mode] { color-scheme: light !important; }
+
+/* Interpolate theme tokens at their source so every consumer receives the same
+   continuous colour at the same instant, including SVG globe materials. */
+.app-shell {
+  transition:
+    --bg 3.2s cubic-bezier(.4,0,.2,1),
+    --surface 3.2s cubic-bezier(.4,0,.2,1),
+    --surface-strong 3.2s cubic-bezier(.4,0,.2,1),
+    --ink 3.2s cubic-bezier(.4,0,.2,1),
+    --ink-soft 3.2s cubic-bezier(.4,0,.2,1),
+    --muted 3.2s cubic-bezier(.4,0,.2,1),
+    --line 3.2s cubic-bezier(.4,0,.2,1),
+    --line-strong 3.2s cubic-bezier(.4,0,.2,1),
+    --accent 3.2s cubic-bezier(.4,0,.2,1),
+    --event-funding 3.2s cubic-bezier(.4,0,.2,1),
+    --event-acquisition 3.2s cubic-bezier(.4,0,.2,1),
+    --event-deal 3.2s cubic-bezier(.4,0,.2,1),
+    --event-launch 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-disc 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-disc-highlight 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-disc-shadow 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-land 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-land-side 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-rim 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-specular 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-inner-light 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-inner-shadow 3.2s cubic-bezier(.4,0,.2,1),
+    --event-card 3.2s cubic-bezier(.4,0,.2,1),
+    --event-card-hover 3.2s cubic-bezier(.4,0,.2,1),
+    --globe-panel-surface 3.2s cubic-bezier(.4,0,.2,1),
+    background-color 3.2s cubic-bezier(.4,0,.2,1),
+    color 3.2s cubic-bezier(.4,0,.2,1);
+}
+
+/* Every visible surface and every text-bearing control follows the same crossfade.
+   Keep transform/interaction animations independent from the solar palette. */
+.app-shell :where(
+  .globe-panel, .globe-canvas, .globe-ocean, .globe-ocean::before, .globe-ocean::after,
+  .globe-glass-reflection, .globe-land-face, .globe-land-side,
+  .feed-panel, .stage-heading, .stage-note, .event-row, .event-main, .event-heading,
+  .event-description, .event-location, .event-meta, .event-amount,
+  .observatory, .insight-card, .insight-copy, .insight-eyebrow, .insight-card h3, .insight-value,
+  .detail-panel, .insight-modal, .map-key, .key-control, .filter-toggle,
+  .search-field, .search-field input, .search-field input::placeholder,
+  .filter-options, .filter-options button, .icon-control, .globe-footer,
+  .brand-home-wordmark, .event-symbol, .type-glyph, .cluster-disc, .cluster-count
+) {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke, filter !important;
+  transition-duration: 3.2s !important;
+  transition-timing-function: cubic-bezier(.4,0,.2,1) !important;
+}
+
+/* Gradients are driven by interpolating registered globe material tokens above;
+   atmosphere layers crossfade over the same clock. */
+.app-shell .atmosphere-layer {
+  transition: opacity 3.2s cubic-bezier(.4,0,.2,1) !important;
+}
+.app-shell .globe-ocean {
+  transition: background 3.2s cubic-bezier(.4,0,.2,1), border-color 3.2s cubic-bezier(.4,0,.2,1), box-shadow 3.2s cubic-bezier(.4,0,.2,1) !important;
+}
+.app-shell .globe-land-face,
+.app-shell .globe-land-side { transition: fill 3.2s cubic-bezier(.4,0,.2,1), stroke 3.2s cubic-bezier(.4,0,.2,1) !important; }
+.app-shell[data-time-mode] .brand-home-wordmark { transition: filter 3.2s cubic-bezier(.4,0,.2,1) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .app-shell *, .app-shell *::before, .app-shell *::after {
+    transition-duration: .01ms !important;
+  }
+}
