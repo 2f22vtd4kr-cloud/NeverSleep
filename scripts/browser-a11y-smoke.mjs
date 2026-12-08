@@ -49,7 +49,7 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    *,*::before,*::after { transition:none !important; animation:none !important; }
+    *,*::before,*::after { transition:none !important; }
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
