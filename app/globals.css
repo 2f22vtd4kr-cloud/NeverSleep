@@ -1927,7 +1927,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     min-height: 0 !important;
     height: auto !important;
     max-height: none !important;
-    overflow: visible !important;
+    overflow-y: visible !important;
     overscroll-behavior: auto !important;
     touch-action: pan-y;
     padding: 0 0 max(24px, env(safe-area-inset-bottom)) !important;
