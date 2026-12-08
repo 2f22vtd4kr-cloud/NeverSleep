@@ -31,7 +31,7 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
     <div className="feed-tools" role="search">
       <div className="search-field"><Search size={16} aria-hidden="true" />
         <input id={SEARCH_INPUT_ID} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} onKeyDown={onSearchKeyDown}
-          placeholder="Search activity" aria-label="Search demo activity" autoComplete="off" spellCheck={false} />
+          placeholder="Search activity" aria-label="Search activity" autoComplete="off" spellCheck={false} />
         {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
           <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
         </GlassButton>}</div>
