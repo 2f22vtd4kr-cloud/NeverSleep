@@ -45,7 +45,7 @@ export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, que
   }, [events, newEventIds]);
   // Both reset controls disappear or become disabled after use, so keep focus in the feed on the search field.
   const resetAndFocusSearch = () => { onResetFilters(); document.getElementById(SEARCH_INPUT_ID)?.focus(); };
-  return <aside id="activity-feed" className={`feed-panel ${open ? "feed-open" : ""}`} inert={inert}
+  return <aside id="activity-feed" data-feed-mode={feedMode} className={`feed-panel ${open ? "feed-open" : ""}`} inert={inert}
     {...(modal ? { role: "dialog", "aria-modal": true, "aria-labelledby": "activity-feed-title" } : { "aria-labelledby": "activity-feed-title" })}>
     <div className="feed-heading"><div><span className="sr-only">{feedMode === "live" ? "Live accepted events" : "Illustrative sample events"}</span><h2 id="activity-feed-title" tabIndex={-1}>Activity</h2></div>
       <FeedCount count={events.length} />
