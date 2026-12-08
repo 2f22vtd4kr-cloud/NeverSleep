@@ -106,7 +106,7 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
 
   const oceanStyle = { left: center.x - radius, top: center.y - radius, width: radius * 2, height: radius * 2 } as React.CSSProperties;
 
-  return <div className="globe-scene">
+  return <div className="globe-scene" data-glisse-backdrop="">
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <GlobeLandSurface view={view} frame={frame} />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
