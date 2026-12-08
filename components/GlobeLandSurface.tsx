@@ -23,7 +23,7 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
   const clipId = useId().replace(/:/g, "");
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    const timer = window.setInterval(() => setNow(new Date()), 15_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -53,7 +53,7 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
     <g clipPath={`url(#${clipId})`}>
       <path d={path} className="globe-land-side" transform="translate(0 3)" />
       <path d={path} className="globe-land-face" />
-      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={city.radius} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
+      <g className="night-city-lights">{cityLights.map((city) => <g key={city.key} className="city-light" data-local-night={city.intensity > 0 ? "true" : "false"} transform={`translate(${city.x} ${city.y})`} style={{ "--city-strength": city.intensity } as CSSProperties}><circle className="city-light-glow" r={city.radius * 3.2} /><circle className="city-light-halo" r={city.radius * 1.65} /><circle className="city-light-core" r={Math.max(0.8, city.radius * 0.42)} /></g>)}</g>
     </g>
   </svg>;
 }
