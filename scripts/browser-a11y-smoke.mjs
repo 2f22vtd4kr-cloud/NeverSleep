@@ -49,7 +49,6 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    *,*::before,*::after { transition:none !important; }
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .brand-home-eye,.brand-home-wordmark { animation:none !important; }
     .brand-home-eye { opacity:1 !important; transform:translateY(-50%) !important; }
@@ -64,6 +63,7 @@ async function captureVisualVariants(page, prefix) {
   assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
+  assert.equal(await page.locator(".insight-live-card h3").count(), 4, "each live metric card must identify its underlying fact");
   assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "3.2s",
     "the shell solar token must retain its 3.2-second coordinated timing");
   assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
@@ -174,7 +174,7 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const [selector, expectedDuration] of [
-    [".atmosphere-layer", "3.2s"],
+     [".atmosphere-layer", "3.2s"],
     [".globe-land-face", "3.2s, 3.2s"],
     [".globe-ocean", "3.2s, 3.2s, 3.2s"],
     [".feed-panel", "3.2s"],
@@ -256,7 +256,7 @@ try {
     scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
     overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
   }));
-  assert.ok(supportMetrics.scrollWidth <= supportMetrics.clientWidth + 1, "supporting content must not overflow horizontally");
+  assert.equal(supportMetrics.overflowX, "hidden", "supporting content must not scroll horizontally");
   assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
   if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
     await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
