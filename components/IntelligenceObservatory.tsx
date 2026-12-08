@@ -1,54 +1,135 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
+import type { IntelligenceStats, InsightEvent } from "@/lib/intelligence-stats";
 
-type WidgetId = "theme" | "deal" | "unusual" | "founder";
-type Widget = { id: WidgetId; value: string; change: string };
+type LoadState = "loading" | "ready" | "unavailable";
 
-const sampleWidgets: Widget[] = [
-  { id: "theme", value: "$2.84B", change: "+12.8%" },
-  { id: "deal", value: "184", change: "+8.3%" },
-  { id: "unusual", value: "7.4×", change: "+2.1×" },
-  { id: "founder", value: "38", change: "regions" },
-];
+function formatAmount(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(amount);
+  } catch {
+    return `${amount.toLocaleString("en-US")} ${currency}`;
+  }
+}
 
-function MiniVisual({ id }: { id: WidgetId }) {
-  if (id === "theme") return <svg className="insight-visual insight-visual-area" viewBox="0 0 300 92" preserveAspectRatio="none" role="img" aria-label="Illustrative rising area trend">
-    <defs><linearGradient id="sample-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity=".24"/><stop offset="100%" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
-    <path className="insight-area-fill" d="M0 73 C18 70 22 58 40 62 S65 49 82 55 S108 40 126 47 S150 30 169 39 S196 24 214 31 S245 16 260 23 S286 9 300 12 L300 92 L0 92Z"/>
-    <path className="insight-area-line" d="M0 73 C18 70 22 58 40 62 S65 49 82 55 S108 40 126 47 S150 30 169 39 S196 24 214 31 S245 16 260 23 S286 9 300 12"/>
-    <path className="insight-chart-baseline" d="M0 91H300"/>
-  </svg>;
-  if (id === "deal") return <svg className="insight-visual insight-visual-bars" viewBox="0 0 300 92" preserveAspectRatio="none" role="img" aria-label="Illustrative transaction volume bars">
-    {[35,48,42,61,53,72,58,67,81,64,88,76,91,72,84,68,95,79,87,73].map((h,i)=><rect key={i} x={i*15+2} y={92-h} width="9" height={h} rx="3" className={i>14?"insight-bar insight-bar-strong":"insight-bar"}/>)}
-    <path className="insight-chart-baseline" d="M0 91H300"/>
-  </svg>;
-  if (id === "unusual") return <div className="insight-heatmap" role="img" aria-label="Illustrative activity intensity heatmap">
-    {[2,1,3,4,2,1,0,2,3,4,3,1,2,4,5,3,2,1,3,4,5,4,2,1,1,2,4,5,3,2,1,0,2,3,4,5,4,2,1,2,3,4,3,2,1,0,1,2,3,4,5,4,3,2,1,2,3,4,3,2,1,1,2,3,4,5,3,2,1,0,1,2].map((v,i)=><span key={i} data-intensity={v}/>)}
-  </div>;
-  return <div className="insight-regions" role="img" aria-label="Illustrative regional activity distribution">
-    {[["NA",82],["EU",68],["APAC",56],["ME",34],["LATAM",26]].map(([label,width])=><div className="insight-region" key={label}><span>{label}</span><i><b style={{width:width+"%"}}/></i></div>)}
+function EventAttribution({ event }: { event: InsightEvent }) {
+  const companies = event.companies.slice(0, 3).join(" · ");
+  return <div className="insight-event-context">
+    {companies && <span>{companies}</span>}
+    {event.source && <a href={event.source.url} target="_blank" rel="noreferrer">
+      {event.source.publisher} <span aria-hidden="true">↗</span>
+    </a>}
   </div>;
 }
 
+function EmptyValue({ children }: { children: React.ReactNode }) {
+  return <div className="insight-value insight-value-empty">{children}</div>;
+}
+
 export function IntelligenceObservatory() {
-  const reduceMotion = useReducedMotion();
-  return <section className="observatory" aria-label="Illustrative financial visualisations">
+  const [stats, setStats] = useState<IntelligenceStats | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+
+  useEffect(() => {
+    let active = true;
+    let controller: AbortController | null = null;
+
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      controller?.abort();
+      controller = new AbortController();
+      try {
+        const response = await fetch("/api/intelligence-stats", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Intelligence stats request failed: ${response.status}`);
+        const payload = await response.json() as IntelligenceStats;
+        if (!active) return;
+        setStats(payload);
+        setLoadState("ready");
+      } catch (error) {
+        if (!active || (error instanceof DOMException && error.name === "AbortError")) return;
+        setStats(null);
+        setLoadState("unavailable");
+      }
+    };
+
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 60_000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      controller?.abort();
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  const hasVerifiedActivity = !!stats && stats.verifiedEventCount > 0;
+  const emptyMessage = loadState === "loading"
+    ? "Loading verified intelligence"
+    : loadState === "unavailable" || stats?.storeStatus === "unavailable"
+      ? "Live intelligence is temporarily unavailable"
+      : stats?.storeStatus === "not_configured"
+        ? "Live research store is not configured"
+        : "No verified activity in the last 24 hours";
+
+  return <section className="observatory" aria-label="Financial intelligence insights" aria-busy={loadState === "loading"}>
     <div className="observatory-grid">
-      {sampleWidgets.map((widget) => <motion.article
-        key={widget.id}
-        className="insight-card insight-visual-card"
-        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: sampleWidgets.findIndex((item) => item.id === widget.id) * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="insight-metric-row">
-          <div className="insight-value">{widget.value}</div>
-          <span className="insight-change">{widget.change}</span>
+      <article className="insight-card insight-live-card" aria-label="Largest recent financial event">
+        <div className="insight-copy">
+          <div className="insight-eyebrow">LARGEST FINANCIAL EVENT · 24H</div>
+          {stats?.largestDeal ? <>
+            <div className="insight-value">{formatAmount(stats.largestDeal.amount, stats.largestDeal.currency)}</div>
+            <h3>{stats.largestDeal.title}</h3>
+            <p className="insight-card-description">{stats.largestDeal.amountKind === "estimated" ? "Estimated value" : "Disclosed value"} · {stats.largestDeal.evidenceStatus}</p>
+            <EventAttribution event={stats.largestDeal} />
+          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{emptyMessage}</p></>}
         </div>
-        <MiniVisual id={widget.id} />
-      </motion.article>)}
+      </article>
+
+      <article className="insight-card insight-live-card" aria-label="Youngest money-maker">
+        <div className="insight-copy">
+          <div className="insight-eyebrow">YOUNGEST MONEY-MAKER</div>
+          <EmptyValue>Not yet verified</EmptyValue>
+          <h3>No sourced age claims collected</h3>
+          <p className="insight-card-description">
+            We only publish an age when a permitted source explicitly states it and the person's financial role is documented.
+          </p>
+        </div>
+      </article>
+
+      <article className="insight-card insight-live-card" aria-label="Most active financial category">
+        <div className="insight-copy">
+          <div className="insight-eyebrow">MOST ACTIVE CATEGORY · 24H</div>
+          {stats?.hottestTheme ? <>
+            <div className="insight-value">{stats.hottestTheme.count.toLocaleString("en-US")}</div>
+            <h3>{stats.hottestTheme.label}</h3>
+            <p className="insight-card-description">{stats.hottestTheme.sharePercent}% of verified events · {stats.verifiedEventCount} total</p>
+            {stats.hottestTheme.events[0] && <EventAttribution event={stats.hottestTheme.events[0]} />}
+          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{hasVerifiedActivity ? "No category breakdown available" : emptyMessage}</p></>}
+        </div>
+      </article>
+
+      <article className="insight-card insight-live-card" aria-label="Unusual financial signal">
+        <div className="insight-copy">
+          <div className="insight-eyebrow">UNUSUAL FINANCIAL SIGNAL · 24H</div>
+          {stats?.unusualSignal ? <>
+            <div className="insight-value insight-value-title">{stats.unusualSignal.label}</div>
+            <h3>{stats.unusualSignal.title}</h3>
+            <p className="insight-card-description">{stats.unusualSignal.evidenceStatus} · {stats.unusualSignal.eventType.replaceAll("_", " ")}</p>
+            <EventAttribution event={stats.unusualSignal} />
+          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{hasVerifiedActivity ? "No statistically unusual category yet" : emptyMessage}</p></>}
+        </div>
+      </article>
     </div>
-    <p className="insight-sample-note">Illustrative sample data · not live intelligence</p>
   </section>;
 }
