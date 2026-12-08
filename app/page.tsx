@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { BrandHome } from "@/components/BrandHome";
 import { EventDetails } from "@/components/EventDetails";
 import { GlobePanel } from "@/components/GlobePanel";
 import { IntelligenceObservatory } from "@/components/IntelligenceObservatory";
@@ -140,6 +141,7 @@ export default function Home() {
   }, [selected, closeDetails]);
 
   return <main className="app-shell" data-time-mode={timeMode}>
+    <BrandHome />
     <div className="atmosphere-backdrop" aria-hidden="true">
       <span className="atmosphere-layer atmosphere-dawn" />
       <span className="atmosphere-layer atmosphere-day" />
