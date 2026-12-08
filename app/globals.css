@@ -1927,8 +1927,8 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     gap: 12px !important;
   }
   .main-stage > .globe-panel {
-    position: sticky !important;
-    top: max(8px, env(safe-area-inset-top)) !important;
+    position: relative !important;
+    top: auto !important;
     z-index: 5 !important;
     flex: 0 0 auto !important;
     width: 100% !important;
