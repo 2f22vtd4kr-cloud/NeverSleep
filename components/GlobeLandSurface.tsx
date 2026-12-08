@@ -30,7 +30,7 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
     ];
     const projection = geoOrthographic().translate([center.x, center.y]).scale(radius).rotate([-view.longitude, -view.latitude, 0]).clipAngle(90);
     return cities.flatMap(([longitude,latitude,intensity],index) => {
-      if (geoDistance([longitude,latitude],[-view.longitude,-view.latitude]) > Math.PI/2) return [];
+      if (geoDistance([longitude,latitude],[view.longitude,view.latitude]) > Math.PI/2) return [];
       const point = projection([longitude,latitude]);
       return point ? [{x:point[0],y:point[1],intensity,key:index}] : [];
     });
@@ -39,7 +39,7 @@ export function GlobeLandSurface({ view, frame }: { view: GlobeView; frame: Glob
     <defs><clipPath id={clipId}><circle cx={center.x} cy={center.y} r={radius} /></clipPath></defs>
     <g clipPath={`url(#${clipId})`}>
       <path d={path} className="globe-land-side" transform="translate(0 3)" />
-      <path d={path} className="globe-land-face" />\n      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.05 + city.intensity * .55} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
+      <path d={path} className="globe-land-face" />\n      <g className="night-city-lights">{cityLights.map((city) => <circle key={city.key} cx={city.x} cy={city.y} r={1.6 + city.intensity * 1.25} style={{ "--city-intensity": city.intensity } as CSSProperties} />)}</g>
     </g>
   </svg>;
 }
