@@ -60,13 +60,14 @@ test("a composed frame moves the globe without changing the projection", () => {
   close(project(0, 90, view(0, 0, 2), frame).x, 640 + 600);
 });
 
-test("wide stages keep the whole globe on the right, clear of the heading", () => {
+test("wide stages centre the globe after the explainer panel is removed", () => {
   for (const [width, height] of [[1100, 820], [740, 820], [1500, 900], [700, 520]]) {
     const frame = composeFrame(width, height);
     const center = frameCenter(frame);
     const radius = baseRadius(frame);
-    assert.ok(center.x > width / 2, `${width}×${height}: globe sits right of centre`);
+    close(center.x, width / 2);
     assert.ok(center.x + radius <= width && center.x - radius >= 0, `${width}×${height}: globe fits horizontally`);
+    close(center.y, height / 2);
     assert.ok(center.y - radius >= 0 && center.y + radius <= height, `${width}×${height}: globe fits vertically`);
   }
 });
