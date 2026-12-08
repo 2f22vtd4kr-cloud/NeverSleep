@@ -146,8 +146,8 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const selector of [".app-shell", ".atmosphere-layer", ".globe-land-face", ".globe-ocean", ".feed-panel"]) {
-    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "2.4s",
-      "desktop solar surface " + selector + " must use the shared 2.4-second transition");
+    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s",
+      "desktop solar surface " + selector + " must use the final 3.2-second coordinated theme transition");
   }
   await assertNoIdleEmerald(desktop, "desktop resting state");
   await captureVisualVariants(desktop, "desktop-visual");
