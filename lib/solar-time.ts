@@ -29,7 +29,7 @@ export function solarElevation(date: Date, latitude: number, longitude: number):
 export function solarPhaseAt(date: Date, latitude: number, longitude: number): SolarPhase {
   const elevation = solarElevation(date, latitude, longitude);
   if (elevation > 7) return "day";
-  if (elevation < -10) return "night";
+  if (elevation < -15) return "night";
   const hour = ((date.getUTCHours() * 60 + date.getUTCMinutes() + longitude * 4) % 1440 + 1440) % 1440;
   return hour < 720 ? "dawn" : "dusk";
 }

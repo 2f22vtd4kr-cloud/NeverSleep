@@ -49,7 +49,7 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-ocean,.feed-panel,.event-row,.insight-card,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.app-shell button { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -61,7 +61,8 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
-  assert.match(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), /48s/, "land illumination must transition slowly");
+  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "2.4s",
+    "all solar surfaces must share one coordinated transition duration");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
@@ -121,6 +122,8 @@ try {
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
+  // Let the first solar phase settle before measuring the final palette contrast.
+  await desktop.waitForTimeout(2700);
   await noHorizontalOverflow(desktop, "desktop default");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
@@ -188,6 +191,7 @@ try {
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
+  await mobile.waitForTimeout(2700);
   const globeViewport = mobile.locator(".globe-panel");
   const supportingScroll = mobile.locator(".supporting-scroll");
   const globeViewportBox = await globeViewport.boundingBox();

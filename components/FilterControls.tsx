@@ -47,13 +47,11 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
         {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
           <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
         </GlassButton>}</div>
-      <GlassButton asChild size="md" material="clear" pull={false} tint={0.42} className="glass-control">
-        <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
-          <Filter size={16} aria-hidden="true" /> Filter
-          {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
-          <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" />
-        </button>
-      </GlassButton>
+      <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
+        <Filter size={16} aria-hidden="true" /> Filter
+        {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
+        <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" />
+      </button>
     </div>
     <div id={optionsId} className="filter-options" role="group" aria-label="Filter by event type" hidden={!optionsOpen}>{CATEGORY_FILTER_OPTIONS.map((item) =>
       <button key={item.value} className={category === item.value ? "active" : ""} onClick={() => onCategoryChange(item.value)} aria-pressed={category === item.value}>
