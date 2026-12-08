@@ -241,7 +241,7 @@ try {
     scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
     overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
   }));
-  assert.equal(supportMetrics.overflowX, "hidden", "supporting content must not scroll horizontally");
+  assert.ok(supportMetrics.scrollWidth <= supportMetrics.clientWidth + 1, "supporting content must not overflow horizontally");
   assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
   if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
     await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
