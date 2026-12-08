@@ -73,13 +73,17 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await keyHost.count(), 1, "Key must use Glisse's native glass Button");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
-  assert.ok(await page.locator(".night-city-lights circle").count() >= 20, "projected city-light points must exist on the globe");
+  assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
+  const cityLightState = await page.locator(".night-city-lights .city-light").evaluateAll((nodes) => nodes.map((node) => ({
+    isNight: node.getAttribute("data-local-night") === "true",
+    strength: Number(node.style.getPropertyValue("--city-strength")),
+    visible: [...node.querySelectorAll("circle")].some((circle) => Number(getComputedStyle(circle).opacity) > 0.05),
+  })));
+  assert.ok(cityLightState.some((city) => city.isNight && city.visible), "a local-night city must render a visible luminous cluster");
+  assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
-    if (phase === "night") {
-      assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
-      const litCities = await page.locator(".night-city-lights circle").evaluateAll((nodes) => nodes.filter((node) => Number(getComputedStyle(node).opacity) > 0.05).length);
-      assert.ok(litCities > 0, "local night-side city lights must be visibly illuminated");
+    assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
       const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
       assert.equal(keyInk, shellInk, "Key text must inherit the shared solar ink directly, without a second lagging transition");
@@ -153,7 +157,7 @@ try {
   for (const [selector, expectedDuration] of [
     [".app-shell", "2.4s"],
     [".atmosphere-layer", "3.2s"],
-    [".globe-land-face", "3.2s"],
+    [".globe-land-face", "3.2s, 3.2s"],
     [".globe-ocean", "3.2s"],
     [".feed-panel", "3.2s"],
   ]) {
