@@ -169,7 +169,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   return <section className="globe-panel" aria-label="Global activity map">
     <div className="globe-canvas" ref={canvasRef}>
       <div className="globe-toolbar">
-      <GlassButton asChild size="md" pull={false} tint={0.16} except=".globe-scene, .globe-svg, .globe-ocean, .globe-glass-reflection" className="key-glass-host">
+      <GlassButton asChild size="md" pull={false} live tint={0.16} className="key-glass-host">
         <button className={`key-control ${showKey ? "is-active" : ""}`} onClick={() => setShowKey((value) => !value)} aria-expanded={showKey} aria-controls="map-key">Key <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" /></button>
       </GlassButton>
       <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
