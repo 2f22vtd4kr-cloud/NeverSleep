@@ -1893,3 +1893,108 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     min-width: 0;
   }
 }
+
+
+/* Mobile scroll recovery: return scrolling to the document instead of trapping it
+   in a nested pane below the sticky globe. This is more reliable for touch/trackpad
+   gestures and lets the feed continue naturally after the globe's normal-flow box. */
+@media (max-width: 760px) {
+  html, body {
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto;
+  }
+  .app-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  .workspace, .has-detail .workspace {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  .main-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    gap: 12px !important;
+  }
+  .main-stage > .globe-panel {
+    position: relative !important;
+    top: auto !important;
+    z-index: 5 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: min(43.2dvh, 420px) !important;
+    min-height: 272px !important;
+    max-height: 420px !important;
+    align-self: stretch;
+    touch-action: pan-y pinch-zoom;
+  }
+  .main-stage > .supporting-scroll {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    touch-action: pan-y;
+    padding: 0 0 max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  .main-stage > .supporting-scroll > * {
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+  .main-stage > .supporting-scroll .feed-panel {
+    overflow: visible;
+    max-height: none;
+  }
+}
+
+/* A more expressive, heritage-inspired event palette: warm pigment, mineral teal,
+   antique brass and muted plum. Distinct without neon saturation. */
+:root {
+  --event-funding: #b85f48;
+  --event-acquisition: #a18436;
+  --event-deal: #347f79;
+  --event-launch: #93618a;
+  --accent: #4e718e;
+}
+.app-shell[data-time-mode="dawn"],
+.app-shell[data-time-mode="day"],
+.app-shell[data-time-mode="dusk"] {
+  --event-funding: #b85f48;
+  --event-acquisition: #a18436;
+  --event-deal: #347f79;
+  --event-launch: #93618a;
+}
+.app-shell[data-time-mode="night"] {
+  --event-funding: #e18a70;
+  --event-acquisition: #d0b15d;
+  --event-deal: #69b6a9;
+  --event-launch: #c18ab5;
+}
+.event-symbol,
+.event-row .event-symbol,
+.map-key .event-symbol,
+.type-glyph .event-symbol {
+  transition: background-color 1.2s cubic-bezier(.22,1,.36,1), box-shadow 1.2s ease;
+}
+.event-row:hover .event-symbol,
+.event-row.selected .event-symbol {
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 13%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-symbol, .event-row .event-symbol, .map-key .event-symbol, .type-glyph .event-symbol {
+    transition: none !important;
+  }
+}
