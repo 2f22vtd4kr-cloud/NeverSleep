@@ -169,7 +169,7 @@ try {
     [".app-shell", "2.4s"],
     [".atmosphere-layer", "3.2s"],
     [".globe-land-face", "3.2s, 3.2s"],
-    [".globe-ocean", "3.2s"],
+    [".globe-ocean", "3.2s, 3.2s, 3.2s"],
     [".feed-panel", "3.2s"],
   ]) {
     assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), expectedDuration,
