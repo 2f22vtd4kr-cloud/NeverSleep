@@ -242,33 +242,6 @@ try {
   await firstEvent.focus();
   await desktop.keyboard.press("Enter");
   await desktop.locator(".detail-panel").waitFor();
-  const desktopDetail = desktop.locator(".detail-panel[role='dialog']");
-  for (const phase of ["dawn", "day", "dusk", "night"]) {
-    await desktop.evaluate((mode) => {
-      const shell = document.querySelector(".app-shell");
-      shell?.setAttribute("data-time-mode", mode);
-      shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light");
-    }, phase);
-    const detailPalette = await desktopDetail.evaluate((node) => {
-      const shell = document.querySelector(".app-shell");
-      const button = node.querySelector("button");
-      const shellStyle = getComputedStyle(shell);
-      return {
-        background: getComputedStyle(node).backgroundColor,
-        ink: getComputedStyle(node).color,
-        border: getComputedStyle(node).borderTopColor,
-        surface: shellStyle.getPropertyValue("--surface").trim(),
-        inkToken: shellStyle.getPropertyValue("--ink").trim(),
-        line: shellStyle.getPropertyValue("--line-strong").trim(),
-        buttonBackground: button ? getComputedStyle(button).backgroundColor : null,
-        buttonSurface: shellStyle.getPropertyValue("--surface-strong").trim(),
-      };
-    });
-    assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
-    assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
-    assert.equal(detailPalette.border, detailPalette.line, `${phase} detail border must use the shared solar line token`);
-    assert.equal(detailPalette.buttonBackground, detailPalette.buttonSurface, `${phase} detail controls must use the shared glass surface`);
-  }
   await desktop.keyboard.press("Escape");
   assert.equal(await firstEvent.evaluate((node) => document.activeElement === node), true,
     "desktop Escape should close details and restore focus to the selected feed row");
@@ -342,6 +315,42 @@ try {
   await mobileEvent.click();
   const detailDialog = mobile.locator(".detail-panel[role='dialog'][aria-modal='true']");
   await detailDialog.waitFor();
+  const originalMode = await mobile.locator(".app-shell").getAttribute("data-time-mode") ?? "day";
+  await mobile.addStyleTag({ content: `
+    .app-shell { transition:none !important; }
+    .app-shell .atmosphere-layer,.app-shell[data-time-mode] .brand-home-wordmark { transition:none !important; }
+  ` });
+  for (const phase of ["dawn", "day", "dusk", "night"]) {
+    await mobile.evaluate((mode) => {
+      const shell = document.querySelector(".app-shell");
+      shell?.setAttribute("data-time-mode", mode);
+      shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light");
+    }, phase);
+    const detailPalette = await detailDialog.evaluate((node) => {
+      const shell = document.querySelector(".app-shell");
+      const button = node.querySelector("button");
+      const shellStyle = getComputedStyle(shell);
+      return {
+        background: getComputedStyle(node).backgroundColor,
+        ink: getComputedStyle(node).color,
+        border: getComputedStyle(node).borderTopColor,
+        surface: shellStyle.getPropertyValue("--surface").trim(),
+        inkToken: shellStyle.getPropertyValue("--ink").trim(),
+        line: shellStyle.getPropertyValue("--line-strong").trim(),
+        buttonBackground: button ? getComputedStyle(button).backgroundColor : null,
+        buttonSurface: shellStyle.getPropertyValue("--surface-strong").trim(),
+      };
+    });
+    assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
+    assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
+    assert.equal(detailPalette.border, detailPalette.line, `${phase} detail border must use the shared solar line token`);
+    assert.equal(detailPalette.buttonBackground, detailPalette.buttonSurface, `${phase} detail controls must use the shared glass surface`);
+  }
+  await mobile.evaluate((mode) => {
+    const shell = document.querySelector(".app-shell");
+    shell?.setAttribute("data-time-mode", mode);
+    shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light");
+  }, originalMode);
   const detailBox = await detailDialog.boundingBox();
   const mobileViewport = mobile.viewportSize();
   assert.ok(detailBox && mobileViewport && detailBox.y >= 12 && detailBox.y + detailBox.height <= mobileViewport.height - 12,
