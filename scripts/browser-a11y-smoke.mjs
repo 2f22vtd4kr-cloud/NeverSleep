@@ -84,7 +84,11 @@ async function captureVisualVariants(page, prefix) {
   assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light"); }, phase);
-    assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
+    assert.equal(
+      await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity),
+      phase === "night" ? "1" : "0",
+      "city lights must be visible only during the night phase",
+    );
     if (phase === "night") {
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
       const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
