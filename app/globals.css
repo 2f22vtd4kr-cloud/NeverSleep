@@ -2100,6 +2100,7 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     --line var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --line-strong var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --accent var(--solar-transition) cubic-bezier(.4,0,.2,1),
+    --glass-highlight var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-funding var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-acquisition var(--solar-transition) cubic-bezier(.4,0,.2,1),
     --event-deal var(--solar-transition) cubic-bezier(.4,0,.2,1),
