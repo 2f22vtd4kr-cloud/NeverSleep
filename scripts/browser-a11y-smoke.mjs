@@ -189,7 +189,7 @@ try {
   }));
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
   assert.ok(["--surface", "--ink", "--muted", "--glass-highlight", "--globe-land", "--globe-panel-surface"].every((name) => shellPalette.properties.includes(name)),
-    "all major UI and globe colours must interpolate at the token source");
+    `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
