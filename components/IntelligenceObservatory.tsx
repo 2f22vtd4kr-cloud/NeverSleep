@@ -3,13 +3,13 @@
 import { motion, useReducedMotion } from "motion/react";
 
 type WidgetId = "theme" | "deal" | "unusual" | "founder";
-type Widget = { id: WidgetId; value: string; change: string; description: string };
+type Widget = { id: WidgetId; value: string; change: string };
 
 const sampleWidgets: Widget[] = [
-  { id: "theme", value: "$2.84B", change: "+12.8%", description: "Illustrative capital movement" },
-  { id: "deal", value: "184", change: "+8.3%", description: "Illustrative transaction count" },
-  { id: "unusual", value: "7.4×", change: "+2.1×", description: "Illustrative signal intensity" },
-  { id: "founder", value: "38", change: "regions", description: "Illustrative cross-border activity" },
+  { id: "theme", value: "$2.84B", change: "+12.8%" },
+  { id: "deal", value: "184", change: "+8.3%" },
+  { id: "unusual", value: "7.4×", change: "+2.1×" },
+  { id: "founder", value: "38", change: "regions" },
 ];
 
 function MiniVisual({ id }: { id: WidgetId }) {
@@ -47,7 +47,6 @@ export function IntelligenceObservatory() {
           <span className="insight-change">{widget.change}</span>
         </div>
         <MiniVisual id={widget.id} />
-        <span className="insight-card-description">{widget.description}</span>
       </motion.article>)}
     </div>
     <p className="insight-sample-note">Illustrative sample data · not live intelligence</p>
