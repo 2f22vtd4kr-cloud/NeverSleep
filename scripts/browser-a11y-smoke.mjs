@@ -78,6 +78,15 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
     await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
     "Key and Filter must share the same low-cost glass material");
+  const originalKeyClass = await keyHost.getAttribute("class");
+  const originalFilterClass = await filterGlass.getAttribute("class");
+  await keyHost.evaluate((node) => node.classList.add("is-active"));
+  await filterGlass.evaluate((node) => node.classList.add("active"));
+  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backgroundColor),
+    await keyHost.evaluate((node) => getComputedStyle(node).backgroundColor),
+    "Key and Filter must retain the same glass fill when active");
+  await keyHost.evaluate((node, value) => node.setAttribute("class", value), originalKeyClass);
+  await filterGlass.evaluate((node, value) => node.setAttribute("class", value), originalFilterClass);
   assert.ok(!(await keyHost.evaluate((node) => getComputedStyle(node).transitionProperty))
     .split(",").map((value) => value.trim()).includes("color"),
     "Key label must consume the interpolated solar ink without a second colour transition");
@@ -98,6 +107,11 @@ async function captureVisualVariants(page, prefix) {
   assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light"); }, phase);
+    const solarInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).color);
+    for (const selector of [".key-control", ".filter-toggle", ".search-field input"]) {
+      assert.equal(await page.locator(selector).evaluate((node) => getComputedStyle(node).color), solarInk,
+        `${phase}: ${selector} must inherit the current solar ink token`);
+    }
     assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
     if (phase === "night") {
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
