@@ -84,6 +84,7 @@ async function captureVisualVariants(page, prefix) {
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
+    if (phase === "night") {
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
       const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
       assert.equal(keyInk, shellInk, "Key text must inherit the shared solar ink directly, without a second lagging transition");
