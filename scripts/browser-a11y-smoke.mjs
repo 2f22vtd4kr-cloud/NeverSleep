@@ -62,7 +62,9 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
   assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "2.4s",
-    "all solar surfaces must share the coordinated 36-second transition duration");
+    "the shell solar token must retain its 2.4-second coordinated timing");
+  assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
+    "the land face must coordinate its fill and stroke transitions");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
