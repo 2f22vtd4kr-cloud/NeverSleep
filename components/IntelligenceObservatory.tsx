@@ -92,7 +92,7 @@ export function IntelligenceObservatory() {
             <h3>{stats.largestDeal.title}</h3>
             <p className="insight-card-description">{stats.largestDeal.amountKind === "estimated" ? "Estimated value" : "Disclosed value"} · {stats.largestDeal.evidenceStatus}</p>
             <EventAttribution event={stats.largestDeal} />
-          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{emptyMessage}</p></>}
+          </> : <><EmptyValue>—</EmptyValue><h3>No verified transaction value yet</h3><p className="insight-card-description">{hasVerifiedActivity ? "No comparable transaction value is disclosed in this window" : emptyMessage}</p></>}
         </div>
       </article>
 
@@ -115,7 +115,7 @@ export function IntelligenceObservatory() {
             <h3>{stats.hottestTheme.label}</h3>
             <p className="insight-card-description">{stats.hottestTheme.sharePercent}% of verified events · {stats.verifiedEventCount} total</p>
             {stats.hottestTheme.events[0] && <EventAttribution event={stats.hottestTheme.events[0]} />}
-          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{hasVerifiedActivity ? "No category breakdown available" : emptyMessage}</p></>}
+          </> : <><EmptyValue>—</EmptyValue><h3>No verified category yet</h3><p className="insight-card-description">{hasVerifiedActivity ? "No category breakdown available" : emptyMessage}</p></>}
         </div>
       </article>
 
@@ -127,7 +127,7 @@ export function IntelligenceObservatory() {
             <h3>{stats.unusualSignal.title}</h3>
             <p className="insight-card-description">{stats.unusualSignal.evidenceStatus} · {stats.unusualSignal.eventType.replaceAll("_", " ")}</p>
             <EventAttribution event={stats.unusualSignal} />
-          </> : <><EmptyValue>—</EmptyValue><p className="insight-card-description">{hasVerifiedActivity ? "No statistically unusual category yet" : emptyMessage}</p></>}
+          </> : <><EmptyValue>—</EmptyValue><h3>No qualifying signal yet</h3><p className="insight-card-description">{hasVerifiedActivity ? "No statistically unusual category yet" : emptyMessage}</p></>}
         </div>
       </article>
     </div>
