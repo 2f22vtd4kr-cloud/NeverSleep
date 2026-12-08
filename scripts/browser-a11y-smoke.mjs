@@ -61,15 +61,23 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
-  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "57.6s",
+  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "2.4s",
     "all solar surfaces must share the coordinated 36-second transition duration");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
+  const keyHost = page.locator(".key-glass-host");
+  assert.equal(await keyHost.getAttribute("data-glass-host"), "", "Key must mount the actual Liquid Glass host");
+  await page.waitForFunction(() => document.querySelector(".key-glass-host")?.hasAttribute("data-glass-ready"), null, { timeout: 5000 });
+  assert.ok(await page.locator(".night-city-lights circle").count() >= 20, "projected city-light points must exist on the globe");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => document.querySelector(".app-shell")?.setAttribute("data-time-mode", mode), phase);
     if (phase === "night") {
+      assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "0.92", "city lights must fade in with night mode");
+      const keyInk = await keyHost.locator(".key-control").evaluate((node) => getComputedStyle(node).color);
+      const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
+      assert.equal(keyInk, shellInk, "Key text must inherit the shared solar ink directly, without a second lagging transition");
       const wordmarkFilter = await page.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).filter);
       assert.match(wordmarkFilter, /invert/, "the wordmark must switch to a light treatment in night mode");
       assert.equal(await page.locator(".globe-panel").evaluate((node) => getComputedStyle(node).backgroundColor), "rgb(24, 36, 59)", "night globe panel must resolve to one uniform night surface");
@@ -138,8 +146,8 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const selector of [".app-shell", ".atmosphere-layer", ".globe-land-face", ".globe-ocean", ".feed-panel"]) {
-    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "57.6s",
-      "desktop solar surface " + selector + " must use the shared 36-second transition");
+    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), "2.4s",
+      "desktop solar surface " + selector + " must use the shared 2.4-second transition");
   }
   await assertNoIdleEmerald(desktop, "desktop resting state");
   await captureVisualVariants(desktop, "desktop-visual");
