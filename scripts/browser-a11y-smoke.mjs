@@ -49,7 +49,8 @@ async function assertNoIdleEmerald(page, label) {
 
 async function captureVisualVariants(page, prefix) {
   await page.addStyleTag({ content: `
-    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle, .app-shell button,.brand-home-wordmark { transition:none !important; }
+    *,*::before,*::after { transition:none !important; }
+    .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -61,8 +62,8 @@ async function captureVisualVariants(page, prefix) {
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
   assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
-  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "2.4s",
-    "the shell solar token must retain its 2.4-second coordinated timing");
+  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "3.2s",
+    "the shell solar token must retain its 3.2-second coordinated timing");
   assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
     "the land face must coordinate its fill and stroke transitions");
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
@@ -166,7 +167,7 @@ try {
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
   for (const [selector, expectedDuration] of [
-    [".app-shell", "2.4s"],
+    [".app-shell", "3.2s"],
     [".atmosphere-layer", "3.2s"],
     [".globe-land-face", "3.2s, 3.2s"],
     [".globe-ocean", "3.2s, 3.2s, 3.2s"],
@@ -184,31 +185,19 @@ try {
   }
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
-  // Only data-backed metric tiles are rendered. Exercise their dialog when present;
-  // otherwise confirm the empty section is omitted rather than showing placeholder cards.
-  const insightCards = desktop.locator(".insight-card");
-  if (await insightCards.count() > 0) {
-    await insightCards.first().click();
-    const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
-    await insightDialog.waitFor();
-    await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-    assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
-      "opening a metric dialog must lock background scrolling");
-    assert.equal(await desktop.locator(".observatory").evaluate((node) => node.inert), true,
-      "the metric tile region must be inert while its dialog is open");
-    assert.equal(await desktop.locator(".observatory-heading").count(), 0,
-      "decorative metric headings must stay removed");
-    await noHorizontalOverflow(desktop, "desktop metric dialog");
-    await audit(desktop, "desktop metric dialog");
-    await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
-    await desktop.keyboard.press("Escape");
-    await insightDialog.waitFor({ state: "detached" });
-    await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
-    assert.ok(await insightCards.count() <= 4, "only data-backed metric tiles should be shown");
-  } else {
-    assert.equal(await desktop.locator(".observatory").count(), 0,
-      "empty metric placeholders must not occupy the page when live stats are unavailable");
-  }
+  // Observatory tiles must be populated only by the verified 24-hour intelligence API.
+  const insightCards = desktop.locator(".insight-live-card");
+  assert.equal(await insightCards.count(), 4, "the four source-grounded intelligence widgets should render");
+  assert.equal(await desktop.locator(".observatory").getByText(/illustrative|sample data|not live intelligence/i).count(), 0,
+    "the Observatory must not display illustrative-data disclaimers or sample metrics");
+  assert.equal(await desktop.locator(".insight-sample-note").count(), 0,
+    "the obsolete illustrative sample note must be removed");
+  assert.equal(await desktop.locator('[aria-label="Youngest money-maker"]').getByText("Not yet verified").count(), 1,
+    "the age metric must remain explicitly unavailable until sourced age claims exist");
+  assert.equal(await desktop.locator(".insight-card button").count(), 0,
+    "metric cards remain informational; source links are direct attribution, not modal actions");
+  assert.equal(await desktop.getByRole("dialog", { name: "Most active event category" }).count(), 0,
+    "the Observatory must not open an obsolete sample-data dialog");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -257,7 +246,7 @@ try {
     scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
     overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
   }));
-  assert.equal(supportMetrics.overflowX, "hidden", "supporting content must not scroll horizontally");
+  assert.ok(supportMetrics.scrollWidth <= supportMetrics.clientWidth + 1, "supporting content must not overflow horizontally");
   assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
   if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
     await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
@@ -292,28 +281,16 @@ try {
   await mobile.locator(".event-row").first().scrollIntoViewIfNeeded();
   const globeTop = await mobile.locator(".globe-panel").evaluate((node) => Math.round(node.getBoundingClientRect().top));
   assert.ok(globeTop <= 8, `mobile globe must remain sticky while the feed scrolls; top was ${globeTop}px`);
-  const mobileInsightCards = mobile.locator(".insight-card");
-  if (await mobileInsightCards.count() > 0) {
-    await mobile.locator(".observatory").scrollIntoViewIfNeeded();
-    await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
-    // Touch users can open, inspect and dismiss a data-backed metric tile.
-    await mobileInsightCards.first().tap();
-    const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
-    await mobileInsightDialog.waitFor();
-    await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-    assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
-      "mobile metric dialogs must lock background scrolling");
-    assert.equal(await mobile.locator(".observatory").evaluate((node) => node.inert), true,
-      "mobile metric tiles must isolate the background");
-    assert.equal(await mobile.locator(".observatory-heading").count(), 0,
-      "decorative metric headings must stay removed on mobile");
-    await noHorizontalOverflow(mobile, "mobile metric dialog");
-    await audit(mobile, "mobile metric dialog");
-    await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
-  } else {
-    assert.equal(await mobile.locator(".observatory").count(), 0,
-      "empty metric placeholders must not occupy the mobile page");
-  }
+  const mobileInsightCards = mobile.locator(".insight-live-card");
+  assert.equal(await mobileInsightCards.count(), 4, "the four source-grounded Observatory widgets should render on mobile");
+  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
+  assert.equal(await mobile.locator(".insight-sample-note").count(), 0,
+    "mobile Observatory must not show the illustrative sample note");
+  assert.equal(await mobile.getByRole("dialog", { name: "Most active event category" }).count(), 0,
+    "mobile Observatory cards must remain informational, not open sample-data dialogs");
+  await noHorizontalOverflow(mobile, "mobile Observatory grid");
+  await audit(mobile, "mobile Observatory grid");
 
   // Selecting a visible inline feed item opens the compact detail sheet over the globe.
   const mobileEvent = mobile.locator(".event-row:visible").first();
