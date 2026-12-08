@@ -2251,9 +2251,3 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) var(--lg-filter, var(--lg-finish)) !important;
   transition: color 3.2s cubic-bezier(.4,0,.2,1) !important;
 }
-.night-city-lights { opacity: 1 !important; pointer-events: none; }
-.night-city-lights circle {
-  fill: #ffe9a6;
-  opacity: var(--city-intensity, 0) !important;
-  filter: drop-shadow(0 0 2px rgba(255,220,135,.98)) drop-shadow(0 0 6px rgba(255,190,95,.7));
-}
