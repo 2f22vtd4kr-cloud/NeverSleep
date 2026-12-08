@@ -1588,12 +1588,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) > * { position:relative; z-index:2; }
 @media(prefers-reduced-motion:reduce) { .app-shell,.atmosphere-layer,.globe-panel,.feed-panel,.stage-heading,.insight-card,.insight-modal,.activity-pulse,.stage-note,.event-row,.key-control,.map-key { transition:none !important; } }
 
-/* Portal-mounted controls use the exact same glass material as in-shell buttons. */
+/* Modal controls use the same registered glass and ink tokens as the surrounding scene. */
 .insight-modal button,.detail-panel[role="dialog"] button {
   position:relative; isolation:isolate; overflow:hidden;
-  border:1px solid rgba(255,255,255,.76) !important;
-  background:rgba(255,255,255,.38) !important; background-color:rgba(255,255,255,.38) !important; color:var(--ink);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 5px 16px rgba(22,40,58,.08) !important;
+  border:1px solid var(--line-strong) !important;
+  background:var(--surface-strong) !important; background-color:var(--surface-strong) !important; color:var(--ink) !important;
+  box-shadow:inset 0 1px 0 var(--glass-highlight),0 5px 16px rgba(22,40,58,.08) !important;
   backdrop-filter:blur(16px) saturate(150%) !important;
 }
 .insight-modal button::after,.detail-panel[role="dialog"] button::after {
@@ -1607,20 +1607,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @supports (-webkit-backdrop-filter:blur(1px)) { .insight-modal button,.detail-panel[role="dialog"] button { -webkit-backdrop-filter:blur(16px) saturate(150%); } }
 @media(prefers-reduced-motion:reduce) { .insight-modal button::after,.detail-panel[role="dialog"] button::after { transition:none !important; } }
 
-/* Quick-look uses native clipped CSS glass: one surface, no sampled DOM canvas or rectangular capture seam. */
-.detail-panel.detail-quick-look[role="dialog"] {
-  background:rgba(255,255,255,.9) !important;
+/* Quick-look glass uses the same phase tokens as the page, so dawn/dusk/night reach the modal too. */
+.app-shell .detail-panel.detail-quick-look[role="dialog"] {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border:1px solid var(--line-strong) !important;
   backdrop-filter:blur(18px) saturate(150%);
-  border:1px solid rgba(255,255,255,.82) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 42px rgba(20,34,52,.16);
-}
-.app-shell[data-time-mode="night"] .detail-panel.detail-quick-look[role="dialog"] {
-  background:rgba(20,34,56,.92) !important; border-color:rgba(220,236,255,.26) !important;
+  box-shadow:inset 0 1px 0 var(--glass-highlight),0 18px 42px rgba(20,34,52,.16);
 }
 .quick-look-link {
-  border:1px solid rgba(255,255,255,.76) !important;
-  background:rgba(255,255,255,.38) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 5px 16px rgba(22,40,58,.08) !important;
+  border:1px solid var(--line-strong) !important;
+  background:var(--surface-strong) !important;
+  color:var(--ink) !important;
+  box-shadow:inset 0 1px 0 var(--glass-highlight),0 5px 16px rgba(22,40,58,.08) !important;
   backdrop-filter:blur(16px) saturate(150%);
 }
 @supports (-webkit-backdrop-filter:blur(1px)) {
