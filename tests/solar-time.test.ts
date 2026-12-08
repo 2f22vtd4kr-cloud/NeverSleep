@@ -20,3 +20,14 @@ test("twilight remains visible later before the palette switches to night", () =
   assert.equal(solarPhaseAt(new Date("2026-03-20T19:15:00Z"), 0, 0), "dusk");
   assert.equal(solarPhaseAt(new Date("2026-03-20T19:45:00Z"), 0, 0), "night");
 });
+
+
+test("Kyiv and Moscow remain in daylight at local lunchtime on a winter day", () => {
+  // 12:28 in Kyiv (UTC+2) and 13:28 in Moscow (UTC+3), on 8 December 2026.
+  const kyivNoon = new Date("2026-12-08T10:28:00Z");
+  const moscowNoon = new Date("2026-12-08T10:28:00Z");
+  assert.ok(solarElevation(kyivNoon, 50.45, 30.52) > 7);
+  assert.ok(solarElevation(moscowNoon, 55.75, 37.62) > 7);
+  assert.equal(solarPhaseAt(kyivNoon, 50.45, 30.52), "day");
+  assert.equal(solarPhaseAt(moscowNoon, 55.75, 37.62), "day");
+});
