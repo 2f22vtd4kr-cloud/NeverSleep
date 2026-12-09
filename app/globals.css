@@ -2476,3 +2476,30 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
   border-color: rgba(170,190,220,.12) !important;
   box-shadow: none !important;
 }
+
+
+/* Key glass solar crossfade regression fix — 2026-12-09.
+   Glisse's --lg-glass/--lg-rim values are discrete theme outputs. They must not
+   drive this control's ambient colour: the registered solar tokens above already
+   interpolate continuously on .app-shell. Keep the glass optical blur, but derive
+   its tint, rim and label directly from those interpolated tokens. */
+.app-shell .key-control.lg-button,
+.app-shell .key-control.lg-button:hover,
+.app-shell .key-control.lg-button.is-active,
+.app-shell[data-time-mode="night"] .key-control.lg-button,
+.app-shell[data-time-mode="night"] .key-control.lg-button:hover,
+.app-shell[data-time-mode="night"] .key-control.lg-button.is-active {
+  background-color: color-mix(in srgb, var(--surface-strong) 42%, transparent) !important;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--glass-highlight) 38%, transparent),
+    transparent 68%,
+    color-mix(in srgb, var(--surface) 24%, transparent)
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 72%, transparent) !important;
+  color: var(--ink) !important;
+  /* The source tokens animate; do not add a second, lagging property transition. */
+  transition-property: box-shadow, transform !important;
+  transition-duration: 180ms, 180ms !important;
+  transition-timing-function: ease, ease !important;
+}
