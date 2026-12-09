@@ -30,11 +30,10 @@ interface ActivityFeedProps {
   modal?: boolean;
   /** Removes the feed from focus order and the accessibility tree when another modal is open. */
   inert?: boolean;
-  feedMode?: "live" | "demo";
   newEventIds?: string[];
 }
 
-export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, query, onQueryChange, category, onCategoryChange, onResetFilters, open, onClose, modal = false, inert = false, feedMode = "demo", newEventIds = [] }: ActivityFeedProps) {
+export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, query, onQueryChange, category, onCategoryChange, onResetFilters, open, onClose, modal = false, inert = false, newEventIds = [] }: ActivityFeedProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (modal) closeRef.current?.focus(); }, [modal]);
   const filtered = hasActiveFilters({ category, query });
@@ -55,7 +54,7 @@ export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, que
     <FilterControls query={query} onQueryChange={onQueryChange} category={category} onCategoryChange={onCategoryChange} counts={categoryCounts} />
     <div className="event-list">
       {events.length > 0 && <ul className="event-items" aria-label=Live accepted events>{events.map((event) => <li key={event.id}><EventRow event={event} selected={selectedId === event.id} onSelect={onSelect} freshRank={freshRanks.get(event.id)} /></li>)}</ul>}
-      {events.length === 0 && <div className="empty-state"><p>{feedMode === "live" ? "No verified events are available in the current window." : describeEmptyResults({ category, query })}</p>
+      {events.length === 0 && <div className="empty-state"><p>{describeEmptyResults({ category, query }) === "No events match your filters." ? "No verified events are available in the current window." : describeEmptyResults({ category, query })}</p>
         {filtered && <button className="text-link" onClick={resetAndFocusSearch}>Clear search and filters</button>}</div>}
     </div>
     <FeedSummary onReset={resetAndFocusSearch} canReset={filtered} />
