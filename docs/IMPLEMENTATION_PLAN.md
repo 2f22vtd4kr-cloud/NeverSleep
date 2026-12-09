@@ -707,3 +707,13 @@ Record durable decisions here so new agents do not reopen settled questions with
 - Vercel preview deployment checks currently fail because the linked account has exceeded its daily deployment quota (`api-deployments-free-per-day`). This is an infrastructure limit, not a build failure; no live deployment is claimed.
 - Figma connection is active, but the authenticated seat is View-only. The user must share the existing NeverSleep Figma file URL with view permission before a design-file session can be opened and the live UI compared against the design.
 - The youngest-money-maker tile is intentionally marked unavailable. The canonical event schema v1 and research extraction contract do not contain a structured, source-attributed person-age record. Adding this correctly requires a privacy-reviewed schema version and end-to-end ingestion/provenance work; the UI must not infer ages from names or biographies.
+
+
+## Key glass solar crossfade correction (2026-12-09)
+
+- Status: partial — CSS correction and a focused regression test are on `fix/key-solar-crossfade-20261209`; CI and real mobile/desktop visual verification remain pending.
+- Root cause: the Key's final Glisse override consumed `--lg-glass` / `--lg-rim`, which are discrete theme outputs, and an older rule limited the Key's own transition properties to shadow/transform. Earlier night-only hard-coded backgrounds also remained in the cascade. The surrounding app instead crossfades registered solar colour tokens.
+- Changed `app/globals.css`: the Key's glass tint, rim gradient, border and text now derive from the already-interpolated `--surface-strong`, `--glass-highlight`, `--surface`, `--line-strong` and `--ink` tokens. The Glisse optical blur remains intact, and press/transform feedback remains short rather than being stretched to the ambient palette duration.
+- Added `tests/key-solar-theme.test.ts` to guard the Key against reintroducing the discrete Glisse theme variables and to assert that its visual material consumes the registered solar tokens.
+- Commands run: none in this GitHub editing session. Do not claim lint, typecheck, tests, build, or browser visual checks passed.
+- Next: run lint, typecheck, unit tests and production build; then use the browser QA harness to capture and compare the Key while forcing day→night and night→day on desktop and mobile. Confirm its glass tint, label, border and rim interpolate with the surrounding surfaces while the optical layer and press feedback remain functional. Update this entry only after evidence is available.
