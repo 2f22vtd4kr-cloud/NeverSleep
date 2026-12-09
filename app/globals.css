@@ -1856,11 +1856,23 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   .main-stage > .globe-panel {
     position: relative;
     z-index: 5;
-    background: var(--bg) !important;
+    /* Keep the globe window on its own registered, opaque solar surface.
+       Using --bg here bypassed the panel token and exposed the atmospheric
+       crossfade beneath its glass highlight as a visible tonal band. */
+    background: var(--globe-panel-surface) !important;
     overflow: clip !important;
     clip-path: inset(0 round 24px) !important;
     border-radius: 24px !important;
     contain: paint;
+  }
+  /* The decorative diagonal/radial glass sheen reads as a dark stripe while
+     the palette is interpolating. The page atmosphere already supplies the
+     ambient light; keep this viewport a single, even colour instead. */
+  .main-stage > .globe-panel::before {
+    background: none !important;
+  }
+  .main-stage > .globe-panel > .globe-canvas {
+    background-color: var(--globe-panel-surface) !important;
   }
   .main-stage > .globe-panel > .globe-canvas {
     position: absolute;
