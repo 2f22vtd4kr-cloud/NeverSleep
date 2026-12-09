@@ -2,10 +2,42 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
+import { CANONICAL_DEMO_EVENTS } from "../tests/fixtures/canonical-events.ts";
+import { deriveDedupeKey } from "../lib/event-schema.ts";
 
 const baseURL = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) });
 const results = [];
+const browserNow = new Date("2026-12-08T03:00:00Z").valueOf();
+
+/** A deterministic API response keeps browser QA independent of DATABASE_URL and live providers. */
+async function installEventFixtures(context) {
+  const events = CANONICAL_DEMO_EVENTS.map((fixture, index) => {
+    const firstSeenAt = new Date(browserNow - (index + 1) * 12_000).toISOString();
+    const detectedAt = new Date(browserNow - (index + 1) * 12_000 - 2_000).toISOString();
+    const event = structuredClone(fixture);
+    event.origin = "pipeline";
+    event.analysis = null;
+    if (event.location?.coordinates) event.location.coordinates.provenance = "geocoded";
+    event.firstSeenAt = firstSeenAt;
+    event.detectedAt = detectedAt;
+    event.expiresAt = new Date(Date.parse(firstSeenAt) + 60_000).toISOString();
+    event.sources = fixture.sources.map((source) => ({
+      ...source, sourceType: "official_company", url: `https://news.example.com/${fixture.id}`,
+      publisher: "QA source", retrievedAt: detectedAt,
+    }));
+    event.dedupeKey = deriveDedupeKey(event);
+    return event;
+  });
+  await context.route("**/api/events", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      apiVersion: 1, schemaVersion: 1, generatedAt: new Date(browserNow).toISOString(),
+      liveWindowMs: 60_000, live: true, store: { status: "available" }, events,
+    }),
+  }));
+}
 
 async function audit(page, label) {
   const { violations } = await new AxeBuilder({ page })
@@ -78,9 +110,13 @@ async function captureVisualVariants(page, prefix) {
   const filterGlass = page.locator(".filter-toggle.lg-button");
   assert.equal(await keyHost.count(), 1, "Key must use Glisse's native glass Button");
   assert.equal(await filterGlass.count(), 1, "Filter must use the same Glisse glass Button implementation");
-  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
-    await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
-    "Key and Filter must share the same low-cost glass material");
+  const [filterBackdrop, keyBackdrop] = await Promise.all([
+    filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
+    keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
+  ]);
+  const opticalMaterial = (value) => value.replace(/\s*url\([^)]*\)/g, "").trim();
+  assert.equal(opticalMaterial(filterBackdrop), opticalMaterial(keyBackdrop),
+    "Key and Filter must share the same low-cost blur/saturation material; only Key may add its registered Glisse backdrop sampler");
   const originalKeyClass = await keyHost.getAttribute("class");
   const originalFilterClass = await filterGlass.getAttribute("class");
   await keyHost.evaluate((node) => node.classList.add("is-active"));
@@ -190,6 +226,7 @@ try {
     }
     window.Date = FixedDate;
   });
+  await installEventFixtures(desktopContext);
   const desktop = await desktopContext.newPage();
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
@@ -225,7 +262,7 @@ try {
     token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
   }));
   assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
-  assert.ok(["--surface", "--ink", "--muted", "--line", "--line-strong", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card", "--event-card-hover"].every((name) => shellPalette.properties.includes(name)),
+  assert.ok(["--surface", "--surface-strong", "--ink", "--muted", "--line", "--line-strong", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card", "--event-card-hover"].every((name) => shellPalette.properties.includes(name)),
     `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
   for (const selector of [".app-shell .event-row", ".app-shell .insight-live-card"]) {
     const properties = await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
@@ -238,6 +275,29 @@ try {
     "globe land fill/stroke must follow the shared colour tokens without a second fade");
   assert.ok(!oceanTransitions.includes("background") && !oceanTransitions.includes("background-color") && !oceanTransitions.includes("border-color"),
     "globe ocean colour must follow the shared token without a second fade");
+  // Sample the actual Key and Filter surfaces during the 3.2s solar transition.
+  await desktop.locator(".app-shell").evaluate((node) => node.setAttribute("data-time-mode", "day"));
+  await desktop.waitForTimeout(3_400);
+  const dayControls = await desktop.evaluate(() => {
+    const key = document.querySelector(".key-control"), filter = document.querySelector(".filter-toggle");
+    return { key: getComputedStyle(key).backgroundColor, filter: getComputedStyle(filter).backgroundColor };
+  });
+  await desktop.locator(".app-shell").evaluate((node) => node.setAttribute("data-time-mode", "night"));
+  await desktop.waitForTimeout(1_500);
+  const midControls = await desktop.evaluate(() => {
+    const key = document.querySelector(".key-control"), filter = document.querySelector(".filter-toggle");
+    return { key: getComputedStyle(key).backgroundColor, filter: getComputedStyle(filter).backgroundColor };
+  });
+  await desktop.waitForTimeout(1_900);
+  const nightControls = await desktop.evaluate(() => {
+    const key = document.querySelector(".key-control"), filter = document.querySelector(".filter-toggle");
+    return { key: getComputedStyle(key).backgroundColor, filter: getComputedStyle(filter).backgroundColor };
+  });
+  assert.notEqual(dayControls.key, midControls.key, "Key fill must interpolate during day-to-night, not snap at phase change");
+  assert.notEqual(midControls.key, nightControls.key, "Key fill must continue interpolating through the end of day-to-night");
+  assert.notEqual(dayControls.filter, midControls.filter, "Filter fill must interpolate during day-to-night, not snap at phase change");
+  assert.notEqual(midControls.filter, nightControls.filter, "Filter fill must continue interpolating through the end of day-to-night");
+  assert.equal(midControls.key, midControls.filter, "Key and Filter must remain in sync throughout the transition");
   await assertNoIdleEmerald(desktop, "desktop resting state");
   assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
     "the eye mark must hold and alternate on a 60-second cycle");
@@ -302,6 +362,7 @@ try {
 
   // Mobile: inline two-row feed below a sticky globe, detail sheet and focus restoration.
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference" });
+  await installEventFixtures(mobileContext);
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
@@ -407,7 +468,8 @@ try {
       strongSurfaceProbe.remove();
       return result;
     });
-    assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
+    assert.equal(detailPalette.background, detailPalette.buttonSurface, `${phase} detail window must use the opaque interpolated solar surface`);
+    assert.equal(await detailDialog.evaluate((node) => getComputedStyle(node).backdropFilter), "none", `${phase} detail window must not leave a square backdrop-filter artifact at its rounded corners`);
     assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
     assert.equal(detailPalette.border, detailPalette.line, `${phase} detail border must use the shared solar line token`);
     // The close control is a translucent glass button, not an opaque surface token.
@@ -428,6 +490,17 @@ try {
   const mobileViewport = mobile.viewportSize();
   assert.ok(detailBox && mobileViewport && detailBox.y >= 12 && detailBox.y + detailBox.height <= mobileViewport.height - 12,
     `mobile event detail must remain fully inside the viewport: ${JSON.stringify({ detailBox, mobileViewport })}`);
+  const quickLookLink = detailDialog.getByRole("link", { name: /Open full event record/ });
+  assert.equal(await quickLookLink.isVisible(), true, "mobile quick-look must show an action to open the full event record");
+  assert.equal(await quickLookLink.getAttribute("href"), "/events/demo-001", "the action must target the selected event id");
+  const feedSurface = await mobile.locator(".feed-panel").evaluate((node) => ({
+    backdrop: getComputedStyle(node).backdropFilter,
+    overflow: getComputedStyle(node).overflow,
+    clipPath: getComputedStyle(node).clipPath,
+  }));
+  assert.equal(feedSurface.backdrop, "none", "mobile Activity surface must not create a square backdrop-filter bleed at its rounded corners");
+  assert.equal(feedSurface.overflow, "hidden", "mobile Activity surface must clip its children to the rounded silhouette");
+  assert.match(feedSurface.clipPath, /round/, "mobile Activity surface must clip to its rounded corners");
   assert.equal(await mobile.locator(".main-stage").getAttribute("inert") !== null, true,
     "the background stage must be inert while the detail sheet is open");
   assert.equal(await mobile.locator("#event-detail-title").evaluate((node) => document.activeElement === node), true,
@@ -446,8 +519,18 @@ try {
     "Tab from the last mobile detail control must wrap to the first control");
   await audit(mobile, "mobile detail dialog");
   await mobile.screenshot({ path: "artifacts/mobile-detail.png", fullPage: false });
+  await quickLookLink.click();
+  await mobile.waitForURL("**/events/demo-001");
+  assert.equal(await mobile.locator("#event-detail-title").innerText(), "Series B funding round announced", "full event page must resolve the selected record");
+  assert.equal(await mobile.getByText("Illustrative fixture only. Not live deal data or investment advice.").count(), 1, "fixture record must remain explicitly labelled as illustrative");
+  assert.equal(await mobile.getByRole("link", { name: "Back to globe" }).count(), 1, "full event page must provide navigation back to the globe");
+  await mobile.getByRole("link", { name: "Back to globe" }).click();
+  await mobile.waitForURL(`${baseURL}/`);
+  await mobile.locator(".event-row").first().waitFor();
+  await mobile.locator(".event-row").first().click();
+  await mobile.locator(".detail-panel[role='dialog']").waitFor();
   await mobile.keyboard.press("Escape");
-  assert.equal(await mobileEvent.evaluate((node) => document.activeElement === node), true,
+  assert.equal(await mobile.locator(".event-row").first().evaluate((node) => document.activeElement === node), true,
     "closing mobile details should restore focus to the selected inline feed row");
 
   // Developer animation lab: both buttons must drive the same event row and globe marker paths.
@@ -472,6 +555,7 @@ try {
 
   // Reduced-motion preference keeps the interface usable while suppressing one-shot arrival travel.
   const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  await installEventFixtures(reducedContext);
   const reduced = await reducedContext.newPage();
   await reduced.goto(baseURL, { waitUntil: "domcontentloaded" });
   await reduced.locator(".event-row").first().waitFor();

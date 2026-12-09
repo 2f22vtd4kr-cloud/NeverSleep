@@ -28,6 +28,8 @@ export interface ActivityEvent {
   latitude: number;
   longitude: number;
   sourceNames: string[];
+  /** Canonical source links; absent for illustrative fixtures that have no real URL. */
+  sourceLinks?: { publisher: string; url: string }[];
   firstSeenAt: string;
   expiresAt: string;
   /** Omitted when the source of capital or its location is unknown; the event then has no route. */

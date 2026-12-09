@@ -40,6 +40,31 @@ test("adapted values follow canonical semantics", () => {
   assert.equal(funding.expiresAt, CANONICAL_DEMO_EVENTS[0].expiresAt);
 });
 
+
+test("adapter retains canonical source URLs without inventing URLs for fixtures", () => {
+  const fixtureResult = toActivityEvent(parsed(cloneFixture()), FIXTURE_NOW);
+  assert.ok(fixtureResult.ok);
+  assert.deepEqual(fixtureResult.event.sourceLinks, []);
+
+  const sourced = cloneFixture();
+  sourced.origin = "pipeline";
+  sourced.analysis = null;
+  sourced.location!.coordinates!.provenance = "geocoded";
+  sourced.sources = [{
+    ...sourced.sources[0],
+    sourceType: "official_company",
+    url: "https://news.example.com/northstar-series-b",
+    publisher: "Northstar newsroom",
+  }];
+  sourced.dedupeKey = deriveDedupeKey(sourced);
+  const liveResult = toActivityEvent(parsed(sourced), FIXTURE_NOW);
+  assert.ok(liveResult.ok);
+  assert.deepEqual(liveResult.event.sourceLinks, [{
+    publisher: "Northstar newsroom",
+    url: "https://news.example.com/northstar-series-b",
+  }]);
+});
+
 test("events without coordinates are skipped rather than placed at invented positions", () => {
   const noCoordinates = cloneFixture();
   noCoordinates.location = { ...noCoordinates.location!, coordinates: null };

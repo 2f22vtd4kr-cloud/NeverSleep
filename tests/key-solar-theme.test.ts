@@ -18,6 +18,15 @@ test("Key and Filter glass tint is driven by interpolated solar tokens, not Glis
   assert.match(fix, /\.app-shell \.filter-toggle\.lg-button/);
 });
 
+test("generic night button styling must not hard-code Key or Filter backgrounds", () => {
+  const genericDayRule = css.match(/\.app-shell button:not\(\.event-row\):not\(\.map-marker\):not\(\.pulse-column\):not\(\.key-control\):not\(\.filter-toggle\):not\(\.close-detail\) \{[^}]*\}/s);
+  const genericNightRule = css.match(/\.app-shell\[data-time-mode="night"\] button:not\(\.event-row\):not\(\.map-marker\):not\(\.pulse-column\):not\(\.key-control\):not\(\.filter-toggle\):not\(\.close-detail\) \{[^}]*\}/s);
+  assert.ok(genericDayRule, "generic glass treatment must exclude the solar controls");
+  assert.ok(genericNightRule, "generic night tint must exclude the solar controls");
+  assert.match(css, /@property --surface-strong \{ syntax: "<color>"/);
+  assert.match(css, /--surface-strong var\(--solar-transition\)/);
+});
+
 test("Key and Filter ambient colour is not given a second independent transition", () => {
   assert.match(fix, /transition-property:\s*box-shadow, transform/);
   assert.doesNotMatch(fix, /transition-property:[^;]*(?:background|color|border)/);
