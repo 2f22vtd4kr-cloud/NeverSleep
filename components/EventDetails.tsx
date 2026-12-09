@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, ChevronDown, X } from "lucide-react";
+import { ArrowDown, ChevronDown, X } from "lucide-react";
 import type { ActivityEvent } from "@/lib/demo-data";
 import { entityMonogram, formatCategory } from "@/lib/event-format";
 
@@ -24,26 +23,22 @@ interface EventDetailsProps {
   onClose?: () => void;
   /** Compact mobile dialog with just enough context to decide whether to open the full record. */
   modal?: boolean;
-  /** Full event record route, with navigation back to the globe. */
-  fullPage?: boolean;
 }
 
 /** Selected-event panel, mobile quick look, and full event record share the same event presentation. */
-export function EventDetails({ event, onClose, modal = false, fullPage = false }: EventDetailsProps) {
+export function EventDetails({ event, onClose, modal = false }: EventDetailsProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (modal) titleRef.current?.focus(); }, [modal, event.id]);
-  const panelClassName = `detail-panel${modal ? " detail-quick-look" : ""}${fullPage ? " detail-page-panel" : ""}`;
+  const panelClassName = `detail-panel${modal ? " detail-quick-look" : ""}`;
   const panelContent = <>
     <div className="detail-heading">
       <div><h2>Details</h2></div>
-      {fullPage ? <Link className="icon-control record-close" href="/" aria-label="Back to globe"><X size={20} aria-hidden="true" /></Link> :
-        <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>}
+      <button className="icon-control close-detail" onClick={onClose} aria-label="Close event details"><X size={16} aria-hidden="true" /></button>
     </div>
     <div className="detail-content">
       <div className="detail-type">{formatCategory(event.category)}</div>
       <h3 id="event-detail-title" ref={titleRef} tabIndex={-1}>{event.title}</h3><p className="detail-summary">{event.summary}</p>
       <div className="entity-line"><span className="entity-monogram" aria-hidden="true">{entityMonogram(event.company)}</span><span><strong>{event.company}</strong><small>{event.location}</small></span></div>
-      {modal && <Link className="quick-look-link" href={`/events/${event.id}`}>Open full event record <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       <div className="amount-block"><span>Reported value</span><strong>{event.value}</strong></div>
       <div className="detail-facts">
         <div><span>Market</span><strong>{event.market}</strong></div><div><span>Evidence status</span><strong>{event.evidenceStatus}</strong></div>
