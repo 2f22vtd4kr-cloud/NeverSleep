@@ -86,7 +86,6 @@ export function IntelligenceObservatory() {
     <div className="observatory-grid">
       <article className="insight-card insight-live-card" aria-label="Largest recent financial event">
         <div className="insight-copy">
-          <div className="insight-eyebrow">LARGEST FINANCIAL EVENT · 24H</div>
           {stats?.largestDeal ? <>
             <div className="insight-value">{formatAmount(stats.largestDeal.amount, stats.largestDeal.currency)}</div>
             <h3>{stats.largestDeal.title}</h3>
@@ -98,7 +97,6 @@ export function IntelligenceObservatory() {
 
       <article className="insight-card insight-live-card" aria-label="Youngest money-maker">
         <div className="insight-copy">
-          <div className="insight-eyebrow">YOUNGEST MONEY-MAKER</div>
           <EmptyValue>Not yet verified</EmptyValue>
           <h3>No sourced age claims collected</h3>
           <p className="insight-card-description">
@@ -109,7 +107,6 @@ export function IntelligenceObservatory() {
 
       <article className="insight-card insight-live-card" aria-label="Most active financial category">
         <div className="insight-copy">
-          <div className="insight-eyebrow">MOST ACTIVE CATEGORY · 24H</div>
           {stats?.hottestTheme ? <>
             <div className="insight-value">{stats.hottestTheme.count.toLocaleString("en-US")}</div>
             <h3>{stats.hottestTheme.label}</h3>
@@ -121,7 +118,6 @@ export function IntelligenceObservatory() {
 
       <article className="insight-card insight-live-card" aria-label="Unusual financial signal">
         <div className="insight-copy">
-          <div className="insight-eyebrow">UNUSUAL FINANCIAL SIGNAL · 24H</div>
           {stats?.unusualSignal ? <>
             <div className="insight-value insight-value-title">{stats.unusualSignal.label}</div>
             <h3>{stats.unusualSignal.title}</h3>
