@@ -96,18 +96,19 @@ async function captureVisualVariants(page, prefix) {
   assert.ok(!(await filterGlass.evaluate((node) => getComputedStyle(node).transitionProperty))
     .split(",").map((value) => value.trim()).includes("color"),
     "Filter label must consume the interpolated solar ink without a second colour transition");
-  assert.equal(await page.locator(".city-light").first().evaluate((node) => getComputedStyle(node).transitionDuration),
-    "3.2s", "local city illumination must fade on the global solar transition clock");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
-  assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
-  const cityLightState = await page.locator(".night-city-lights .city-light").evaluateAll((nodes) => nodes.map((node) => ({
-    isNight: node.getAttribute("data-local-night") === "true",
-    strength: Number(node.style.opacity),
-    visible: Number(getComputedStyle(node).opacity) > 0.05 && [...node.querySelectorAll("circle")].some((circle) => Number(getComputedStyle(circle).opacity) > 0.05),
+  const cityDots = page.locator(".night-city-lights .city-light-dot");
+  assert.ok(await cityDots.count() >= 20, "a broad set of projected decorative city dots must exist on the globe");
+  const cityDotState = await cityDots.evaluateAll((nodes) => nodes.map((node) => ({
+    tag: node.tagName.toLowerCase(),
+    fill: getComputedStyle(node).fill,
+    radius: Number(node.getAttribute("r")),
   })));
-  assert.ok(cityLightState.some((city) => city.isNight && city.visible), "a local-night city must render a visible luminous cluster");
-  assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
+  assert.ok(cityDotState.every((city) => city.tag === "circle" && city.fill === "rgb(255, 255, 255)"),
+    "city illumination must use single white dots rather than event-like multi-ring markers");
+  assert.ok(new Set(cityDotState.map((city) => city.radius)).size > 1,
+    "metropolitan scale must be communicated through varied city-dot sizes");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light"); }, phase);
     const solarInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).color);
