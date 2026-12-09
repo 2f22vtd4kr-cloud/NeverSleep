@@ -2290,6 +2290,23 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
   transition-timing-function: ease, ease !important;
 }
 
+/* Filter is clear refractive glass: it must sample the Activity panel beneath it,
+   not lay a pale Glisse tint/rim gradient over that surface. */
+.app-shell .filter-toggle.lg-button,
+.app-shell .filter-toggle.lg-button:hover,
+.app-shell .filter-toggle.lg-button.active {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(12px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(112%) !important;
+}
+.app-shell .filter-toggle.lg-button::before {
+  background: none !important;
+  opacity: 0 !important;
+}
+
 /* The brand alternates between the eye and the wordmark in the same footprint.
    Each mark holds for ~30 seconds; the hand-off itself is a quick, eased motion. */
 .brand-home {
