@@ -51,6 +51,7 @@ async function captureVisualVariants(page, prefix) {
   const originalMode = await page.locator(".app-shell").getAttribute("data-time-mode") ?? "day";
   const originalTheme = await page.locator(".app-shell").getAttribute("data-theme") ?? "light";
   await page.addStyleTag({ content: `
+    *,*::before,*::after { transition:none !important; }
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
     .app-shell .insight-live-card,.app-shell .insight-live-card * { transition:none !important; }
     .app-shell .atmosphere-layer,.app-shell[data-time-mode] .brand-home-wordmark { transition:none !important; }
@@ -114,7 +115,11 @@ async function captureVisualVariants(page, prefix) {
       assert.equal(await page.locator(selector).evaluate((node) => getComputedStyle(node).color), solarInk,
         `${phase}: ${selector} must inherit the current solar ink token`);
     }
-    assert.equal(await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity), "1", "city lights must not be gated by the globe-centre theme");
+    assert.equal(
+      await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity),
+      phase === "night" ? "1" : "0",
+      "city lights must be visible only during the night phase",
+    );
     if (phase === "night") {
       const keyInk = await keyHost.evaluate((node) => getComputedStyle(node).color);
       const shellInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--ink").trim());
@@ -307,24 +312,25 @@ try {
   assert.ok(globeViewportBox && supportingScrollBox &&
     supportingScrollBox.y >= globeViewportBox.y + globeViewportBox.height - 1,
     "mobile supporting content must occupy a separate row below the globe");
-  const globeTopBeforeScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-  const supportMetrics = await supportingScroll.evaluate((node) => ({
-    scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
-    overflowX: getComputedStyle(node).overflowX, overflowY: getComputedStyle(node).overflowY,
+  const mobileScrollMetrics = await mobile.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+    documentHeight: document.documentElement.scrollHeight,
+    viewportHeight: window.innerHeight,
+    bodyOverflowY: getComputedStyle(document.body).overflowY,
   }));
-  assert.equal(supportMetrics.overflowX, "hidden", "supporting content must not scroll horizontally");
-  assert.equal(supportMetrics.overflowY, "auto", "supporting content must retain vertical scrolling");
-  if (supportMetrics.scrollHeight > supportMetrics.clientHeight + 1) {
-    await supportingScroll.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-    await mobile.waitForTimeout(80);
-    const globeTopAfterScroll = await globeViewport.evaluate((node) => node.getBoundingClientRect().top);
-    assert.ok(Math.abs(globeTopAfterScroll - globeTopBeforeScroll) <= 1,
-      "scrolling activity content must not move or cover the globe");
-    await supportingScroll.evaluate((node) => { node.scrollTop = 0; });
-  } else {
-    assert.ok(supportMetrics.scrollHeight <= supportMetrics.clientHeight + 1,
-      "short supporting content should fit without an unnecessary scroll range");
-  }
+  assert.ok(mobileScrollMetrics.documentWidth <= mobileScrollMetrics.viewportWidth + 1,
+    "mobile page must not overflow horizontally");
+  assert.ok(mobileScrollMetrics.documentHeight > mobileScrollMetrics.viewportHeight,
+    "mobile supporting content must remain reachable through natural page scrolling");
+  assert.notEqual(mobileScrollMetrics.bodyOverflowY, "hidden",
+    "mobile document scrolling must remain available");
+  await mobile.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await mobile.waitForTimeout(100);
+  const reachedPageEnd = await mobile.evaluate(() =>
+    window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+  assert.equal(reachedPageEnd, true, "mobile page must scroll naturally through its supporting content");
+  await mobile.evaluate(() => window.scrollTo(0, 0));
   const inlineFeed = mobile.locator("#activity-feed");
   assert.equal(await inlineFeed.isVisible(), true,
     "the activity feed must be visible inline beneath the globe");
