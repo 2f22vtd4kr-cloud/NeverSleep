@@ -13,7 +13,6 @@ import { isEmeraldEvent } from "@/lib/event-signals";
 
 export interface GlobeRendererProps {
   events: ActivityEvent[];
-  demoMode?: boolean;
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
   view: GlobeView;
@@ -35,7 +34,7 @@ export interface GlobeRendererProps {
  * capital routes, category markers and screen-space clusters, and owns pointer and keyboard input.
  * Renders only; view state is owned by `GlobePanel`. Loaded lazily so the land mask stays out of the main bundle.
  */
-export default function GlobeRenderer({ events, demoMode = true, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [] }: GlobeRendererProps) {
+export default function GlobeRenderer({ events, selectedId, onSelect, view, frame, onViewChange, onFocusPoint, onReset, routesPlaying, animate, newEventIds = [] }: GlobeRendererProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [arrivingIds, setArrivingIds] = useState<Set<string>>(new Set());
   useEffect(() => { setArrivingIds(new Set(newEventIds)); }, [newEventIds]);
@@ -43,7 +42,6 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
   const pinchDistance = useRef<number | null>(null);
 
   // The selected marker is never aggregated and is drawn last so it sits above neighbours.
-  const demoEvents = false;
   const clusters = useMemo(() => clusterItems(events, view, { frame, standalone: new Set(selectedId ? [selectedId] : []) })
     .sort((a, b) => Number(a.items[0].id === selectedId) - Number(b.items[0].id === selectedId)), [events, view, frame, selectedId]);
 
@@ -110,12 +108,12 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
     <div className="globe-ocean" style={oceanStyle} aria-hidden="true" />
     <GlobeLandSurface view={view} frame={frame} />
     <svg ref={svgRef} viewBox={`0 0 ${frame.width} ${frame.height}`} width={frame.width} height={frame.height} className="globe-svg" tabIndex={0} role="group"
-    aria-label={`Globe of ${demoEvents ? "illustrative demo" : "accepted pipeline"} events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers.`} aria-describedby="globe-help"
+    aria-label={"Globe of accepted financial events. Arrow keys rotate, plus and minus zoom, 0 resets. Tab to reach markers."} aria-describedby="globe-help"
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={onKeyDown}>
     <GlobeRoutes events={events} selectedId={selectedId} view={view} frame={frame} playing={routesPlaying} animate={animate} />
     {clusters.map((cluster) => {
       if (cluster.items.length > 1) {
-        const label = `${cluster.items.length} ${demoEvents ? "demo events" : "accepted events"} near ${cluster.items.map((item) => item.location).join(", ")}. Zoom in`;
+        const label = `${cluster.items.length} accepted events near ${cluster.items.map((item) => item.location).join(", ")}. Zoom in`;
         const focus = () => onFocusPoint(cluster.latitude, cluster.longitude, ZOOM_STEP * ZOOM_STEP);
         return <g key={cluster.key} className="map-marker map-cluster" role="button" tabIndex={0} aria-label={label}
           onClick={focus} onKeyDown={(keyEvent) => activate(keyEvent, focus)} transform={`translate(${cluster.x} ${cluster.y})`}>
