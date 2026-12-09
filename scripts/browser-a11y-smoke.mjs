@@ -48,9 +48,16 @@ async function assertNoIdleEmerald(page, label) {
 }
 
 async function captureVisualVariants(page, prefix) {
+  const originalMode = await page.locator(".app-shell").getAttribute("data-time-mode") ?? "day";
+  const originalTheme = await page.locator(".app-shell").getAttribute("data-theme") ?? "light";
   await page.addStyleTag({ content: `
     *,*::before,*::after { transition:none !important; }
     .atmosphere-layer,.app-shell,.globe-panel,.globe-canvas,.globe-footer,.globe-land-side,.globe-land-face,.globe-ocean,.feed-panel,.event-row,.insight-card,.insight-modal,.stage-heading,.stage-heading h1,.stage-heading p,.stage-note,.activity-pulse,.map-key,.detail-panel,.key-control,.filter-toggle,.search-field,.search-field input,.brand-home-wordmark { transition:none !important; }
+    .app-shell .insight-live-card,.app-shell .insight-live-card * { transition:none !important; }
+    .app-shell .atmosphere-layer,.app-shell[data-time-mode] .brand-home-wordmark { transition:none !important; }
+    .brand-home-eye,.brand-home-wordmark { animation:none !important; }
+    .brand-home-eye { opacity:1 !important; transform:translateY(-50%) !important; }
+    .brand-home-wordmark { opacity:0 !important; transform:translateY(-50%) !important; }
     .event-ticker-track { animation:none !important; }
   ` });
   // The globe is intentionally flat now: no sampled lens, blur overlay or backdrop filter.
@@ -61,17 +68,36 @@ async function captureVisualVariants(page, prefix) {
   assert.ok((await page.locator(".globe-land-face").getAttribute("d"))?.length > 1000, "continuous land silhouette must be present");
   assert.equal(await page.locator(".globe-dots").count(), 0, "pointillist globe canvas must be removed");
   assert.equal(await page.locator(".insight-card-top").count(), 0, "widget eyebrow and ordinal row must be removed");
-  assert.equal(await page.locator(".insight-card h3").count(), 0, "widget title labels must be removed");
-  assert.equal(await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).getPropertyValue("--solar-transition").trim()), "2.4s",
-    "the shell solar token must retain its 2.4-second coordinated timing");
-  assert.equal(await page.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s, 3.2s",
-    "the land face must coordinate its fill and stroke transitions");
+  assert.equal(await page.locator(".insight-live-card h3").count(), 4, "each live metric card must identify its underlying fact");
+
   assert.equal(await panel.evaluate((node) => getComputedStyle(node).backdropFilter), "none",
     `${prefix}: globe panel must not apply backdrop filtering`);
   assert.equal(await panel.evaluate((node) => getComputedStyle(node, "::after").backdropFilter), "none",
     `${prefix}: globe panel pseudo-layer must not apply backdrop filtering`);
   const keyHost = page.locator(".key-control.lg-button");
+  const filterGlass = page.locator(".filter-toggle.lg-button");
   assert.equal(await keyHost.count(), 1, "Key must use Glisse's native glass Button");
+  assert.equal(await filterGlass.count(), 1, "Filter must use the same Glisse glass Button implementation");
+  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backdropFilter),
+    await keyHost.evaluate((node) => getComputedStyle(node).backdropFilter),
+    "Key and Filter must share the same low-cost glass material");
+  const originalKeyClass = await keyHost.getAttribute("class");
+  const originalFilterClass = await filterGlass.getAttribute("class");
+  await keyHost.evaluate((node) => node.classList.add("is-active"));
+  await filterGlass.evaluate((node) => node.classList.add("active"));
+  assert.equal(await filterGlass.evaluate((node) => getComputedStyle(node).backgroundColor),
+    await keyHost.evaluate((node) => getComputedStyle(node).backgroundColor),
+    "Key and Filter must retain the same glass fill when active");
+  await keyHost.evaluate((node, value) => node.setAttribute("class", value), originalKeyClass);
+  await filterGlass.evaluate((node, value) => node.setAttribute("class", value), originalFilterClass);
+  assert.ok(!(await keyHost.evaluate((node) => getComputedStyle(node).transitionProperty))
+    .split(",").map((value) => value.trim()).includes("color"),
+    "Key label must consume the interpolated solar ink without a second colour transition");
+  assert.ok(!(await filterGlass.evaluate((node) => getComputedStyle(node).transitionProperty))
+    .split(",").map((value) => value.trim()).includes("color"),
+    "Filter label must consume the interpolated solar ink without a second colour transition");
+  assert.equal(await page.locator(".city-light").first().evaluate((node) => getComputedStyle(node).transitionDuration),
+    "3.2s", "local city illumination must fade on the global solar transition clock");
   assert.ok(await page.locator(".globe-scene[data-glisse-backdrop]").count(), "the globe scene must be the marked refraction backdrop");
   assert.equal(await page.locator(".map-key.lg-glass").count(), 1, "the map legend must use Glisse Glass");
   assert.ok(await page.locator(".night-city-lights .city-light").count() >= 20, "projected city-light clusters must exist on the globe");
@@ -84,6 +110,11 @@ async function captureVisualVariants(page, prefix) {
   assert.ok(cityLightState.filter((city) => !city.isNight).every((city) => city.strength === 0 && !city.visible), "day and twilight cities must remain dark");
   for (const phase of ["dawn", "day", "dusk", "night"]) {
     await page.evaluate((mode) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light"); }, phase);
+    const solarInk = await page.locator(".app-shell").evaluate((node) => getComputedStyle(node).color);
+    for (const selector of [".key-control", ".filter-toggle", ".search-field input"]) {
+      assert.equal(await page.locator(selector).evaluate((node) => getComputedStyle(node).color), solarInk,
+        `${phase}: ${selector} must inherit the current solar ink token`);
+    }
     assert.equal(
       await page.locator(".night-city-lights").evaluate((node) => getComputedStyle(node).opacity),
       phase === "night" ? "1" : "0",
@@ -103,7 +134,7 @@ async function captureVisualVariants(page, prefix) {
     await audit(page, `${prefix} ${phase}`);
     await page.screenshot({ path: `artifacts/${prefix}-${phase}.png`, fullPage: false });
   }
-  await page.evaluate(() => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", "day"); shell?.setAttribute("data-theme", "light"); });
+  await page.evaluate(({ mode, theme }) => { const shell = document.querySelector(".app-shell"); shell?.setAttribute("data-time-mode", mode); shell?.setAttribute("data-theme", theme); }, { mode: originalMode, theme: originalTheme });
 }
 
 async function captureResponseVariants(page, prefix) {
@@ -162,7 +193,22 @@ try {
   await desktop.goto(baseURL, { waitUntil: "domcontentloaded" });
   await desktop.locator(".event-row").first().waitFor();
   // Let the first solar phase settle before measuring the final palette contrast.
-  await desktop.waitForTimeout(2700);
+  await desktop.waitForTimeout(5000);
+  const themeDebug = await desktop.locator(".app-shell").evaluate((node) => {
+    const card = node.querySelector(".insight-live-card");
+    const description = card?.querySelector(".insight-card-description");
+    const shellStyle = getComputedStyle(node);
+    return {
+      mode: node.getAttribute("data-time-mode"),
+      surfaceToken: shellStyle.getPropertyValue("--surface").trim(),
+      mutedToken: shellStyle.getPropertyValue("--muted").trim(),
+      cardBackground: card ? getComputedStyle(card).backgroundColor : null,
+      cardTransitionProperty: card ? getComputedStyle(card).transitionProperty : null,
+      cardTransitionDuration: card ? getComputedStyle(card).transitionDuration : null,
+      descriptionColor: description ? getComputedStyle(description).color : null,
+    };
+  });
+  console.log("solar theme debug", JSON.stringify(themeDebug));
   await noHorizontalOverflow(desktop, "desktop default");
   assert.equal(await desktop.locator(".feed-panel[data-feed-mode='demo'] .event-ticker:visible").count(), 0,
     "demo cards must not display placeholder event descriptions");
@@ -170,17 +216,38 @@ try {
     "removed explanatory overlays must stay absent");
   await audit(desktop, "desktop default");
   await desktop.screenshot({ path: "artifacts/desktop-default.png", fullPage: true });
-  for (const [selector, expectedDuration] of [
-    [".app-shell", "2.4s"],
-    [".atmosphere-layer", "3.2s"],
-    [".globe-land-face", "3.2s, 3.2s"],
-    [".globe-ocean", "3.2s, 3.2s, 3.2s"],
-    [".feed-panel", "3.2s"],
-  ]) {
-    assert.equal(await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionDuration), expectedDuration,
-      "desktop solar surface " + selector + " must use its coordinated theme transition");
+  assert.equal(await desktop.locator(".atmosphere-layer").first().evaluate((node) => getComputedStyle(node).transitionDuration), "3.2s",
+    "atmosphere opacity must crossfade on the same solar clock");
+  const shellPalette = await desktop.locator(".app-shell").evaluate((node) => ({
+    properties: getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()),
+    durations: getComputedStyle(node).transitionDuration.split(",").map((value) => value.trim()),
+    token: getComputedStyle(node).getPropertyValue("--solar-transition").trim(),
+  }));
+  assert.equal(shellPalette.token, "3.2s", "the shell solar token must retain its 3.2-second coordinated timing");
+  assert.ok(["--surface", "--ink", "--muted", "--line", "--line-strong", "--glass-highlight", "--globe-land", "--globe-panel-surface", "--event-card", "--event-card-hover"].every((name) => shellPalette.properties.includes(name)),
+    `all major UI and globe colours must interpolate at the token source: ${JSON.stringify(shellPalette)}`);
+  for (const selector of [".app-shell .event-row", ".app-shell .insight-live-card"]) {
+    const properties = await desktop.locator(selector).first().evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+    assert.ok(!properties.includes("color") && !properties.includes("background") && !properties.includes("background-color") && !properties.includes("border-color"),
+      `${selector} must consume the shared palette tokens without a second, lagging colour transition: ${properties.join(", ")}`);
   }
+  const landTransitions = await desktop.locator(".globe-land-face").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+  const oceanTransitions = await desktop.locator(".globe-ocean").evaluate((node) => getComputedStyle(node).transitionProperty.split(",").map((value) => value.trim()));
+  assert.ok(!landTransitions.includes("fill") && !landTransitions.includes("stroke"),
+    "globe land fill/stroke must follow the shared colour tokens without a second fade");
+  assert.ok(!oceanTransitions.includes("background") && !oceanTransitions.includes("background-color") && !oceanTransitions.includes("border-color"),
+    "globe ocean colour must follow the shared token without a second fade");
   await assertNoIdleEmerald(desktop, "desktop resting state");
+  assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the eye mark must hold and alternate on a 60-second cycle");
+  assert.equal(await desktop.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).animationDuration), "60s",
+    "the wordmark must share the eye's 60-second alternating cycle");
+  assert.equal(await desktop.locator(".brand-home").evaluate((node) => getComputedStyle(node).width), "162px",
+    "the animated brand must preserve the original 162px lockup footprint");
+  assert.equal(await desktop.locator(".brand-home-eye").evaluate((node) => getComputedStyle(node).width), "28px",
+    "the eye mark must preserve its original size");
+  assert.equal(await desktop.locator(".brand-home-wordmark").evaluate((node) => getComputedStyle(node).width), "116px",
+    "the wordmark must preserve its original size");
   await captureVisualVariants(desktop, "desktop-visual");
   await captureResponseVariants(desktop, "desktop");
   for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
@@ -189,31 +256,19 @@ try {
   }
   await desktop.setViewportSize({ width: 1440, height: 900 });
 
-  // Only data-backed metric tiles are rendered. Exercise their dialog when present;
-  // otherwise confirm the empty section is omitted rather than showing placeholder cards.
-  const insightCards = desktop.locator(".insight-card");
-  if (await insightCards.count() > 0) {
-    await insightCards.first().click();
-    const insightDialog = desktop.getByRole("dialog", { name: "Most active event category" });
-    await insightDialog.waitFor();
-    await desktop.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-    assert.equal(await desktop.locator("body").evaluate((node) => node.style.overflow), "hidden",
-      "opening a metric dialog must lock background scrolling");
-    assert.equal(await desktop.locator(".observatory").evaluate((node) => node.inert), true,
-      "the metric tile region must be inert while its dialog is open");
-    assert.equal(await desktop.locator(".observatory-heading").count(), 0,
-      "decorative metric headings must stay removed");
-    await noHorizontalOverflow(desktop, "desktop metric dialog");
-    await audit(desktop, "desktop metric dialog");
-    await desktop.screenshot({ path: "artifacts/desktop-observatory-dialog.png", fullPage: false });
-    await desktop.keyboard.press("Escape");
-    await insightDialog.waitFor({ state: "detached" });
-    await desktop.waitForFunction(() => document.activeElement?.classList.contains("insight-card"));
-    assert.ok(await insightCards.count() <= 4, "only data-backed metric tiles should be shown");
-  } else {
-    assert.equal(await desktop.locator(".observatory").count(), 0,
-      "empty metric placeholders must not occupy the page when live stats are unavailable");
-  }
+  // Observatory tiles must be populated only by the verified 24-hour intelligence API.
+  const insightCards = desktop.locator(".insight-live-card");
+  assert.equal(await insightCards.count(), 4, "the four source-grounded intelligence widgets should render");
+  assert.equal(await desktop.locator(".observatory").getByText(/illustrative|sample data|not live intelligence/i).count(), 0,
+    "the Observatory must not display illustrative-data disclaimers or sample metrics");
+  assert.equal(await desktop.locator(".insight-sample-note").count(), 0,
+    "the obsolete illustrative sample note must be removed");
+  assert.equal(await desktop.locator('[aria-label="Youngest money-maker"]').getByText("Not yet verified").count(), 1,
+    "the age metric must remain explicitly unavailable until sourced age claims exist");
+  assert.equal(await desktop.locator(".insight-card button").count(), 0,
+    "metric cards remain informational; source links are direct attribution, not modal actions");
+  assert.equal(await desktop.getByRole("dialog", { name: "Most active event category" }).count(), 0,
+    "the Observatory must not open an obsolete sample-data dialog");
 
   const filter = desktop.getByRole("button", { name: /Filter/ });
   const controlledId = await filter.getAttribute("aria-controls");
@@ -249,7 +304,7 @@ try {
   const mobile = await mobileContext.newPage();
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
   await mobile.locator(".event-row").first().waitFor({ state: "attached" });
-  await mobile.waitForTimeout(2700);
+  await mobile.waitForTimeout(5000);
   const globeViewport = mobile.locator(".globe-panel");
   const supportingScroll = mobile.locator(".supporting-scroll");
   const globeViewportBox = await globeViewport.boundingBox();
@@ -298,34 +353,76 @@ try {
   await mobile.locator(".event-row").first().scrollIntoViewIfNeeded();
   const globeTop = await mobile.locator(".globe-panel").evaluate((node) => Math.round(node.getBoundingClientRect().top));
   assert.ok(globeTop <= 8, `mobile globe must remain sticky while the feed scrolls; top was ${globeTop}px`);
-  const mobileInsightCards = mobile.locator(".insight-card");
-  if (await mobileInsightCards.count() > 0) {
-    await mobile.locator(".observatory").scrollIntoViewIfNeeded();
-    await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
-    // Touch users can open, inspect and dismiss a data-backed metric tile.
-    await mobileInsightCards.first().tap();
-    const mobileInsightDialog = mobile.getByRole("dialog", { name: "Most active event category" });
-    await mobileInsightDialog.waitFor();
-    await mobile.waitForFunction(() => { const modal = document.querySelector(".insight-modal"); return !!modal && Number(getComputedStyle(modal).opacity) >= 0.999; });
-    assert.equal(await mobile.locator("body").evaluate((node) => node.style.overflow), "hidden",
-      "mobile metric dialogs must lock background scrolling");
-    assert.equal(await mobile.locator(".observatory").evaluate((node) => node.inert), true,
-      "mobile metric tiles must isolate the background");
-    assert.equal(await mobile.locator(".observatory-heading").count(), 0,
-      "decorative metric headings must stay removed on mobile");
-    await noHorizontalOverflow(mobile, "mobile metric dialog");
-    await audit(mobile, "mobile metric dialog");
-    await mobile.screenshot({ path: "artifacts/mobile-observatory-dialog.png", fullPage: false });
-  } else {
-    assert.equal(await mobile.locator(".observatory").count(), 0,
-      "empty metric placeholders must not occupy the mobile page");
-  }
+  const mobileInsightCards = mobile.locator(".insight-live-card");
+  assert.equal(await mobileInsightCards.count(), 4, "the four source-grounded Observatory widgets should render on mobile");
+  await mobile.locator(".observatory").scrollIntoViewIfNeeded();
+  await mobile.screenshot({ path: "artifacts/mobile-observatory-grid.png", fullPage: false });
+  assert.equal(await mobile.locator(".insight-sample-note").count(), 0,
+    "mobile Observatory must not show the illustrative sample note");
+  assert.equal(await mobile.getByRole("dialog", { name: "Most active event category" }).count(), 0,
+    "mobile Observatory cards must remain informational, not open sample-data dialogs");
+  await noHorizontalOverflow(mobile, "mobile Observatory grid");
+  await audit(mobile, "mobile Observatory grid");
 
   // Selecting a visible inline feed item opens the compact detail sheet over the globe.
   const mobileEvent = mobile.locator(".event-row:visible").first();
   await mobileEvent.click();
   const detailDialog = mobile.locator(".detail-panel[role='dialog'][aria-modal='true']");
   await detailDialog.waitFor();
+  const originalMode = await mobile.locator(".app-shell").getAttribute("data-time-mode") ?? "day";
+  await mobile.addStyleTag({ content: `
+    .app-shell { transition:none !important; }
+    .app-shell .atmosphere-layer,.app-shell[data-time-mode] .brand-home-wordmark { transition:none !important; }
+  ` });
+  for (const phase of ["dawn", "day", "dusk", "night"]) {
+    await mobile.evaluate((mode) => {
+      const shell = document.querySelector(".app-shell");
+      shell?.setAttribute("data-time-mode", mode);
+      shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light");
+    }, phase);
+    const detailPalette = await detailDialog.evaluate((node) => {
+      const shell = document.querySelector(".app-shell");
+      const button = node.querySelector("button");
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--surface);color:var(--ink);border:1px solid var(--line-strong);";
+      const strongSurfaceProbe = document.createElement("span");
+      strongSurfaceProbe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--surface-strong);";
+      shell.append(probe, strongSurfaceProbe);
+      const probeStyle = getComputedStyle(probe);
+      const strongSurface = getComputedStyle(strongSurfaceProbe).backgroundColor;
+      const result = {
+        background: getComputedStyle(node).backgroundColor,
+        ink: getComputedStyle(node).color,
+        border: getComputedStyle(node).borderTopColor,
+        surface: probeStyle.backgroundColor,
+        inkToken: probeStyle.color,
+        line: probeStyle.borderTopColor,
+        buttonBackground: button ? getComputedStyle(button).backgroundColor : null,
+        buttonBackdropFilter: button ? getComputedStyle(button).backdropFilter : null,
+        buttonBorder: button ? getComputedStyle(button).borderTopColor : null,
+        buttonSurface: strongSurface,
+      };
+      probe.remove();
+      strongSurfaceProbe.remove();
+      return result;
+    });
+    assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
+    assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
+    assert.equal(detailPalette.border, detailPalette.line, `${phase} detail border must use the shared solar line token`);
+    // The close control is a translucent glass button, not an opaque surface token.
+    // Assert its optical treatment directly; the former token-equality assertion
+    // incorrectly rejected the intentional rgba(255,255,255,.38) glass material.
+    assert.match(detailPalette.buttonBackground ?? "", /^rgba\(/, `${phase} detail controls must retain a translucent glass fill`);
+    assert.ok(Number(detailPalette.buttonBackground.match(/,\s*([0-9.]+)\)$/)?.[1]) >= 0.25,
+      `${phase} detail controls must retain enough glass tint for legibility`);
+    assert.match(detailPalette.buttonBackdropFilter ?? "", /blur\(/, `${phase} detail controls must retain backdrop refraction`);
+    assert.equal(detailPalette.buttonBorder, detailPalette.line, `${phase} detail controls must use the shared solar border token`);
+  }
+  await mobile.evaluate((mode) => {
+    const shell = document.querySelector(".app-shell");
+    shell?.setAttribute("data-time-mode", mode);
+    shell?.setAttribute("data-theme", mode === "night" ? "dark" : "light");
+  }, originalMode);
   const detailBox = await detailDialog.boundingBox();
   const mobileViewport = mobile.viewportSize();
   assert.ok(detailBox && mobileViewport && detailBox.y >= 12 && detailBox.y + detailBox.height <= mobileViewport.height - 12,

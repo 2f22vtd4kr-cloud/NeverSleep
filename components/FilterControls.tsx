@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } fr
 import { ChevronDown, Filter, Search, X } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { CATEGORY_FILTER_OPTIONS, CATEGORY_META, type CategoryFilter } from "@/lib/event-format";
+import { Button as GlisseButton } from "glisse";
 
 /** Stable id so callers can return focus to the search field (e.g. after resetting filters). */
 export const SEARCH_INPUT_ID = "activity-search";
@@ -21,7 +22,8 @@ interface FilterControlsProps {
 export function FilterControls({ query, onQueryChange, category, onCategoryChange, counts }: FilterControlsProps) {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsId = useId();
-  // Re-sample clear glass when the solar phase changes; continuous capture is unnecessary.
+  // The small clear-search control still uses sampled glass; refresh it once when
+  // the solar palette changes, but keep the high-traffic Filter on static Glisse.
   useEffect(() => {
     const shell = document.querySelector(".app-shell");
     if (!shell) return;
@@ -43,17 +45,15 @@ export function FilterControls({ query, onQueryChange, category, onCategoryChang
     <div className="feed-tools" role="search">
       <div className="search-field"><Search size={16} aria-hidden="true" />
         <input id={SEARCH_INPUT_ID} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} onKeyDown={onSearchKeyDown}
-          placeholder="Search activity" aria-label="Search demo activity" autoComplete="off" spellCheck={false} />
+          placeholder="Search activity" aria-label="Search activity" autoComplete="off" spellCheck={false} />
         {query && <GlassButton asChild size="sm" pull={false} tint={0.4} className="glass-control">
           <button className="search-clear" onClick={clearSearch} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>
         </GlassButton>}</div>
-      <GlassButton asChild size="md" pull={false} live tint={0.16} className="filter-glass-host">
-        <button className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
+      <GlisseButton size="lg" variant="glass" className={`filter-toggle ${optionsOpen ? "active" : ""}`} onClick={() => setOptionsOpen((value) => !value)} aria-expanded={optionsOpen} aria-controls={optionsId}>
         <Filter size={16} aria-hidden="true" /> Filter
         {category !== "all" && <span className="filter-active"><span aria-hidden="true">·</span> 1<span className="sr-only"> active: {CATEGORY_META[category].pluralLabel}</span></span>}
         <ChevronDown size={16} aria-hidden="true" className="disclosure-chevron" />
-        </button>
-      </GlassButton>
+      </GlisseButton>
     </div>
     <div id={optionsId} className="filter-options" role="group" aria-label="Filter by event type" hidden={!optionsOpen}>{CATEGORY_FILTER_OPTIONS.map((item) =>
       <button key={item.value} className={category === item.value ? "active" : ""} onClick={() => onCategoryChange(item.value)} aria-pressed={category === item.value}>
