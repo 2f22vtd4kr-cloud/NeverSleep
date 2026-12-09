@@ -44,10 +44,14 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
 
-      - name: Install browser QA tools
+      - name: Install browser QA tools outside the application dependency tree
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.0 @axe-core/playwright@4.10.2
-          npx playwright install chromium
+          mkdir -p /tmp/neversleep-browser-qa
+          npm install --prefix /tmp/neversleep-browser-qa --no-save --package-lock=false --ignore-scripts playwright@1.55.0 @axe-core/playwright@4.10.2
+          ln -s /tmp/neversleep-browser-qa/node_modules/playwright node_modules/playwright
+          mkdir -p node_modules/@axe-core
+          ln -s /tmp/neversleep-browser-qa/node_modules/@axe-core/playwright node_modules/@axe-core/playwright
+          /tmp/neversleep-browser-qa/node_modules/.bin/playwright install chromium
 
       - name: Browser interaction and axe checks
         run: |
@@ -58,7 +62,7 @@ jobs:
             sleep 2
           done
           curl --silent --fail http://127.0.0.1:3000/ > /dev/null || (cat /tmp/neversleep-next.log && exit 1)
-          node scripts/browser-a11y-smoke.mjs
+          node --experimental-strip-types scripts/browser-a11y-smoke.mjs
 
       - name: Upload desktop and mobile screenshots
         if: always()

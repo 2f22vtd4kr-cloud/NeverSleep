@@ -1564,7 +1564,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 
 /* Shared tactile glass control language. The colour splash remains a short press-only response. */
-.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column) {
+.app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):not(.key-control):not(.filter-toggle):not(.close-detail) {
   position:relative; isolation:isolate; overflow:hidden;
   border:1px solid rgba(255,255,255,.76) !important;
   background:rgba(255,255,255,.38) !important; background-color:rgba(255,255,255,.38) !important;
@@ -1580,7 +1580,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active { transform:scale(.975); }
 .app-shell button:not(.event-row):not(.map-marker):not(.pulse-column):active::after { opacity:1; transform:scale(1); }
-.app-shell[data-time-mode="night"] button:not(.event-row):not(.map-marker):not(.pulse-column) {
+.app-shell[data-time-mode="night"] button:not(.event-row):not(.map-marker):not(.pulse-column):not(.key-control):not(.filter-toggle):not(.close-detail) {
   border-color:rgba(220,236,255,.28) !important; background:rgba(28,43,66,.44) !important; background-color:rgba(28,43,66,.44) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 16px rgba(0,0,0,.14);
 }
@@ -2475,4 +2475,106 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
 .app-shell[data-time-mode="night"] .filter-toggle {
   border-color: rgba(170,190,220,.12) !important;
   box-shadow: none !important;
+}
+
+
+/* Key glass solar crossfade regression fix — 2026-12-09.
+   Glisse's --lg-glass/--lg-rim values are discrete theme outputs. They must not
+   drive this control's ambient colour: the registered solar tokens above already
+   interpolate continuously on .app-shell. Keep the glass optical blur, but derive
+   its tint, rim and label directly from those interpolated tokens. */
+.app-shell .key-control.lg-button,
+.app-shell .key-control.lg-button:hover,
+.app-shell .key-control.lg-button.is-active,
+.app-shell .filter-toggle.lg-button,
+.app-shell .filter-toggle.lg-button:hover,
+.app-shell .filter-toggle.lg-button.active,
+.app-shell[data-time-mode="night"] .key-control.lg-button,
+.app-shell[data-time-mode="night"] .key-control.lg-button:hover,
+.app-shell[data-time-mode="night"] .key-control.lg-button.is-active,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button:hover,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button.active {
+  background-color: color-mix(in srgb, var(--surface-strong) 42%, transparent) !important;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--glass-highlight) 38%, transparent),
+    transparent 68%,
+    color-mix(in srgb, var(--surface) 24%, transparent)
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 72%, transparent) !important;
+  color: var(--ink) !important;
+  /* The source tokens animate; do not add a second, lagging property transition. */
+  transition-property: box-shadow, transform !important;
+  transition-duration: 180ms, 180ms !important;
+  transition-timing-function: ease, ease !important;
+}
+
+
+/* Compact event quick-look: content-sized, with a real full-record action.
+   An opaque token surface avoids the square backdrop-filter bleed at rounded
+   corners on iOS Safari while still following the shared solar palette. */
+.detail-panel.detail-quick-look[role="dialog"] {
+  height: max-content !important;
+  max-height: min(68dvh, 560px) !important;
+  padding: 14px 16px 16px !important;
+  background: var(--surface-strong) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 26px !important;
+  overflow: hidden !important;
+  clip-path: inset(0 round 26px);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 18px 42px rgba(20,34,52,.16) !important;
+}
+.detail-panel.detail-quick-look[role="dialog"] .detail-heading {
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 0 0 8px !important;
+}
+.detail-panel.detail-quick-look[role="dialog"] .detail-heading > div { display: none !important; }
+.detail-panel.detail-quick-look[role="dialog"] .detail-content {
+  flex: 0 1 auto !important;
+  max-height: calc(min(68dvh, 560px) - 76px) !important;
+  padding: 0 2px 2px !important;
+}
+.detail-panel.detail-quick-look[role="dialog"] .detail-content h3 { margin: 8px 0 6px !important; }
+.detail-panel.detail-quick-look[role="dialog"] .entity-line { margin: 12px 0 8px !important; }
+.detail-panel.detail-quick-look[role="dialog"] .quick-look-link {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 0 !important;
+  background: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
+}
+
+/* The mobile Activity surface should have one clean, clipped rounded silhouette.
+   A solid solar surface prevents the underlying grey atmosphere showing through
+   its lower corners on Safari. */
+@media (max-width: 760px) {
+  .main-stage > .supporting-scroll .feed-panel {
+    background: var(--surface-strong) !important;
+    background-clip: padding-box;
+    overflow: hidden !important;
+    clip-path: inset(0 round 22px);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Match the stronger, opaque modal surface even against the earlier app-shell
+   quick-look rule; keep Safari's rounded edge free of backdrop-filter bleed. */
+.app-shell .detail-panel.detail-quick-look[role="dialog"] {
+  background: var(--surface-strong) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The night icon-control palette is intentionally softened elsewhere; the
+   quick-look close control must still follow the same interpolated modal rim. */
+.app-shell .detail-panel[role="dialog"] .close-detail {
+  border-color: var(--line-strong) !important;
+  background: var(--surface-strong) !important;
+  color: var(--ink) !important;
 }

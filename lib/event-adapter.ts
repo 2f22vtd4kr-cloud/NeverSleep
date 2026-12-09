@@ -132,6 +132,7 @@ export function toActivityEvent(event: CanonicalEvent, now: number): AdapterResu
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       sourceNames: [...new Set(event.sources.map((source) => source.publisher))],
+      sourceLinks: event.sources.flatMap((source) => source.url ? [{ publisher: source.publisher, url: source.url }] : []),
       firstSeenAt: event.firstSeenAt,
       expiresAt: event.expiresAt,
     },
