@@ -43,7 +43,7 @@ export default function GlobeRenderer({ events, demoMode = true, selectedId, onS
   const pinchDistance = useRef<number | null>(null);
 
   // The selected marker is never aggregated and is drawn last so it sits above neighbours.
-  const demoEvents = demoMode;
+  const demoEvents = false;
   const clusters = useMemo(() => clusterItems(events, view, { frame, standalone: new Set(selectedId ? [selectedId] : []) })
     .sort((a, b) => Number(a.items[0].id === selectedId) - Number(b.items[0].id === selectedId)), [events, view, frame, selectedId]);
 
