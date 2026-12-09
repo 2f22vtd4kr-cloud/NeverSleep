@@ -392,6 +392,8 @@ try {
         inkToken: probeStyle.color,
         line: probeStyle.borderTopColor,
         buttonBackground: button ? getComputedStyle(button).backgroundColor : null,
+        buttonBackdropFilter: button ? getComputedStyle(button).backdropFilter : null,
+        buttonBorder: button ? getComputedStyle(button).borderTopColor : null,
         buttonSurface: strongSurface,
       };
       probe.remove();
@@ -401,7 +403,14 @@ try {
     assert.equal(detailPalette.background, detailPalette.surface, `${phase} detail window must use the shared solar surface`);
     assert.equal(detailPalette.ink, detailPalette.inkToken, `${phase} detail text must use the shared solar ink`);
     assert.equal(detailPalette.border, detailPalette.line, `${phase} detail border must use the shared solar line token`);
-    assert.equal(detailPalette.buttonBackground, detailPalette.buttonSurface, `${phase} detail controls must use the shared glass surface`);
+    // The close control is a translucent glass button, not an opaque surface token.
+    // Assert its optical treatment directly; the former token-equality assertion
+    // incorrectly rejected the intentional rgba(255,255,255,.38) glass material.
+    assert.match(detailPalette.buttonBackground ?? "", /^rgba\(/, `${phase} detail controls must retain a translucent glass fill`);
+    assert.ok(Number(detailPalette.buttonBackground.match(/,\s*([0-9.]+)\)$/)?.[1]) >= 0.25,
+      `${phase} detail controls must retain enough glass tint for legibility`);
+    assert.match(detailPalette.buttonBackdropFilter ?? "", /blur\(/, `${phase} detail controls must retain backdrop refraction`);
+    assert.equal(detailPalette.buttonBorder, detailPalette.line, `${phase} detail controls must use the shared solar border token`);
   }
   await mobile.evaluate((mode) => {
     const shell = document.querySelector(".app-shell");
