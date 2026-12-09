@@ -41,7 +41,7 @@ class RendererBoundary extends Component<{ fallback: ReactNode; children: ReactN
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-/** Text fallback when the map cannot render: the same events, still selectable, with their fixture coordinates. */
+/** Text fallback when the map cannot render: the same events, still selectable, with their event coordinates. */
 function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "events" | "selectedId" | "onSelect">) {
   return <div className="globe-fallback" role="region" aria-label="Map unavailable — event locations">
     <p>The map could not be displayed. Event locations are listed instead.</p>
@@ -73,7 +73,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   const solarDebounce = useRef<number | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: DEFAULT_FRAME.width, height: DEFAULT_FRAME.height });
-  const demoEvents = demoMode;
+  const demoEvents = false;
   const frame = useMemo(() => composeFrame(size.width, size.height, size.width < 760 ? size.height / 0.8 : size.height), [size]);
 
   // The renderer draws in CSS pixels at the canvas's measured size.
@@ -178,7 +178,7 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
         <GlobeRenderer events={events} demoMode={demoMode} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
           routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} />
       </RendererBoundary>
-      {events.length === 0 && <p className="globe-empty" role="status">No {demoEvents ? "demo events" : "accepted events"} match the current search or filter.</p>}
+      {events.length === 0 && <p className="globe-empty" role="status">No verified events are available in the current window.</p>}
       <MapKey visible={showKey} demo={demoEvents} />
     </div>
   </section>;
