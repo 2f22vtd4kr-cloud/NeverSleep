@@ -71,7 +71,7 @@ export function EventAnimationLab() {
           </div>
           <p className="event-lab-status" aria-live="polite">{lastTriggered}</p>
         </div>
-        <GlobePanel events={events} demoMode selectedId={selected?.id ?? null} onSelect={setSelected} onOpenFeed={() => document.getElementById("event-lab-feed")?.scrollIntoView({ behavior: "smooth" })} feedOpen={false} newEventIds={freshIds} />
+        <GlobePanel events={events} selectedId={selected?.id ?? null} onSelect={setSelected} onOpenFeed={() => document.getElementById("event-lab-feed")?.scrollIntoView({ behavior: "smooth" })} feedOpen={false} newEventIds={freshIds} />
         <section id="event-lab-feed" className="feed-panel event-lab-feed" aria-label="Simulated event feed">
           <div className="feed-heading"><div><div className="section-kicker">SIMULATED ONLY · NOT LIVE</div><h2>Arrival preview</h2></div><span className="feed-count">{events.length} events</span></div>
           <div className="event-list"><ul className="event-items">{events.map((event) => <li key={event.id}><EventRow event={event} selected={selected?.id === event.id} onSelect={setSelected} freshRank={freshIds.includes(event.id) ? 1 : undefined} /></li>)}</ul></div>
