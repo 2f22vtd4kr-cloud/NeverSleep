@@ -2486,9 +2486,15 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-panel {
 .app-shell .key-control.lg-button,
 .app-shell .key-control.lg-button:hover,
 .app-shell .key-control.lg-button.is-active,
+.app-shell .filter-toggle.lg-button,
+.app-shell .filter-toggle.lg-button:hover,
+.app-shell .filter-toggle.lg-button.active,
 .app-shell[data-time-mode="night"] .key-control.lg-button,
 .app-shell[data-time-mode="night"] .key-control.lg-button:hover,
-.app-shell[data-time-mode="night"] .key-control.lg-button.is-active {
+.app-shell[data-time-mode="night"] .key-control.lg-button.is-active,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button:hover,
+.app-shell[data-time-mode="night"] .filter-toggle.lg-button.active {
   background-color: color-mix(in srgb, var(--surface-strong) 42%, transparent) !important;
   background-image: linear-gradient(
     145deg,
