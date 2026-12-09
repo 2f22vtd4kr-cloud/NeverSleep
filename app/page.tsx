@@ -6,7 +6,7 @@ import { BrandHome } from "@/components/BrandHome";
 import { EventDetails } from "@/components/EventDetails";
 import { GlobePanel } from "@/components/GlobePanel";
 import { IntelligenceObservatory } from "@/components/IntelligenceObservatory";
-import { DEMO_EVENTS, type ActivityEvent } from "@/lib/demo-data";
+import type { ActivityEvent } from "@/lib/demo-data";
 import { toActivityEvents } from "@/lib/event-adapter";
 import { eventsResponseSchema } from "@/lib/api-contract";
 import { countByCategory, filterEvents, type CategoryFilter } from "@/lib/event-format";
@@ -22,8 +22,8 @@ export default function Home() {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ActivityEvent | null>(null);
-  const [events, setEvents] = useState<ActivityEvent[]>(DEMO_EVENTS);
-  const [feedMode, setFeedMode] = useState<"live" | "demo">("demo");
+  const [events, setEvents] = useState<ActivityEvent[]>([]);
+  const [feedMode, setFeedMode] = useState<"live" | "demo">("live");
   const [newEventIds, setNewEventIds] = useState<string[]>([]);
   const [timeMode, setTimeMode] = useState<SolarPhase>("day");
   const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, false);
@@ -63,8 +63,8 @@ export default function Home() {
         const parsed = eventsResponseSchema.safeParse(raw);
         if (!active || !parsed.success) return;
         if (parsed.data.store.status !== "available") {
-          setEvents(DEMO_EVENTS);
-          setFeedMode("demo");
+          setEvents([]);
+          setFeedMode("live");
           seenIds.current = null;
           setNewEventIds([]);
           return;
@@ -85,9 +85,11 @@ export default function Home() {
         setEvents(adapted);
         setFeedMode("live");
       } catch {
-        if (active && !seenIds.current) {
-          setEvents(DEMO_EVENTS);
-          setFeedMode("demo");
+        if (active) {
+          setEvents([]);
+          setFeedMode("live");
+          seenIds.current = null;
+          setNewEventIds([]);
         }
       } finally {
         polling.current = false;
@@ -150,7 +152,7 @@ export default function Home() {
     </div>
     <div className="workspace">
       <section className="main-stage" inert={detailModal} aria-label="Financial events">
-        <GlobePanel events={filteredEvents} demoMode={feedMode === "demo"} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+        <GlobePanel events={filteredEvents} demoMode={false} selectedId={selected?.id ?? null} onSelect={chooseEvent}
           onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
         <div className="supporting-scroll">
           <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
