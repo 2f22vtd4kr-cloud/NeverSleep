@@ -1949,7 +1949,12 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
     min-height: auto;
   }
   .main-stage > .supporting-scroll .feed-panel {
-    overflow: visible;
+    /* Clip child paint to the rounded Activity surface without clipping its
+       own exterior shadow. overflow:visible let square child layers escape
+       through the lower corner on mobile. */
+    overflow: clip;
+    isolation: isolate;
+    border-radius: 22px;
     max-height: none;
   }
 }
