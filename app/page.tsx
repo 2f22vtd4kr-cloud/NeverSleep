@@ -84,7 +84,6 @@ export default function Home() {
       } catch {
         if (active) {
           setEvents([]);
-          setFeedMode("live");
           seenIds.current = null;
           setNewEventIds([]);
         }
