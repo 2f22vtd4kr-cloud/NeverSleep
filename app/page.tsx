@@ -23,8 +23,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ActivityEvent | null>(null);
   const [events, setEvents] = useState<ActivityEvent[]>([]);
-  const [feedMode, setFeedMode] = useState<"live" | "demo">("live");
-  const [newEventIds, setNewEventIds] = useState<string[]>([]);
+    const [newEventIds, setNewEventIds] = useState<string[]>([]);
   const [timeMode, setTimeMode] = useState<SolarPhase>("day");
   const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, false);
   const seenIds = useRef<Set<string> | null>(null);
@@ -64,7 +63,6 @@ export default function Home() {
         if (!active || !parsed.success) return;
         if (parsed.data.store.status !== "available") {
           setEvents([]);
-          setFeedMode("live");
           seenIds.current = null;
           setNewEventIds([]);
           return;
@@ -83,7 +81,6 @@ export default function Home() {
         }
         seenIds.current = current;
         setEvents(adapted);
-        setFeedMode("live");
       } catch {
         if (active) {
           setEvents([]);
@@ -152,12 +149,12 @@ export default function Home() {
     </div>
     <div className="workspace">
       <section className="main-stage" inert={detailModal} aria-label="Financial events">
-        <GlobePanel events={filteredEvents} demoMode={false} selectedId={selected?.id ?? null} onSelect={chooseEvent}
+        <GlobePanel events={filteredEvents} selectedId={selected?.id ?? null} onSelect={chooseEvent}
           onOpenFeed={scrollToFeed} feedOpen={false} newEventIds={newEventIds} onSolarPhaseChange={handleSolarPhase} />
         <div className="supporting-scroll">
           <ActivityFeed events={filteredEvents} totalCount={events.length} categoryCounts={categoryCounts} selectedId={selected?.id ?? null} onSelect={chooseEvent}
             query={query} onQueryChange={setQuery} category={category} onCategoryChange={setCategory} onResetFilters={resetFilters}
-            open={true} onClose={() => {}} modal={false} inert={detailModal} feedMode={feedMode} newEventIds={newEventIds} />
+            open={true} onClose={() => {}} modal={false} inert={detailModal} newEventIds={newEventIds} />
           <IntelligenceObservatory />
         </div>
       </section>
