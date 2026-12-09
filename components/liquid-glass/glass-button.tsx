@@ -78,7 +78,7 @@ export function GlassButton({
   tint,
   backdrop,
   live = false,
-  optics = { shadow: 0 },
+  optics = { shadow: 0, dark: { borderAlpha: 0.12, outlineAlpha: 0 } },
   except,
   pull = true,
   asChild = false,
