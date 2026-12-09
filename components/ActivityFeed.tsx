@@ -44,7 +44,7 @@ export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, que
   }, [events, newEventIds]);
   // Both reset controls disappear or become disabled after use, so keep focus in the feed on the search field.
   const resetAndFocusSearch = () => { onResetFilters(); document.getElementById(SEARCH_INPUT_ID)?.focus(); };
-  return <aside id="activity-feed" data-feed-mode={feedMode} className={`feed-panel ${open ? "feed-open" : ""}`} inert={inert}
+  return <aside id="activity-feed" data-feed-mode="live" className={`feed-panel ${open ? "feed-open" : ""}`} inert={inert}
     {...(modal ? { role: "dialog", "aria-modal": true, "aria-labelledby": "activity-feed-title" } : { "aria-labelledby": "activity-feed-title" })}>
     <div className="feed-heading"><div><span className="sr-only">Live accepted events</span><h2 id="activity-feed-title" tabIndex={-1}>Activity</h2></div>
       <FeedCount count={events.length} />
@@ -53,7 +53,7 @@ export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, que
       </GlassButton></div>
     <FilterControls query={query} onQueryChange={onQueryChange} category={category} onCategoryChange={onCategoryChange} counts={categoryCounts} />
     <div className="event-list">
-      {events.length > 0 && <ul className="event-items" aria-label=Live accepted events>{events.map((event) => <li key={event.id}><EventRow event={event} selected={selectedId === event.id} onSelect={onSelect} freshRank={freshRanks.get(event.id)} /></li>)}</ul>}
+      {events.length > 0 && <ul className="event-items" aria-label="Live accepted events">{events.map((event) => <li key={event.id}><EventRow event={event} selected={selectedId === event.id} onSelect={onSelect} freshRank={freshRanks.get(event.id)} /></li>)}</ul>}
       {events.length === 0 && <div className="empty-state"><p>{describeEmptyResults({ category, query }) === "No events match your filters." ? "No verified events are available in the current window." : describeEmptyResults({ category, query })}</p>
         {filtered && <button className="text-link" onClick={resetAndFocusSearch}>Clear search and filters</button>}</div>}
     </div>
