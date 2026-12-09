@@ -22,7 +22,6 @@ const FOCUS_DURATION_MS = 450;
 
 interface GlobePanelProps {
   events: ActivityEvent[];
-  demoMode?: boolean;
   selectedId: string | null;
   onSelect: (event: ActivityEvent) => void;
   onOpenFeed: () => void;
@@ -58,7 +57,7 @@ function GlobeFallback({ events, selectedId, onSelect }: Pick<GlobePanelProps, "
  * Globe interaction boundary. Owns view state (centre, zoom, key disclosure, route replay); event selection is owned by the caller.
  * The renderer is lazy-loaded and isolated behind an error boundary.
  */
-export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
+export function GlobePanel({ events, selectedId, onSelect, onOpenFeed, feedOpen, toggleRef, newEventIds = [], onSolarPhaseChange }: GlobePanelProps) {
   const [view, setView] = useState<GlobeView>(DEFAULT_VIEW);
   const [showKey, setShowKey] = useState(false);
   // Server value is `true` so no transition runs before the real preference is known.
@@ -73,7 +72,6 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
   const solarDebounce = useRef<number | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: DEFAULT_FRAME.width, height: DEFAULT_FRAME.height });
-  const demoEvents = false;
   const frame = useMemo(() => composeFrame(size.width, size.height, size.width < 760 ? size.height / 0.8 : size.height), [size]);
 
   // The renderer draws in CSS pixels at the canvas's measured size.
@@ -175,11 +173,11 @@ export function GlobePanel({ events, demoMode = true, selectedId, onSelect, onOp
       <button ref={toggleRef} className="globe-menu-toggle mobile-feed-toggle" onClick={onOpenFeed} aria-label="Scroll to activity feed" aria-expanded={feedOpen} aria-controls="activity-feed"><Menu size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </div>
       <RendererBoundary fallback={<GlobeFallback events={events} selectedId={selectedId} onSelect={onSelect} />}>
-        <GlobeRenderer events={events} demoMode={demoMode} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
+        <GlobeRenderer events={events} selectedId={selectedId} onSelect={onSelect} view={view} frame={frame} onViewChange={changeView} onFocusPoint={focusPoint} onReset={reset}
           routesPlaying={routesPlaying} animate={!reducedMotion} newEventIds={newEventIds} />
       </RendererBoundary>
       {events.length === 0 && <p className="globe-empty" role="status">No verified events are available in the current window.</p>}
-      <MapKey visible={showKey} demo={demoEvents} />
+      <MapKey visible={showKey} />
     </div>
   </section>;
 }
