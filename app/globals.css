@@ -1170,18 +1170,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
    WCAG AA contrast without changing their hierarchy. */
 @media (max-width: 760px) {
   .stage-heading {
-    background: rgba(250, 251, 253, .96) !important;
-    border-color: rgba(255,255,255,.94);
+    background: var(--surface-strong) !important;
+    border-color: var(--line-strong) !important;
   }
   .stage-heading h1 {
-    color: #17232d !important;
-    -webkit-text-fill-color: #17232d !important;
+    color: var(--ink) !important;
+    -webkit-text-fill-color: var(--ink) !important;
     background: none !important;
     -webkit-background-clip: border-box !important;
     text-shadow: none !important;
   }
-  .stage-heading p { color: #40515e !important; }
-  .stage-note { background: rgba(255,255,255,.98) !important; color: #34424c !important; border-color: rgba(75,91,104,.24) !important; line-height: 1.35; padding-block: 4px; }
+  .stage-heading p { color: var(--ink-soft) !important; }
+  .stage-note { background: var(--surface-strong) !important; color: var(--ink-soft) !important; border-color: var(--line-strong) !important; line-height: 1.35; padding-block: 4px; }
 }
 
 
@@ -1240,24 +1240,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 
 
-/* Phase-transition contract:
-   registered colour tokens interpolate at the app-shell source; consumers must
-   not add independent, long-running foreground, surface, fill or stroke fades. */
-.app-shell,
-.globe-panel,
-.feed-panel,
-.stage-heading,
-.insight-card,
-.insight-modal,
-.globe-toolbar .icon-control,
-.key-control,
-.map-key,
-.event-row,
-.activity-pulse,
-.stage-note {
+/* Register the solar colour tokens: unregistered custom properties jump
+   discretely, even while the atmospheric background itself is crossfading. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #e9f1f7; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: rgba(253,254,255,.94); }
+@property --surface-strong { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.985); }
+@property --event-card { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.78); }
+@property --event-card-hover { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.97); }
+@property --globe-panel-surface { syntax: "<color>"; inherits: true; initial-value: rgba(249,253,255,.84); }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #182936; }
+@property --ink-soft { syntax: "<color>"; inherits: true; initial-value: #3a5061; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #53697a; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: rgba(38,65,85,.14); }
+@property --line-strong { syntax: "<color>"; inherits: true; initial-value: rgba(38,65,85,.22); }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #315f84; }
+@property --event-funding { syntax: "<color>"; inherits: true; initial-value: #245f85; }
+@property --event-acquisition { syntax: "<color>"; inherits: true; initial-value: #3d7da2; }
+@property --event-deal { syntax: "<color>"; inherits: true; initial-value: #5e96b7; }
+@property --event-launch { syntax: "<color>"; inherits: true; initial-value: #7eacc5; }
+@property --globe-disc { syntax: "<color>"; inherits: true; initial-value: #9fbcd1; }
+@property --globe-disc-highlight { syntax: "<color>"; inherits: true; initial-value: #edf7ff; }
+@property --globe-disc-shadow { syntax: "<color>"; inherits: true; initial-value: #486a85; }
+@property --globe-land { syntax: "<color>"; inherits: true; initial-value: #e6eef2; }
+@property --globe-land-side { syntax: "<color>"; inherits: true; initial-value: #718a9f; }
+@property --globe-rim { syntax: "<color>"; inherits: true; initial-value: rgba(251,254,255,.96); }
+@property --globe-specular { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.86); }
+@property --globe-inner-light { syntax: "<color>"; inherits: true; initial-value: rgba(255,255,255,.34); }
+@property --globe-inner-shadow { syntax: "<color>"; inherits: true; initial-value: rgba(11,34,53,.42); }
+
+/* Keep interaction motion short; solar colours themselves interpolate at token
+   level over the same 8-second curve as the atmospheric backdrop. */
+.app-shell, .globe-panel, .feed-panel, .stage-heading, .insight-card,
+.insight-modal, .globe-toolbar .icon-control, .key-control, .map-key,
+.event-row, .activity-pulse, .stage-note {
   transition-property: box-shadow, transform, opacity !important;
-  transition-duration: 1.4s, 1.4s, 220ms, 220ms !important;
-  transition-timing-function: ease, ease, cubic-bezier(.22,1,.36,1), ease !important;
+  transition-duration: 180ms, 180ms, 180ms !important;
+  transition-timing-function: ease, ease, ease !important;
 }
 .app-shell {
   background: var(--bg);
@@ -2208,12 +2226,14 @@ body:has(main.app-shell[data-time-mode="night"]) .globe-canvas {
 .app-shell[data-time-mode="day"] .night-city-lights,
 .app-shell[data-time-mode="dusk"] .night-city-lights { opacity:0; }
 .app-shell[data-time-mode="night"] .night-city-lights { opacity:1; }
-.city-light,.city-light circle { pointer-events:none; }
-.city-light { transition:none; }
-.city-light-glow { fill:#ffd783; opacity:.34; filter:blur(2.8px) drop-shadow(0 0 7px rgba(255,205,112,.95)); }
-.city-light-halo { fill:#ffc96e; opacity:.48; filter:drop-shadow(0 0 4px rgba(255,197,103,.95)); }
-.city-light-core { fill:#fff5d5; opacity:1; filter:drop-shadow(0 0 2.5px rgba(255,235,181,1)); }
-@media (prefers-reduced-motion:reduce) { .city-light { transition:none !important; } }
+.city-light-dot {
+  pointer-events:none;
+  fill:#fff;
+  stroke:rgba(255,255,255,.92);
+  stroke-width:.28;
+  paint-order:stroke;
+  filter:drop-shadow(0 0 1.4px rgba(255,255,255,.95));
+}
 /* Glisse owns the Key and map-legend glass. Keep legacy app selectors from painting
    over its optical material; the scene itself is the marked refraction backdrop. */
 .app-shell .key-control.lg-button {
