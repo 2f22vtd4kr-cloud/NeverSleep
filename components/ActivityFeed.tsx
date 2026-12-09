@@ -47,15 +47,15 @@ export function ActivityFeed({ events, categoryCounts, selectedId, onSelect, que
   const resetAndFocusSearch = () => { onResetFilters(); document.getElementById(SEARCH_INPUT_ID)?.focus(); };
   return <aside id="activity-feed" data-feed-mode={feedMode} className={`feed-panel ${open ? "feed-open" : ""}`} inert={inert}
     {...(modal ? { role: "dialog", "aria-modal": true, "aria-labelledby": "activity-feed-title" } : { "aria-labelledby": "activity-feed-title" })}>
-    <div className="feed-heading"><div><span className="sr-only">{feedMode === "live" ? "Live accepted events" : "Illustrative sample events"}</span><h2 id="activity-feed-title" tabIndex={-1}>Activity</h2></div>
+    <div className="feed-heading"><div><span className="sr-only">Live accepted events</span><h2 id="activity-feed-title" tabIndex={-1}>Activity</h2></div>
       <FeedCount count={events.length} />
       <GlassButton asChild size="md" tint={0.4} className="glass-control">
         <button ref={closeRef} className="icon-control feed-close" onClick={onClose} aria-label="Close activity feed"><X size={16} aria-hidden="true" /></button>
       </GlassButton></div>
     <FilterControls query={query} onQueryChange={onQueryChange} category={category} onCategoryChange={onCategoryChange} counts={categoryCounts} />
     <div className="event-list">
-      {events.length > 0 && <ul className="event-items" aria-label={feedMode === "live" ? "Live accepted events" : "Illustrative demo events"}>{events.map((event) => <li key={event.id}><EventRow event={event} selected={selectedId === event.id} onSelect={onSelect} freshRank={freshRanks.get(event.id)} /></li>)}</ul>}
-      {events.length === 0 && <div className="empty-state"><p>{feedMode === "live" ? "No accepted live events are in the current window." : describeEmptyResults({ category, query })}</p>
+      {events.length > 0 && <ul className="event-items" aria-label=Live accepted events>{events.map((event) => <li key={event.id}><EventRow event={event} selected={selectedId === event.id} onSelect={onSelect} freshRank={freshRanks.get(event.id)} /></li>)}</ul>}
+      {events.length === 0 && <div className="empty-state"><p>{feedMode === "live" ? "No verified events are available in the current window." : describeEmptyResults({ category, query })}</p>
         {filtered && <button className="text-link" onClick={resetAndFocusSearch}>Clear search and filters</button>}</div>}
     </div>
     <FeedSummary onReset={resetAndFocusSearch} canReset={filtered} />
